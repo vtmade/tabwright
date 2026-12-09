@@ -58,5 +58,5 @@ def test_weight_diagnostics(ds) -> None:  # type: ignore[no-untyped-def]
     assert wp.n_zero == 1
     sev = {(f.target, f.severity) for f in prof.findings}
     assert ("wbad", Severity.BLOCKER) in sev and ("nope", Severity.BLOCKER) in sev
-    assert ("w", Severity.REVIEW) in sev
+    assert ("w", Severity.WARNING) in sev
     assert blocking(prof.findings)

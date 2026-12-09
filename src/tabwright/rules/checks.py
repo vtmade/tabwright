@@ -4,16 +4,19 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
 import pandas as pd
 
 from tabwright.expr import ExpressionError, parse, referenced_vars, to_mask
+from tabwright.io.meta import Measure, undeclared_non_substantive
 from tabwright.io.readers import Dataset
 from tabwright.profile.core import _check_ids, _profile_weight
 from tabwright.rules.findings import Finding, Severity
-from tabwright.spec.models import TableKind, TabSpec
+from tabwright.spec.models import Table, TableKind, TabSpec
+from tabwright.tab.engine import norm_code
 
 
 @dataclass(frozen=True)
@@ -117,7 +120,30 @@ def id_variable_valid(c: CheckContext) -> list[Finding]:
 def weight_variable_valid(c: CheckContext) -> list[Finding]:
     if not c.spec.weighting.variable:
         return []
-    _, findings = _profile_weight(c.ds.df, c.spec.weighting.variable)
+    wname = c.spec.weighting.variable
+    if wname not in c.ds.df.columns:
+        return [
+            _f("DATA-WGT-001", Severity.BLOCKER, f"Weight variable {wname!r} not in data", wname)
+        ]
+    _, findings = _profile_weight(c.ds.df, wname)
+    try:
+        vm = c.ds.meta.var(wname)
+    except KeyError:
+        vm = None
+    w = pd.to_numeric(c.ds.df[wname], errors="coerce").dropna()
+    looks_categorical = (
+        vm is not None and (bool(vm.value_labels) or vm.measure == Measure.NOMINAL)
+    ) or (len(w) > 20 and w.nunique() <= 3 and bool((w == w.round()).all()))
+    if looks_categorical:
+        findings.append(
+            _f(
+                "DATA-WGT-001",
+                Severity.WARNING,
+                f"Weight variable {wname!r} looks categorical (value labels or only "
+                f"{w.nunique()} whole-number values); check that it is really the weight",
+                wname,
+            )
+        )
     return findings
 
 
@@ -246,6 +272,311 @@ def banner_overlap_declared(c: CheckContext) -> list[Finding]:
                     "are in more than one column; overlap-adjusted tests will be used",
                     f"banner.{g.id}",
                     shared=shared,
+                )
+            )
+    return out
+
+
+# --------------------------------------------------------------------------- codes & text
+
+
+def _codeframe(c: CheckContext, var: str) -> set[object] | None:
+    """Labelled + declared-missing codes of a nominal variable; None if not checkable."""
+    try:
+        vm = c.ds.meta.var(var)
+    except KeyError:
+        return None
+    if not vm.value_labels or vm.measure in (Measure.ORDINAL, Measure.SCALE):
+        return None  # scales may be labelled only at their ends; checked at run time
+    return {norm_code(k) for k in vm.value_labels} | {norm_code(k) for k in vm.missing_values}
+
+
+def _literal_codes(node: object, out: list[tuple[str, object]]) -> None:
+    """Collect (variable, code) pairs from eq/ne/in nodes of a raw JSON expression."""
+    if isinstance(node, dict):
+        op, args = node.get("op"), node.get("args") or []
+        if op in ("eq", "ne", "in") and len(args) == 2 and isinstance(args[0], dict):
+            var = args[0].get("var")
+            lits = args[1] if isinstance(args[1], list) else [args[1]]
+            if isinstance(var, str):
+                out.extend((var, x) for x in lits if not isinstance(x, dict))
+        for a in args:
+            _literal_codes(a, out)
+        for v in node.values():
+            if isinstance(v, list):
+                for x in v:
+                    _literal_codes(x, out)
+
+
+def _table_codes(t: Table) -> list[tuple[str, object, str]]:
+    if t.kind != TableKind.SINGLE or not t.variable:
+        return []
+    out: list[tuple[str, object, str]] = [
+        (t.variable, x, "row") for r in (t.rows or []) for x in r.codes
+    ]
+    out += [(t.variable, x, "net") for n in t.nets for x in (n.codes or [])]
+    out += [(t.variable, x, "box") for x in [*(t.top_box or []), *(t.bottom_box or [])]]
+    return out
+
+
+@check("codes_in_codeframe", "QST-MAP-002")
+def codes_in_codeframe(c: CheckContext) -> list[Finding]:
+    """Codes named in filters, rows, nets and boxes must exist in the variable's codeframe."""
+    out: list[Finding] = []
+    sources: list[tuple[str, object]] = []
+    for g in c.spec.banner.groups:
+        for col in g.columns:
+            sources.append((f"banner.{col.id}", col.filter))
+    if c.spec.universe.filter is not None:
+        sources.append(("universe", c.spec.universe.filter))
+    for t in c.spec.tables:
+        if t.base.filter is not None:
+            sources.append((f"{t.id}.base", t.base.filter))
+    seen: set[tuple[str, str, str]] = set()
+    pairs: list[tuple[str, str, object]] = []
+    for target, e in sources:
+        found: list[tuple[str, object]] = []
+        _literal_codes(e, found)
+        pairs += [(target, v, x) for v, x in found]
+    for t in c.spec.tables:
+        pairs += [(f"{t.id}.{kind}", v, x) for v, x, kind in _table_codes(t)]
+    for target, var, code in pairs:
+        frame = _codeframe(c, var)
+        if frame is None or norm_code(code) in frame:
+            continue
+        key = (target, var, str(code))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            _f(
+                "QST-MAP-002",
+                Severity.ERROR,
+                f"{target}: code {code!r} is not in the codeframe of {var}",
+                target,
+                variable=var,
+                code=str(code),
+            )
+        )
+    return out
+
+
+@check("nps_codes_valid", "MOD-NPS-002")
+def nps_codes_valid(c: CheckContext) -> list[Finding]:
+    out: list[Finding] = []
+    for t in c.spec.tables:
+        if t.kind != TableKind.NPS or not t.variable:
+            continue
+        try:
+            vm = c.ds.meta.var(t.variable)
+        except KeyError:
+            continue
+        subst = {norm_code(k) for k in vm.value_labels if not vm.is_declared_missing(norm_code(k))}
+        nums = {x for x in subst if isinstance(x, float)}
+        problem = ""
+        if subst and (nums != subst or not nums <= {float(i) for i in range(11)}):
+            problem = f"labelled codes {sorted(subst, key=str)[:12]} are not within 0-10"
+        elif subst and (0.0 not in nums or 10.0 not in nums):
+            problem = f"labelled codes run {min(nums):g}-{max(nums):g}, not 0-10"
+        if problem:
+            out.append(
+                _f(
+                    "MOD-NPS-002",
+                    Severity.BLOCKER,
+                    f"{t.id}: NPS needs a 0-10 scale; {t.variable} {problem}. Recode it first.",
+                    t.id,
+                )
+            )
+        if t.base.definition.value != "valid":
+            out.append(
+                _f(
+                    "MOD-NPS-002",
+                    Severity.INFO,
+                    f"{t.id}: NPS is always computed on valid 0-10 answers; declared-missing codes "
+                    "are left out whatever the table base says",
+                    t.id,
+                )
+            )
+    return out
+
+
+def _spec_texts(spec: TabSpec) -> list[tuple[str, str]]:
+    p = spec.project
+    out = [("project.title", p.title), ("project.notes", p.notes),
+           ("project.sample_source", p.sample_source), ("weighting.description",
+           spec.weighting.description)]  # fmt: skip
+    out += [(f"assumptions[{i}]", a) for i, a in enumerate(spec.assumptions)]
+    for t in spec.tables:
+        out += [(f"{t.id}.title", t.title), (f"{t.id}.question_text", t.question_text or "")]
+        out += [(f"{t.id}.notes[{i}]", n) for i, n in enumerate(t.notes)]
+    return [(k, v) for k, v in out if v]
+
+
+REPRESENTATIVE = re.compile(r"\b(nationally\s+)?representative\b|\bnat\s?rep\b", re.IGNORECASE)
+MOE = re.compile(
+    r"margin\s+of\s+(sampling\s+)?error|\bMoE\b|(±|\+/-)\s*\d+(\.\d+)?\s*(%|points|pts)",
+    re.IGNORECASE,
+)
+
+
+@check("representative_label_requires_parameters", "CTX-SAMP-006")
+def representative_label_requires_parameters(c: CheckContext) -> list[Finding]:
+    w, p = c.spec.weighting, c.spec.project
+    has_params = bool(p.quotas.strip()) or bool(w.targets.strip() and w.targets_source.strip())
+    if has_params:
+        return []
+    return [
+        _f(
+            "CTX-SAMP-006",
+            Severity.ERROR,
+            f"{where}: 'representative' needs disclosed quota parameters (project.quotas) or "
+            "weighting targets and their source (weighting.targets, weighting.targets_source)",
+            where,
+        )
+        for where, text in _spec_texts(c.spec)
+        if REPRESENTATIVE.search(text)
+    ]
+
+
+@check("no_moe_wording_nonprob", "CTX-SAMP-002")
+def no_moe_wording_nonprob(c: CheckContext) -> list[Finding]:
+    if c.spec.project.sample_design == "probability":
+        return []
+    return [
+        _f(
+            "CTX-SAMP-002",
+            Severity.ERROR,
+            f"{where}: margin-of-error wording is not allowed for a "
+            f"{c.spec.project.sample_design.replace('_', '-')} sample (AAPOR)",
+            where,
+        )
+        for where, text in _spec_texts(c.spec)
+        if MOE.search(text)
+    ]
+
+
+@check("overlap_mode_disclosed", "STAT-OVL-002")
+def overlap_mode_disclosed(c: CheckContext) -> list[Finding]:
+    mode = c.spec.significance.overlap
+    if mode == "dependent" or not c.spec.significance.enabled:
+        return []
+    msg = {
+        "independent": "overlapping columns are tested as if independent; tests are conservative "
+        "or anti-conservative depending on the overlap. Disclosed in the footnotes.",
+        "exclude": "respondents in both columns are dropped from each pairwise test. Disclosed "
+        "in the footnotes.",
+    }[mode]
+    return [_f("STAT-OVL-002", Severity.WARNING, f"Overlap mode '{mode}': {msg}", "significance")]
+
+
+# --------------------------------------------------------------------------- routing & scales
+
+
+def _rid(c: CheckContext, mask: pd.Series) -> list[object]:
+    idv = c.spec.data.id_variable
+    ids = c.ds.df[idv] if idv in c.ds.df.columns else pd.Series(c.ds.df.index + 1, c.ds.df.index)
+    return [x.item() if hasattr(x, "item") else x for x in ids[mask].head(50)]
+
+
+def _answered(s: pd.Series) -> pd.Series:
+    return s.notna() & ~(s.astype(str).str.strip() == "")
+
+
+@check("routing_consistency", "QST-ROUTE-001")
+def routing_consistency(c: CheckContext) -> list[Finding]:
+    """Declared routing vs data, and table filters that mostly select non-answerers."""
+    out: list[Finding] = []
+    for r in c.spec.routing:
+        try:
+            asked = to_mask(parse(r.asked_if), c.ds.df).mask
+        except (ExpressionError, KeyError) as e:
+            out.append(
+                _f("QST-ROUTE-001", Severity.ERROR, f"routing {r.variables}: {e}", "routing")
+            )
+            continue
+        for v in r.variables:
+            if v not in c.ds.df.columns:
+                continue  # reported by questionnaire_data_mapping
+            ans = _answered(c.ds.df[v])
+            outside = ans & ~asked
+            missing = asked & ~ans
+            if bool(outside.any()):
+                out.append(
+                    _f(
+                        "QST-ROUTE-001",
+                        Severity.ERROR,
+                        f"{v}: {int(outside.sum())} respondent(s) answered although not routed to "
+                        "it; not blanked: fix the data or the routing",
+                        v,
+                        count=int(outside.sum()),
+                        ids=_rid(c, outside),
+                    )
+                )
+            if bool(missing.any()):
+                out.append(
+                    _f(
+                        "QST-ROUTE-001",
+                        Severity.WARNING,
+                        f"{v}: {int(missing.sum())} respondent(s) routed to it gave no answer",
+                        v,
+                        count=int(missing.sum()),
+                        ids=_rid(c, missing),
+                    )
+                )
+    for t in c.spec.tables:
+        if t.base.filter is None or t.kind not in (TableKind.SINGLE, TableKind.NUMERIC,
+                                                   TableKind.NPS) or not t.variable:  # fmt: skip
+            continue
+        if t.variable not in c.ds.df.columns:
+            continue
+        try:
+            f = to_mask(parse(t.base.filter), c.ds.df).mask
+        except (ExpressionError, KeyError):
+            continue
+        n = int(f.sum())
+        if n == 0:
+            continue
+        share = float((_answered(c.ds.df[t.variable]) & f).sum()) / n
+        if share < 0.5:
+            out.append(
+                _f(
+                    "QST-ROUTE-001",
+                    Severity.WARNING,
+                    f"{t.id}: only {share:.0%} of the {n} respondents selected by the base filter "
+                    f"answered {t.variable}; the filter may be the opposite of its routing",
+                    t.id,
+                    share=share,
+                )
+            )
+    return out
+
+
+@check("scale_declarations_complete", "QST-SCALE-001")
+def scale_declarations_complete(c: CheckContext) -> list[Finding]:
+    """Means and box scores need every non-substantive scale code declared or excluded."""
+    out: list[Finding] = []
+    for t in c.spec.tables:
+        scored = bool(t.statistics or t.top_box or t.bottom_box) or t.kind == TableKind.NUMERIC
+        if not scored or not t.variable:
+            continue
+        try:
+            vm = c.ds.meta.var(t.variable)
+        except KeyError:
+            continue
+        if vm.measure not in (Measure.ORDINAL, Measure.SCALE):
+            continue
+        excluded = {norm_code(x) for x in [*t.exclude_codes, *(t.stats_exclude_codes or [])]}
+        bad = [x for x in undeclared_non_substantive(vm) if x not in excluded]
+        if bad:
+            out.append(
+                _f(
+                    "QST-SCALE-001",
+                    Severity.BLOCKER,
+                    f"{t.id}: {t.variable} has code(s) {bad} labelled like 'Don't know' that are "
+                    "not declared missing; a mean or box score would include them. Declare them "
+                    "missing in the codebook or list them in stats_exclude_codes.",
+                    t.id,
+                    codes=[str(x) for x in bad],
                 )
             )
     return out

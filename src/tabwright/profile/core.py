@@ -12,10 +12,17 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
 
-from tabwright.io.meta import StorageType
+from tabwright.io.meta import (
+    DatasetMeta,
+    Measure,
+    StorageType,
+    VariableMeta,
+    undeclared_non_substantive,
+)
 from tabwright.io.readers import Dataset
 from tabwright.rules.findings import Finding, Severity
 from tabwright.stats.basic import kish_effective_n
+from tabwright.tab.engine import in_codeframe
 
 MAX_LISTED = 20
 
@@ -91,6 +98,11 @@ def profile_dataset(
 ) -> DataProfile:
     df, meta = ds.df, ds.meta
     findings: list[Finding] = []
+    ids = (
+        df[id_variable]
+        if id_variable is not None and id_variable in df.columns
+        else pd.Series(range(1, len(df) + 1), index=df.index)  # row numbers when no ID
+    )
     profiles: list[VariableProfile] = []
 
     for vm in meta.variables:
@@ -104,22 +116,13 @@ def profile_dataset(
         if vm.value_labels:
             labelled = set(vm.value_labels)
             observed = set(counts.index)
-            undeclared = sorted(observed - labelled, key=str)
+            undeclared = sorted(observed - labelled - set(vm.missing_values), key=str)
             unused = sorted(labelled - observed, key=str)
-            if undeclared and vm.storage == StorageType.NUMERIC and len(undeclared) <= 50:
-                # Only a codeframe concern for categorical variables (few distinct values).
-                findings.append(
-                    Finding(
-                        rule_id="DATA-CODE-001",
-                        severity=Severity.WARNING,
-                        target=vm.name,
-                        message=(
-                            f"{vm.name}: {len(undeclared)} value(s) have no value label "
-                            f"(e.g. {undeclared[:5]}); check the codeframe"
-                        ),
-                        details={"values": undeclared[:MAX_LISTED]},
-                    )
-                )
+            findings.extend(_codeframe_findings(vm, s, ids))
+            if vm.measure == Measure.ORDINAL:
+                findings.extend(_scale_dk_findings(vm, s))
+        elif vm.storage == StorageType.NUMERIC:
+            findings.extend(_sentinel_findings(vm, s, ids))
         num = pd.to_numeric(vals[~declared], errors="coerce") if len(vals) else vals
         is_num = vm.storage == StorageType.NUMERIC and len(num.dropna()) > 0
         profiles.append(
@@ -153,10 +156,12 @@ def profile_dataset(
 
     if id_variable is not None:
         findings.extend(_check_ids(df, id_variable))
+    findings.extend(_mr_findings(ds, ids))
+    findings.extend(_codebook_findings(meta))
 
     weights = []
     for wname in weight_variables or []:
-        wp, wf = _profile_weight(df, wname)
+        wp, wf = _profile_weight(df, wname, ids)
         findings.extend(wf)
         if wp is not None:
             weights.append(wp)
@@ -175,6 +180,158 @@ def profile_dataset(
         mr_sets=mr,
         findings=findings,
     )
+
+
+def _ids(ids: pd.Series, mask: pd.Series) -> list[float | str]:
+    return [_scalar(x) for x in ids[mask].head(MAX_LISTED)]
+
+
+DK_LIKE = 90.0  # codes >= 90 on a short labelled scale look like undeclared DK/refused codes
+
+
+def _codeframe_findings(vm: VariableMeta, s: pd.Series, ids: pd.Series) -> list[Finding]:
+    """Values outside the codeframe, with respondent IDs (DATA-CODE-001, QST-SCALE-001,
+    QST-MR-005)."""
+    off = s.notna() & ~in_codeframe(vm, s)
+    if vm.storage != StorageType.NUMERIC or not bool(off.any()):
+        return []
+    bad = sorted({_scalar(x) for x in s[off].unique()}, key=str)
+    if len(bad) > 50:  # many distinct unlabelled values: a numeric with a few labels, not a code
+        return []
+    details = {"values": bad[:MAX_LISTED], "count": int(off.sum()), "ids": _ids(ids, off)}
+    labelled = {_scalar(k) for k in vm.value_labels}
+    if labelled <= {0.0, 1.0}:  # dichotomy-style member
+        rule, sev, what = "QST-MR-005", Severity.WARNING, "unexpected dichotomy value(s)"
+    elif vm.measure == Measure.ORDINAL and any(isinstance(v, float) and v >= DK_LIKE for v in bad):
+        rule, sev, what = (
+            "QST-SCALE-001",
+            Severity.BLOCKER,
+            "undeclared non-substantive code(s) on a scale; declare them missing before any "
+            "mean or box score",
+        )
+    else:
+        rule, sev, what = "DATA-CODE-001", Severity.WARNING, "value(s) outside the codeframe"
+    return [
+        Finding(
+            rule_id=rule,
+            severity=sev,
+            target=vm.name,
+            message=f"{vm.name}: {int(off.sum())} respondent(s) with {what} {bad[:5]}",
+            details=details,
+        )
+    ]
+
+
+def _scale_dk_findings(vm: VariableMeta, s: pd.Series) -> list[Finding]:
+    bad = undeclared_non_substantive(vm)
+    used = s.map(_scalar).isin(bad) & s.notna()
+    if not bad or not bool(used.any()):
+        return []
+    return [
+        Finding(
+            rule_id="QST-SCALE-001",
+            severity=Severity.BLOCKER,
+            target=vm.name,
+            message=(
+                f"{vm.name}: code(s) {bad} look like 'Don't know'/'Refused' on a scale but are not "
+                f"declared missing ({int(used.sum())} respondents); means and box scores on "
+                f"{vm.name} are blocked until they are"
+            ),
+            details={"codes": [str(x) for x in bad], "count": int(used.sum())},
+        )
+    ]
+
+
+SENTINELS = {-1.0, -9.0, -99.0, -999.0, 99.0, 999.0, 9999.0, 99999.0}
+
+
+def _sentinel_findings(vm: VariableMeta, s: pd.Series, ids: pd.Series) -> list[Finding]:
+    """Numeric values that look like undeclared missing codes (DATA-MISS-003). Never recoded."""
+    v = pd.to_numeric(s, errors="coerce")
+    v = v[~v.map(lambda x: vm.is_declared_missing(x) if pd.notna(x) else True).astype(bool)]
+    if len(v) < 10:
+        return []
+    hits = v.isin(list(SENTINELS))
+    rest = v[~hits]
+    if not bool(hits.any()) or rest.empty:
+        return []
+    hi = float(rest.quantile(0.99))
+    lo = float(rest.min())
+    flag = hits & ((v > 5 * max(hi, 1.0)) | ((v < 0) & (lo >= 0)))
+    if not bool(flag.any()):
+        return []
+    mask = flag.reindex(s.index, fill_value=False)
+    vals = sorted({_scalar(x) for x in v[flag].unique()}, key=str)
+    return [
+        Finding(
+            rule_id="DATA-MISS-003",
+            severity=Severity.REVIEW,
+            target=vm.name,
+            message=(
+                f"{vm.name}: {int(flag.sum())} value(s) {vals} look like undeclared missing codes "
+                "(sentinels); they are NOT recoded: declare them missing or confirm they are real"
+            ),
+            details={"values": vals, "count": int(flag.sum()), "ids": _ids(ids, mask)},
+        )
+    ]
+
+
+def _mr_findings(ds: Dataset, ids: pd.Series) -> list[Finding]:
+    out: list[Finding] = []
+    for ms in ds.meta.mr_sets:
+        if ms.kind != "category":
+            continue
+        cols = [c for c in ms.variables if c in ds.df.columns]
+        sub = ds.df[cols]
+        dup = sub.apply(lambda r: r.dropna().duplicated().any(), axis=1).astype(bool)
+        if bool(dup.any()):
+            out.append(
+                Finding(
+                    rule_id="TAB-MR-003",
+                    severity=Severity.WARNING,
+                    target=ms.name,
+                    message=(
+                        f"{ms.name}: {int(dup.sum())} respondent(s) give the same code in more "
+                        "than one slot; each code counts once per respondent"
+                    ),
+                    details={"count": int(dup.sum()), "ids": _ids(ids, dup)},
+                )
+            )
+    for grp, member in ds.meta.mr_unresolved:
+        out.append(
+            Finding(
+                rule_id="QST-MR-001",
+                severity=Severity.ERROR,
+                target=grp,
+                message=(
+                    f"MR set {grp}: member {member} has no data column; tables on {grp} refused"
+                ),
+                details={"member": member},
+            )
+        )
+    return out
+
+
+def _codebook_findings(meta: DatasetMeta) -> list[Finding]:
+    out = [
+        Finding(
+            rule_id="QST-MAP-001",
+            severity=Severity.ERROR,
+            target=v,
+            message=f"Codebook variable {v} has no column in the data; any table on it is refused",
+        )
+        for v in meta.codebook_not_in_data
+    ]
+    out += [
+        Finding(
+            rule_id="QST-MAP-001",
+            severity=Severity.WARNING,
+            target=v,
+            message=f"Data column {v} is not in the codebook; it has no labels and is not tabled",
+        )
+        for v in meta.data_not_in_codebook
+    ]
+    return out
 
 
 def _check_ids(df: pd.DataFrame, id_var: str) -> list[Finding]:
@@ -197,9 +354,13 @@ def _check_ids(df: pd.DataFrame, id_var: str) -> list[Finding]:
                 severity=Severity.ERROR,
                 target=id_var,
                 message=f"{int(blank.sum())} respondent(s) have no ID",
+                details={
+                    "count": int(blank.sum()),
+                    "rows": [int(i) + 1 for i in s.index[blank][:MAX_LISTED]],
+                },
             )
         )
-    dup = s[~blank][s[~blank].duplicated(keep=False)]
+    dup = s[~blank][s[~blank].duplicated(keep=False)]  # ids listed are the duplicated values
     if len(dup):
         ids = sorted({_scalar(v) for v in dup}, key=str)
         out.append(
@@ -214,7 +375,9 @@ def _check_ids(df: pd.DataFrame, id_var: str) -> list[Finding]:
     return out
 
 
-def _profile_weight(df: pd.DataFrame, name: str) -> tuple[WeightProfile | None, list[Finding]]:
+def _profile_weight(
+    df: pd.DataFrame, name: str, ids: pd.Series | None = None
+) -> tuple[WeightProfile | None, list[Finding]]:
     if name not in df.columns:
         return None, [
             Finding(
@@ -226,6 +389,7 @@ def _profile_weight(df: pd.DataFrame, name: str) -> tuple[WeightProfile | None, 
         ]
     w = pd.to_numeric(df[name], errors="coerce")
     findings: list[Finding] = []
+    rid = ids if ids is not None else pd.Series(range(1, len(df) + 1), index=df.index)
     n_missing = int(w.isna().sum())
     n_neg = int((w < 0).sum())
     n_zero = int((w == 0).sum())
@@ -235,7 +399,11 @@ def _profile_weight(df: pd.DataFrame, name: str) -> tuple[WeightProfile | None, 
                 rule_id="DATA-WGT-001",
                 severity=Severity.ERROR,
                 target=name,
-                message=f"{n_missing} respondent(s) have a missing or non-numeric weight",
+                message=(
+                    f"{n_missing} respondent(s) have a missing or non-numeric weight; the run is "
+                    "refused (weights are never imputed)"
+                ),
+                details={"count": n_missing, "ids": _ids(rid, w.isna())},
             )
         )
     if n_neg:
@@ -244,19 +412,21 @@ def _profile_weight(df: pd.DataFrame, name: str) -> tuple[WeightProfile | None, 
                 rule_id="DATA-WGT-001",
                 severity=Severity.BLOCKER,
                 target=name,
-                message=f"{n_neg} respondent(s) have a negative weight",
+                message=f"{n_neg} respondent(s) have a negative weight; the run is refused",
+                details={"count": n_neg, "ids": _ids(rid, w < 0)},
             )
         )
     if n_zero:
         findings.append(
             Finding(
-                rule_id="DATA-WGT-002",
-                severity=Severity.REVIEW,
+                rule_id="DATA-WGT-001",
+                severity=Severity.WARNING,
                 target=name,
                 message=(
-                    f"{n_zero} respondent(s) have weight 0: they count in unweighted bases "
-                    "but not weighted ones"
+                    f"{n_zero} respondent(s) have weight 0: excluded from every base, weighted "
+                    "and unweighted"
                 ),
+                details={"count": n_zero, "ids": _ids(rid, w == 0)},
             )
         )
     valid = w[(w.notna()) & (w >= 0)].to_numpy(dtype=float)
@@ -288,6 +458,25 @@ def _profile_weight(df: pd.DataFrame, name: str) -> tuple[WeightProfile | None, 
         design_effect=deff,
         efficiency=1 / deff,
     )
+    med = float(np.median(pos))
+    extreme = (w > 5 * med) | ((w > 0) & (w < med / 5))
+    if bool(extreme.any()):
+        findings.append(
+            Finding(
+                rule_id="DATA-WGT-002",
+                severity=Severity.INFO,
+                target=name,
+                message=(
+                    f"{int(extreme.sum())} weight(s) more than 5x or less than 1/5 of the median "
+                    f"({med:.3g}); kept as supplied, not trimmed"
+                ),
+                details={
+                    "count": int(extreme.sum()),
+                    "ids": _ids(rid, extreme),
+                    "values": [float(x) for x in w[extreme].head(MAX_LISTED)],
+                },
+            )
+        )
     if math.isfinite(deff) and deff > 2.0:
         findings.append(
             Finding(

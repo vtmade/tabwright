@@ -234,6 +234,8 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
     groups: dict[str, list[str]] = {}
     group_values: dict[str, set[float | str]] = {}
     seen: set[str] = set()
+    not_in_data: list[str] = []
+    unresolved: list[tuple[str, str]] = []
     for r in rows:
         name = (r.get("variable") or "").strip()
         if not name:
@@ -241,6 +243,10 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
         seen.add(name)
         if name not in by_name:
             warnings.append(f"Codebook variable {name!r} is not in the data")
+            not_in_data.append(name)
+            grp_missing = (r.get("multi_response_group") or "").strip()
+            if grp_missing:
+                unresolved.append((grp_missing, name))
             continue
         old = by_name[name]
         codes = _parse_codes(r.get("value_codes", "") or "")
@@ -275,9 +281,9 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
         if grp:
             groups.setdefault(grp, []).append(name)
             group_values.setdefault(grp, set()).update(codes)
-    for name in by_name:
-        if name not in seen:
-            warnings.append(f"Data variable {name!r} is not in the codebook")
+    not_in_cb = [name for name in by_name if name not in seen]
+    for name in not_in_cb:
+        warnings.append(f"Data variable {name!r} is not in the codebook")
     mr = list(ds.meta.mr_sets)
     existing = {m.name for m in mr}
     for grp, members in groups.items():
@@ -302,6 +308,9 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
             "codebook_path": str(path),
             "codebook_sha256": sha256_file(path),
             "warnings": tuple(warnings),
+            "codebook_not_in_data": tuple(not_in_data),
+            "data_not_in_codebook": tuple(not_in_cb),
+            "mr_unresolved": tuple(unresolved),
         }
     )
     return Dataset(df=ds.df, meta=meta)

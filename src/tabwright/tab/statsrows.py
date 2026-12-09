@@ -59,11 +59,11 @@ def add_statistics(ctx: Context, table: Table, result: TableResult) -> TableResu
         if table.stats_exclude_codes is not None
         else None
     )
-    drop = (
-        _declared_missing(vm, vals)
-        if excluded is None
-        else vals.isin(list(excluded)) & vals.notna()
-    )
+    # declared-missing codes (DK, refused) never enter a statistic (DATA-MISS-001, TAB-BASE-003);
+    # stats_exclude_codes can only add exclusions
+    drop = _declared_missing(vm, vals)
+    if excluded:
+        drop = drop | (vals.isin(list(excluded)) & vals.notna())
     drop = drop | vals.isin([norm_code(c) for c in table.exclude_codes])
     base = _table_filter(ctx, table) & numeric.notna() & ~drop
     bases = {c.id: base & ctx.column_masks[c.id] for c in ctx.columns}

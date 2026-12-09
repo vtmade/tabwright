@@ -9,6 +9,7 @@ STAT-PROP-002/R12 (test defaults), STAT-MC-001 (correction is a spec setting), D
 
 from __future__ import annotations
 
+import re
 from enum import StrEnum
 from typing import Any, Literal
 
@@ -49,6 +50,7 @@ class Project(_Strict):
     sample_design: Literal["probability", "non_probability", "mixed", "census", "unknown"]
     fieldwork_dates: str = ""
     sample_source: str = ""
+    quotas: str = ""  # quota parameters, if any (CTX-SAMP-006)
     notes: str = ""
 
 
@@ -58,11 +60,21 @@ class DataRef(_Strict):
     sha256: str | None = Field(default=None, description="If set, the data must match this hash")
     id_variable: str
 
+    @field_validator("path", "codebook")
+    @classmethod
+    def _local(cls, v: str | None) -> str | None:
+        """Local files only: the engine makes no network connections (QA-SEC-001)."""
+        if v is not None and re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", v):
+            raise ValueError(f"data must be a local file path, not a URL: {v[:80]!r}")
+        return v
+
 
 class Weighting(_Strict):
     variable: str | None = None
     description: str = ""
     report_unweighted: bool = True
+    targets: str = ""  # what the weights match, e.g. "age x gender x region" (CTX-SAMP-006)
+    targets_source: str = ""  # where the targets come from, e.g. "2025 national census"
 
     @model_validator(mode="after")
     def _desc(self) -> Weighting:
@@ -291,7 +303,17 @@ class Significance(_Strict):
     continuity_correction: bool = False  # STAT C2
     compare_within_groups: bool = True
     compare_with_total: bool = False
-    use_effective_base: bool = True
+    use_effective_base: bool = True  # must stay True: tests never use the weighted count
+
+    @field_validator("use_effective_base")
+    @classmethod
+    def _eff(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError(
+                "tests always use the Kish effective base; the weighted count is not an option "
+                "(STAT-WGT-002)"
+            )
+        return v
 
     @field_validator("levels")
     @classmethod
@@ -319,6 +341,14 @@ class SpecApproval(_Strict):
     drafted_by: Literal["human", "llm", "llm_reviewed_by_human"] = "llm_reviewed_by_human"
 
 
+class Routing(_Strict):
+    """Who was asked a question, as declared from the questionnaire (QST-ROUTE-001)."""
+
+    variables: list[str] = Field(min_length=1)
+    asked_if: Expr
+    source: str = ""  # questionnaire reference, e.g. "Q1: Ask if S1=1"
+
+
 class TabSpec(_Strict):
     spec_version: Literal["0.1"] = SPEC_VERSION
     project: Project
@@ -327,6 +357,7 @@ class TabSpec(_Strict):
     universe: Universe = Universe()
     derived: list[DerivedVariable] = Field(default_factory=list)
     mr_sets: list[MRSetSpec] = Field(default_factory=list)
+    routing: list[Routing] = Field(default_factory=list)
     banner: Banner = Banner()
     tables: list[Table] = Field(min_length=1)
     significance: Significance = Significance()

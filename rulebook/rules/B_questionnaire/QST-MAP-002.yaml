@@ -1,0 +1,42 @@
+id: QST-MAP-002
+title: Codes named in the spec exist in the variable's codeframe
+domain: B_questionnaire
+category: mapping
+rule_class: expert_judgment
+principle: 'Every literal code the spec uses against a nominal variable (banner and base filters, explicit
+  rows, nets, top/bottom boxes) must be a labelled or declared-missing code of that variable. A code that is
+  not in the codeframe is either a typo or an invented category, and it silently produces an empty or wrong
+  column, row or net.'
+rationale: A filter on a code that does not exist returns zero respondents without any error; a net that
+  includes a non-existent code looks complete but is not what the researcher meant. Both reach the client as
+  plausible-looking numbers. Found by red-team attacks ADV-03 and ADV-05.
+applicability: Nominal variables with value labels. Ordinal and scale variables may be labelled only at
+  their ends and are checked at run time by DATA-CODE-001 instead.
+required_inputs:
+- spec filters, rows, nets and boxes
+- value labels and declared missing codes
+expected_behavior: Validation emits one ERROR per (place, variable, code) not in the codeframe, naming all
+  three; the run is refused until the spec is corrected.
+exceptions:
+- ordinal and scale variables with partial labels (checked at run time)
+- variables without value labels (no codeframe to check against)
+failure_conditions:
+- a spec code outside the codeframe passes validation
+severity: ERROR
+example: Banner column filter gender in [7] where gender is 1=Male, 2=Female -> ERROR naming banner.g7,
+  gender, 7.
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- QST-MAP-001
+- DATA-CODE-001
+automation:
+  mode: python_deterministic
+  check: codes_in_codeframe
+  overridable: false
+python_function: tabwright.rules.checks.codes_in_codeframe
+test_cases:
+- tests/test_adversarial.py
+version: '1.0'
+review_status: needs_review

@@ -3,9 +3,12 @@
 import pathlib
 import re
 
+import numpy as np
 import yaml
 
+from tabwright.io.meta import _norm
 from tabwright.rules.checks import REGISTRY
+from tabwright.tab.engine import norm_code
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RULES = {
@@ -36,3 +39,9 @@ def test_no_requirement_ids_left_in_source() -> None:
     req = re.compile(r"\b(?:METH|QDATA|DP|STAT|REP|PLUG)-R[0-9]{2}\b")
     hits = [(f.name, m) for f in (ROOT / "src").rglob("*.py") for m in req.findall(f.read_text())]
     assert not hits, hits
+
+
+def test_one_code_normalisation() -> None:
+    """DATA-CODE-002: meta._norm and tab.engine.norm_code agree."""
+    for v in [1, 1.0, "1", np.int64(3), True, " 2", "DK", "1.5", np.float32(2.5)]:
+        assert _norm(v) == norm_code(v)

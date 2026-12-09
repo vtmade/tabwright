@@ -20,10 +20,10 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 ## Stages
 - [x] 0 Scaffold — repo, uv project, tooling config, dev agent roles, research protocol.
 - [x] 1 Focused research — 94 sources logged (54 full, 25 partial, 15 metadata-only), 160 requirements, 24 conflicts settled. Weak spot: no textbook accessible; formulas checked numerically instead.
-- [ ] 2 Rulebook v1
-- [ ] 3 Spec, expression language, rule engine
-- [x] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI) — first full pass done; rule IDs still requirement IDs until Stage 2 mapping
-- [ ] 5 Benchmarks and QA (alongside 4)
+- [x] 2 Rulebook v1 — 128 YAML rules (domains A-H + methodology modules), generated rulebook.md, traceability matrix, check catalog. Engine findings carry rulebook IDs; test_rulebook_binding enforces that every check name and rule ID in src exists in the rulebook.
+- [x] 3 Spec, expression language, rule engine — RuleEngine loads YAML, binds checks by name, applies methodology profiles (only configurable/recommended rules may change), records approvals/overrides; mandatory rules and BLOCKERs can never be overridden.
+- [x] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI)
+- [x] 5 Benchmarks and QA — synthetic studies A/B: 4,591 values compared, 0 failed, 22 accepted deviations (circular pairs not tested, by design). Study C (hostile ingest): all 16 engine-level planted defects reported in one pass with respondent IDs, run refused. Adversarial: 49 attacks, all handled (3 skipped as LLM-layer or covered elsewhere). R oracle and public datasets NOT done (see open issues).
 - [ ] 6 Plugin
 - [ ] 7 Docs and release report
 
@@ -41,11 +41,22 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - NPS showed "-0" for small negative scores; now one decimal.
 - Table-level findings (e.g. funnel leak ERROR) now print under the table, not only on Notes.
 
+## Fixed from the red team (2026-12-09)
+- Spec codes outside a variable's codeframe (filters, rows, nets, boxes) → ERROR (new rule QST-MAP-002).
+- stats_exclude_codes could replace the declared-missing exclusion and let DK=99 into a mean; now it only adds exclusions.
+- NPS on a non-0-10 scale → BLOCKER at validation (MOD-NPS-002); NPS always uses valid answers.
+- "Representative" wording without quotas/targets+source → ERROR (CTX-SAMP-006); margin-of-error wording on non-probability samples → ERROR (CTX-SAMP-002); overlap mode other than dependent → WARNING (STAT-OVL-002).
+- use_effective_base=False refused (STAT-WGT-002); URL data paths refused (QA-SEC-001); categorical-looking weight → WARNING.
+- Spec gains `routing` (QST-ROUTE-001: answered-outside-routing ERROR, routed-but-blank WARNING, filters that mostly select non-answerers WARNING) and scale DK checks (QST-SCALE-001 BLOCKER on means/boxes).
+- Profiling now lists respondent IDs for every data defect, finds sentinels (REVIEW, never recoded), dichotomy stray values, repeated MR codes, unresolved MR members, codebook/data mismatches, extreme weights; zero weights reported as excluded.
+
 ## Next
-- Integrate rulebook agent output (Stage 2): remap requirement IDs to rule IDs in Findings / rules_applied / pytest marks; generate rulebook.md + traceability matrix; rule engine loads YAML and binds checks (Stage 3).
-- Integrate red-team benchmarks (Stage 5): compare.py, report.md, release gates.
-- Plugin (Stage 6), docs (Stage 7).
+- Plugin (Stage 6), docs and release report (Stage 7).
 - Renderer gaps: "Sum of %" row on multi-response tables (profile option), stub indentation not visible in LibreOffice HTML (check in Excel).
 
 ## Open issues
-- R oracle needs R; plan: install via a user-space route (e.g. micromamba r-base + r-survey) in Stage 5, ask the user if that fails.
+- R oracle (benchmarks/oracle/survey_oracle.R) written but never run: R is not installed and installing it is the user's call. Synthetic expected values were hand-computed independently (benchmarks/synthetic/reference.py), so the numbers are checked, but not yet against R `survey`.
+- Public-dataset benchmark not built yet (benchmarks/public empty): needs a licence check per dataset.
+- QST-MAP-001 classed recommended_practice but its missing-variable case acts as a BLOCKER; rule class needs a reviewer decision.
+- Rulebook review_status is needs_review throughout; several rules cite metadata-only sources; thresholds (min base 30, low base 50, extreme weight 5x median) are conventions without a single authoritative source.
+- Auditor notes: BH family depends on banner layout; Kish effective base is not design-based variance; overlap measured from data only for MR banners declared overlapping.
