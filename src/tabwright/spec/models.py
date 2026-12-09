@@ -271,12 +271,19 @@ class Table(_Strict):
 class Significance(_Strict):
     enabled: bool = True
     levels: list[float] = Field(default=[0.95], min_length=1, max_length=2)
-    proportion_test: Literal["z_unpooled", "z_pooled"] = "z_unpooled"
+    proportion_test: Literal["z_pooled", "z_unpooled"] = "z_pooled"  # STAT C1
     mean_test: Literal["welch", "pooled"] = "welch"
-    adjust: Literal["none", "bonferroni", "holm", "bh"] = "none"
+    adjust: Literal["none", "bonferroni", "holm", "bh"] = "bh"  # STAT C9
     family: Literal["row", "table"] = "row"
     include_nets_in_family: bool = False
-    min_base: int = Field(default=30, ge=2, description="Unweighted base below which no test")
+    min_base: int = Field(
+        default=30, ge=2, description="No test if unweighted OR effective base is below (STAT C11)"
+    )
+    low_base_flag: int = Field(
+        default=50, ge=0, description="Flag cells below this unweighted base"
+    )
+    overlap: Literal["dependent", "exclude", "independent"] = "dependent"  # STAT C5
+    continuity_correction: bool = False  # STAT C2
     compare_within_groups: bool = True
     compare_with_total: bool = False
     use_effective_base: bool = True

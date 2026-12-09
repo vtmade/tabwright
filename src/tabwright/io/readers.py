@@ -130,7 +130,7 @@ def _sav_mr_sets(raw: dict[str, Any], warnings: list[str]) -> tuple[MRSet, ...]:
     for name, d in raw.items():
         kind = d.get("type")
         variables = tuple(d.get("variable_list", []))
-        if kind == "D":
+        if kind in ("D", "E"):  # E = dichotomy with category labels (SPSS)
             counted = d.get("counted_value")
             out.append(
                 MRSet(

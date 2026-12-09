@@ -48,9 +48,9 @@ def minimal(**over: Any) -> dict[str, Any]:
 @pytest.mark.rules("SPEC-001")
 def test_minimal_valid() -> None:
     spec = TabSpec.model_validate(minimal())
-    assert spec.significance.proportion_test == "z_unpooled"
+    assert spec.significance.proportion_test == "z_pooled"
     assert spec.significance.mean_test == "welch"
-    assert spec.significance.adjust == "none"
+    assert spec.significance.adjust == "bh"
 
 
 @pytest.mark.rules("SPEC-001")

@@ -1,0 +1,207 @@
+# tabwright reporting profile: "default" (generic agency tab book)
+# ---------------------------------------------------------------------------
+# A reporting profile controls only how computed Result objects are laid out
+# and formatted in Excel. It never changes a number, a base, a test or a
+# significance decision; those come from the methodology profile and the spec.
+# Every key below is commented. Evidence tags refer to research/register_parts/REP.csv
+# and research/reporting_conventions.md (REP-R.. requirements).
+# Evidence types: industry_convention | agency_preference | software_practice | expert_judgment
+# ---------------------------------------------------------------------------
+
+profile:
+  id: default                      # unique profile id; referenced from the spec as reporting_profile
+  version: 0.1.0                   # semantic version of this profile; written to the version stamp
+  extends: null                    # optional parent profile id; child keys override parent keys (deep merge)
+  description: >-                  # free text shown on the Method sheet
+    Generic agency-style tab book: one table per question, total plus banner
+    columns with letters, unweighted and weighted bases, counts and column %,
+    sig letters on their own row, low-base markers, full disclosure sheet.
+
+workbook:
+  file_name_pattern: "{project_id}_tables_v{run_version}.xlsx"  # output name; tokens from project metadata and run manifest
+  sheet_mode: per_table            # per_table = one worksheet per table (default); single_sheet = all tables stacked on one sheet
+  sheet_name_pattern: "T{table_number}"   # worksheet names in per_table mode; Excel limit 31 chars, no []:*?/\ (REP-R05)
+  sheet_order: [contents, method, tables, weighting_profile, notes]  # order of fixed sheets; 'tables' expands to all table sheets
+  contents_sheet_name: Contents    # name of the index sheet (REP-R03)
+  method_sheet_name: Method        # name of the disclosure / project metadata sheet (REP-R20)
+  weighting_sheet_name: Weighting  # name of the weighted vs unweighted profile sheet; omitted when data are unweighted (REP-R22)
+  notes_sheet_name: Notes          # name of the run notes sheet (rule results, overrides, warnings)
+  table_order: spec                # spec = order given in the spec, which defaults to questionnaire order (BPC REP-01); alternative: table_number
+  fixed_created_timestamp: from_manifest  # docProps created date: from_manifest (run start time) or an ISO-8601 string; never wall-clock at write time, so reruns are byte-identical (REP-R28)
+  font_name: Arial                 # workbook default font (agency PDFs use Arial / Arial Narrow; REP-05)
+  font_size: 9                     # default point size for table body
+  zoom: 90                         # worksheet zoom %
+  freeze_panes: true               # freeze stub column and banner header rows on each table sheet
+  print:
+    orientation: landscape         # page orientation for printing
+    fit_to_width: 1                # fit all columns on one page wide
+    repeat_header_rows: true       # repeat title block + banner header on every printed page
+
+title_block:                       # rows above the banner, top to bottom (REP-R06)
+  show_table_number: true          # e.g. "Table 12"
+  table_number_format: "Table {table_number}"   # label pattern; table_number is a stable integer from the spec
+  show_question_id: true           # variable / question id, e.g. "Q5"
+  show_title: true                 # short table title from the spec
+  show_question_text: true         # verbatim question wording from metadata (AAPOR, BPC, ESOMAR/WAPOR require exact wording)
+  question_text_source: metadata   # metadata = variable label / questionnaire text, never LLM-rewritten (REP-R07)
+  show_base_description: true      # e.g. "Base: All respondents aware of Brand X"
+  base_description_prefix: "Base: "  # prefix before base description
+  show_filter_text: true           # human-readable filter derived from the spec filter expression
+  show_weight_name: true           # e.g. "Weighted by: wt_final" or "Unweighted"
+  show_back_link: true             # hyperlink back to the Contents sheet (Ipsos style; REP-07)
+  back_link_text: "Back to contents"   # text of that link
+
+banner:
+  show_total_column: true          # Total column first, before banner groups
+  total_label: Total               # header text for the total column
+  show_group_row: true             # spanning group labels above column labels (e.g. Gender, Age)
+  merge_group_cells: true          # merge group label across its columns
+  show_column_letters: true        # letter row under column labels (REP-R10)
+  letter_scheme: upper             # upper = A, B, C...; lower = a, b, c... (case here is only the label, not the sig level)
+  letters_continue_across_groups: true   # A..Z continue across groups rather than restarting each group (Ipsos REP-07)
+  letters_after_z: "AA"            # after Z continue AA, AB... (Q uses repeating letters + numbers; REP-08)
+  total_column_letter: false       # the Total column gets no letter by default (it is not in the pairwise test set)
+  letter_hidden_columns: false     # columns hidden from output get no letter (UNICOM REP-10)
+
+rows:
+  base_rows:                       # order and labels of base rows directly under the banner (REP-R08)
+    - kind: unweighted
+      label: "Unweighted base"     # actual respondent count; always shown
+    - kind: weighted
+      label: "Weighted base"       # sum of weights; shown only when the table is weighted
+    - kind: effective
+      label: "Effective base"      # Kish effective base; listed here, hidden unless show_effective_base is true
+  show_effective_base: false       # show the effective base row (useful to analysts; clutters client books)
+  base_number_format: "#,##0"      # integer bases with thousands separator
+  weighted_base_decimals: 0        # decimals shown for weighted base (underlying value kept unrounded)
+  cell_contents: [count, column_percent]   # stacked rows per category; allowed: count, column_percent, row_percent, total_percent
+  count_source: weighted           # counts shown are weighted when a weight applies; unweighted counts are on the base row only
+  sig_letters_row: below           # below = letters on their own row under the % row; same_cell is not allowed (keeps numbers numeric; REP-R11)
+  show_dont_know: true             # DK / refused / not stated rows are shown, not dropped (ESOMAR/WAPOR 7.1(9); REP-R15)
+  show_empty_categories: true      # labelled categories with zero counts still appear (all response codes, BPC REP-01)
+  totals_row: off                  # off | sum: optional row of summed % (Economist "Totals"; Ipsos "Sigma"). Off for single response
+  totals_row_multi_response: sum   # for multi-response tables show the sum of % so readers see it exceeds 100
+  totals_row_label: "Sum of %"     # label for that row
+
+nets:
+  position: above                  # above = net row before its members; below = after members (YouGov REP-05)
+  indent_members: true             # indent member rows under a net
+  indent_spaces: 2                 # indent width in the stub (via cell indent, not leading spaces)
+  label_style: bold                # bold | caps | plain: visual marker for net rows
+  label_prefix: "NET: "            # prefix to make nets explicit even in plain text exports
+  subnet_indent_spaces: 4          # deeper indent for subnets
+
+summary_statistics:                # rows after categories (REP-R13)
+  order: [mean, median, std_dev, std_error]   # which stats to show and in what order when the spec requests them
+  labels:
+    mean: Mean
+    median: Median
+    std_dev: Standard deviation
+    std_error: Standard error
+  decimals: 2                      # decimals for mean/median/SD/SE
+  show_stat_base: true             # show the base the statistic was computed on when it differs from the table base (e.g. DK excluded)
+  stat_base_label: "Base for mean"   # label for that row
+
+numbers:
+  percent_decimals: 0              # decimals for percentages (agency PDFs show integers; REP-05, REP-06, REP-07)
+  percent_storage: fraction        # fraction = cell holds 0.4237 with Excel format 0%; keeps full precision (REP-R12)
+  percent_number_format: '0%;-0%;"-"'   # Excel format: zero shows "-", negatives not expected
+  show_percent_sign: true          # false uses format 0 with values x100 (YouGov style); fraction storage requires true
+  count_decimals: 0                # decimals for counts
+  count_number_format: '#,##0;-#,##0;"-"'   # zero counts show "-"
+  rounding_rule: half_away_from_zero   # rounding used in every text/CSV/JSON export so it matches Excel display (REP-R12)
+  force_sum_to_100: false          # never adjust rounded values to make columns add to 100; add rounding footnote instead (REP-R14)
+  no_test_symbol: ""               # shown in the letter row when a column was not tested (Q default is "-"; REP-08); blank keeps rows clean
+
+significance_display:             # display only; levels and tests come from the methodology profile (STAT)
+  enabled: true                    # show letters when the spec requests tests
+  levels:                          # ordered strictest first; uppercase always marks the stricter level (REP-R10)
+    - alpha: 0.05
+      letter_case: upper           # A,B,C = significant at 95% confidence
+  # optional second level, off by default:
+  # - alpha: 0.10
+  #   letter_case: lower           # a,b,c = significant at 90% but not 95%
+  mark_higher_cell_only: true      # letter of the lower column placed in the higher cell (SPSS, UNICOM, Q; REP-08..10)
+  total_comparison_marker: none    # none | arrows: part-whole tests vs Total shown as up/down arrows in their own row when on
+  colour_highlight: false          # optional fill on significant cells; never the only carrier of the result (accessibility)
+  colour_higher: "#DCE6F2"         # fill for cells significantly higher, when colour_highlight is true
+  colour_lower: "#F2DCDB"          # fill for cells significantly lower, when colour_highlight is true
+  columns_tested_legend: true      # footer like "Columns tested (95%): B/C, D/E/F" (Ipsos REP-07)
+  letter_font_color: "#1F4E79"     # colour of sig letters (also bold) so they stand out from numbers
+
+low_base:                          # thresholds apply to the UNWEIGHTED base of the column (REP-R16)
+  base_for_flags: unweighted       # unweighted | effective: which base drives markers
+  warning_threshold: 100           # bases below this get the warning marker (Ipsos "Small Base: 100"; REP-07)
+  warning_marker: "*"              # marker appended in the base row and noted in footer
+  minimum_threshold: 30            # bases below this: no sig tests and the double marker (Ipsos "Minimum Base: 30")
+  minimum_marker: "**"             # marker for the minimum-base condition
+  suppress_threshold: 0            # bases below this have percentages blanked; 0 = never suppress (client may set e.g. 10)
+  suppressed_symbol: "n/a"         # text shown in suppressed cells
+  marker_placement: base_row       # base_row = marker in a text cell beside/under the base; never inside numeric cells
+  grey_out_low_base: true          # grey font for whole column when base < warning_threshold
+
+footnotes:                         # printed under every table (REP-R17)
+  order:                           # footnote blocks, printed in this order; a block with nothing to say is skipped
+    - base_definition                # restates base description and weight
+    - filter                         # filter in words, if any
+    - multi_response                 # "Multiple answers allowed; percentages may add to more than 100%" for MR tables
+    - rounding                       # "Percentages may not add to 100% due to rounding"
+    - significance                   # test, level(s), letter case meaning, correction, effective base, overlap adjustment
+    - columns_tested                 # tested column groups
+    - low_base                       # marker legend with thresholds
+    - zero_and_dash                  # "- = no responses"
+    - spec_notes                     # free-text notes attached in the spec
+  footnote_font_size: 8            # smaller font for footnotes
+  italic: true                     # footnotes in italics
+
+contents_sheet:                    # REP-R03
+  columns: [table_number, question_id, title, base_description, unweighted_base, weighted_base, filter, link]
+  hyperlinks: true                 # each row links to its table's anchor cell
+  include_project_header: true     # project name, client, fieldwork dates, version at top of contents
+
+method_sheet:                      # disclosure fields; missing REQUIRED fields raise a REVIEW finding, not a silent blank (REP-R21)
+  required_fields:
+    - project_name
+    - client_sponsor               # who commissioned/sponsored (AAPOR, BPC, MRS)
+    - conducted_by                 # who conducted fieldwork / analysis (AAPOR)
+    - fieldwork_dates              # start and end dates (all codes)
+    - population                   # universe represented (BPC, AAPOR)
+    - geographic_coverage          # (BPC, MRS)
+    - sample_source_and_method     # probability / non-probability, frame or panel, quotas (AAPOR, ESOMAR/WAPOR)
+    - mode                         # online / phone / face-to-face / mixed (all codes)
+    - languages                    # languages offered (AAPOR)
+    - achieved_sample_size         # unweighted total (all codes)
+    - weighting_statement          # variables and targets source, or "Data are unweighted" (AAPOR, BPC)
+    - precision_statement          # MoE for probability samples, or the non-probability statement (AAPOR)
+    - data_processing_statement    # exclusions, cleaning, imputation (AAPOR)
+    - ai_use_statement             # AI tasks and human oversight (AAPOR, ESOMAR/WAPOR 2026)
+    - limitations_statement        # (AAPOR)
+  optional_fields:
+    - questions_not_reported       # count of questionnaire items not tabulated (Economist/YouGov REP-06)
+    - omnibus_placement            # whether part of an omnibus and question position (ESOMAR/WAPOR 7.1(11))
+    - synthetic_data_share         # share of synthetic/augmented data (ESOMAR/WAPOR 7.1(17))
+    - contact_email                # enquiries contact (BPC)
+    - response_rate                # with AAPOR definition used
+  weight_diagnostics: true         # print min, max, mean, SD of weights and Kish efficiency (Economist REP-06)
+  stat_methods_statement: auto     # auto = generated from the methodology profile and Result objects, never hand-typed
+  tabwright_disclosure: true       # state that tables were produced by tabwright, deterministic Python; LLM role limited to the spec
+
+weighting_profile_sheet:           # BPC and ESOMAR/WAPOR: weighted and unweighted distributions of every weighting variable (REP-R22)
+  enabled: auto                    # auto = on when any weight is used
+  columns: [variable, category, unweighted_n, unweighted_pct, weighted_n, weighted_pct, target_pct]
+
+version_stamp:                     # REP-R27
+  location: [contents_header, method_sheet, table_footer]   # where the stamp appears
+  fields: [tabwright_version, rulebook_version, reporting_profile_id, reporting_profile_version, methodology_profile_id, spec_sha256, data_sha256, run_id, run_timestamp]
+  table_footer_format: "tabwright {tabwright_version} | run {run_id} | spec {spec_sha256_short}"   # short stamp under each table
+
+styles:                            # visual defaults; light theme, print-safe
+  header_fill: "#F2F2F2"           # banner header background
+  header_font_bold: true           # bold banner labels
+  base_row_font_italic: true       # bases in italics to separate them from data rows
+  net_row_fill: "#FAFAFA"          # faint fill for net rows
+  border: thin                     # thin borders around banner and between groups
+  group_separator: true            # vertical border between banner groups
+  stub_width: 45                   # character width of the left label column
+  data_column_width: 9             # width of each banner column
+  low_base_font_color: "#808080"   # grey for low-base columns
