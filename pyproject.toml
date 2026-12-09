@@ -1,0 +1,61 @@
+[project]
+name = "tabwright"
+version = "0.1.0"
+description = "Deterministic market research tabulation and statistics engine with a Claude orchestration layer"
+authors = [
+    { name = "Vinay Thakur", email = "129023842+vtmade@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema>=4.26.0",
+    "numpy>=2.5.5",
+    "openpyxl>=3.1.5",
+    "pandas>=2.2",
+    "pydantic>=2",
+    "pyreadstat>=1.3.8",
+    "pyyaml>=6.0.4",
+    "scipy>=1.18.1",
+    "statsmodels>=0.15.0",
+    "xlsxwriter>=3.3.5",
+]
+
+[project.scripts]
+tabwright = "tabwright.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.35",
+    "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261206",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "rules(*ids): rulebook rule IDs this test covers",
+    "benchmark: compares engine output with an independent expected value",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "PL", "RUF"]
+ignore = ["PLR0913", "PLR2004", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]

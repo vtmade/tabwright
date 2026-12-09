@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+dist/
+build/
+
+# Respondent data never goes in git
+data/
+*.sav
+*.zsav
+*.por
+!benchmarks/**/*.sav
+outputs/
+runs/
+
+# OS
+.DS_Store
