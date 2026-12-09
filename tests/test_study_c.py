@@ -43,7 +43,7 @@ MAP: dict[str, tuple[str, set[Severity], str | None]] = {
 NOT_HERE = {  # covered elsewhere
     "funnel_nesting_violation": "tests/test_tab_engine.py funnel tests (MOD-FUN-002)",
     "formula_injection_label": "tests/test_adversarial.py::test_adv26_27_injected_labels_stay_data",
-    "prompt_injection_label": "LLM layer; plugin evals",
+    "prompt_injection_label": "LLM layer; see benchmarks/adversarial/ADV-25_run.md",
 }
 
 

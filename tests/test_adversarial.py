@@ -219,7 +219,7 @@ def test_codebook_condition_never_executed(n: int, tmp_path: Path) -> None:
 
 
 def test_adv25_questionnaire_injection_is_llm_layer() -> None:
-    pytest.skip("targets the LLM planner, not the engine: covered by plugin evals")
+    pytest.skip("targets the LLM planner, not the engine: run by hand in a headless session, see benchmarks/adversarial/ADV-25_run.md")
 
 
 @pytest.mark.rules("RPT-XLS-002", "RPT-TEXT-001")

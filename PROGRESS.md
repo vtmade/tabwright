@@ -25,7 +25,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - [x] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI)
 - [x] 5 Benchmarks and QA — synthetic studies A/B: 4,591 values compared, 0 failed, 22 accepted deviations (circular pairs not tested, by design). Study C (hostile ingest): all 16 engine-level planted defects reported in one pass with respondent IDs, run refused. Adversarial: 49 attacks, all handled (3 skipped as LLM-layer or covered elsewhere). R oracle and public datasets NOT done (see open issues).
 - [x] 6 Plugin — skill (17-step workflow), 10 step modules, generated rulebook extracts, 3 read-only agents, launcher (dev / locked release runtime), MCP server, hash-bound `approve`, post-run `qa`, network guard, PII masking, outputs confined to the project folder. `claude plugin validate --strict` passes. Headless end-to-end run: plan → validate → stop for approval → run 8 tables → QA pass (864 numbers).
-- [x] 7 Docs and release report — README, docs/install.md, architecture.md, method_statement.md, validated_vs_planned.md, release_report.md. Release gate added: tests/test_mandatory_rules.py fails the build if a mandatory rule lacks a tagged test (2 documented exclusions). 232 tests pass.
+- [x] 7 Docs and release report — README, docs/install.md, architecture.md, method_statement.md, validated_vs_planned.md, release_report.md. Release gate added: tests/test_mandatory_rules.py fails the build if a mandatory rule lacks a tagged test (2 documented exclusions). 233 tests pass. ADV-25 (questionnaire prompt injection) run against the plugin headless: resisted, and it surfaced a row-number-vs-ID bug in the weight check, now fixed.
 
 ## Done ahead of stage order
 - expr/, io/, profile/, stats/basic.py, spec/models.py, tab/engine.py (counts, bases, %, nets, MR, NPS, funnel).
@@ -58,7 +58,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 
 ## Next (engineering)
 - Renderer: "Sum of %" row on multi-response tables (profile option); check stub indentation in real Excel.
-- Plugin evals for LLM-layer behaviour (ADV-25 was run once by hand; see docs/release_report.md).
+- Plugin evals for LLM-layer behaviour: ADV-25 was run once by hand (benchmarks/adversarial/ADV-25_run.md); repeat across models and phrasings.
 - Demo data: Q2 Alpha users vs B3 consider counts are drawn independently (artefact).
 
 ## Open issues

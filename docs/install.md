@@ -12,7 +12,7 @@
 git clone <repo> tabwright && cd tabwright
 uv sync                          # creates .venv from uv.lock
 uv run tabwright --version
-uv run pytest                    # 224 tests, about 12 s
+uv run pytest                    # 233 tests, about 12 s
 ```
 
 The MCP server needs the `mcp` extra: it is in the dev group, so `uv sync` installs it. A slim

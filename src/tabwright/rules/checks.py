@@ -126,7 +126,9 @@ def weight_variable_valid(c: CheckContext) -> list[Finding]:
         return [
             _f("DATA-WGT-001", Severity.BLOCKER, f"Weight variable {wname!r} not in data", wname)
         ]
-    _, findings = _profile_weight(c.ds.df, wname)
+    idv = c.spec.data.id_variable
+    ids = c.ds.df[idv] if idv in c.ds.df.columns else None  # row numbers only without an ID
+    _, findings = _profile_weight(c.ds.df, wname, ids)
     try:
         vm = c.ds.meta.var(wname)
     except KeyError:

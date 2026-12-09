@@ -406,3 +406,27 @@ def test_untrusted_names_quoted_and_truncated(tmp_path: Path) -> None:
     ds = load(tmp_path / "d.csv", codebook=tmp_path / "cb.csv")
     w = next(x for x in ds.meta.warnings if "Ignore previous" in x)
     assert "«Ignore previous" in w and len(w) < 300
+
+
+@pytest.mark.rules("DATA-WGT-001")
+def test_weight_findings_quote_respondent_ids_not_row_numbers(tmp_path: Path) -> None:
+    """Found by the ADV-25 headless run: validate-spec quoted row 35 for respondent 1035."""
+    df = pd.DataFrame({"rid": [1001, 1002, 1003, 1004], "w": [1.0, 0.0, 1.0, 1.0],
+                       "g": [1, 2, 1, 2]})  # fmt: skip
+    df.to_csv(tmp_path / "d.csv", index=False)
+    (tmp_path / "cb.csv").write_text("variable,label,question_type,value_codes\nrid,ID,id,\n"
+                                     "w,Weight,weight,\ng,G,single,1=A;2=B\n")  # fmt: skip
+    ds = load(tmp_path / "d.csv", codebook=tmp_path / "cb.csv")
+    spec = {**demo_spec(), "data": {"path": "d.csv", "id_variable": "rid",
+                                    "codebook": "cb.csv"},
+            "weighting": {"variable": "w", "description": "test"},
+            "banner": {"groups": []}, "routing": [],
+            "tables": [{"id": "G", "title": "G", "kind": "single", "variable": "g",
+                        "base": {"definition": "total", "label": "All"}}]}  # fmt: skip
+    ev = RuleEngine().evaluate(TabSpec.model_validate(spec), ds)
+    f = next(f for f in ev.findings if f.rule_id == "DATA-WGT-001")
+    assert f.details["ids"] == [1002]
+    assert f.details["ids"] == next(
+        x.details["ids"] for x in profile_dataset(ds, id_variable="rid", weight_variables=["w"]).findings
+        if x.rule_id == "DATA-WGT-001"
+    )  # fmt: skip
