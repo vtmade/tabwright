@@ -8,7 +8,8 @@ from typing import Any
 
 import yaml
 
-PROFILE_DIR = Path(__file__).resolve().parents[3] / "rulebook" / "profiles" / "reporting"
+from tabwright.paths import rulebook_dir
+
 TOP_KEYS = {
     "profile",
     "workbook",
@@ -48,7 +49,7 @@ def load_profile(name_or_path: str = "default", search: Path | None = None) -> d
     """Load a profile by id (from rulebook/profiles/reporting) or path; resolve `extends`."""
     p = Path(name_or_path)
     if not p.suffix:
-        p = (search or PROFILE_DIR) / f"{name_or_path}.yaml"
+        p = (search or rulebook_dir() / "profiles" / "reporting") / f"{name_or_path}.yaml"
     if not p.is_file():
         raise ProfileError(f"Reporting profile not found: {p}")
     data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}

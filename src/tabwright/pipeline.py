@@ -13,7 +13,8 @@ from typing import Any
 from tabwright import __version__
 from tabwright.expr import parse, referenced_vars
 from tabwright.io.readers import Dataset, load
-from tabwright.rules.checks import run_checks
+from tabwright.paths import rulebook_sha256
+from tabwright.rules.engine import RuleEngine, load_rule_profile
 from tabwright.rules.findings import Finding, Severity, blocking
 from tabwright.spec.models import Table, TabSpec
 from tabwright.tab.engine import Context, TabulationError, prepare, tabulate
@@ -73,7 +74,9 @@ def run(
     require_approval: bool = True,
     run_timestamp: str = "",
 ) -> RunOutput:
-    findings = run_checks(spec, ds, for_run=require_approval)
+    engine = RuleEngine(profile=load_rule_profile(spec.rule_profile))
+    ev = engine.evaluate(spec, ds, for_run=require_approval)
+    findings = list(ev.findings)
     findings.extend(
         Finding(rule_id="DATA-INSP-001", severity=Severity.WARNING, message=w, target="data")
         for w in ds.meta.warnings
@@ -129,7 +132,12 @@ def run(
         "significance": sig.model_dump(mode="json"),
         "sample_design": spec.project.sample_design,
         "approval": spec.spec_approval.model_dump(mode="json") if spec.spec_approval else None,
-        "overrides": [a.model_dump(mode="json") for a in spec.approvals],
+        "rulebook_sha256": rulebook_sha256(),
+        "rule_profile": ev.profile,
+        "checks_run": ev.checks_run,
+        "rules_disabled": ev.rules_disabled,
+        "overrides_applied": ev.overrides_applied,
+        "overrides_refused": ev.overrides_refused,
         "assumptions": spec.assumptions,
         "n_tables": len(results),
         "findings_by_severity": _count(findings),

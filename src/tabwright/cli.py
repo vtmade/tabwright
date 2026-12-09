@@ -23,7 +23,7 @@ from tabwright.excel.render import render_workbook
 from tabwright.io.readers import DataLoadError, load
 from tabwright.pipeline import RunBlocked, RunOutput, load_data, load_spec, run
 from tabwright.profile.core import profile_dataset
-from tabwright.rules.checks import run_checks
+from tabwright.rules.engine import RuleEngine, RuleEngineError, load_rule_profile
 from tabwright.rules.findings import blocking
 from tabwright.spec.models import TabSpec
 
@@ -61,7 +61,10 @@ def cmd_validate(a: argparse.Namespace) -> int:
         _print({"valid": False, "stage": "schema", "errors": json.loads(e.json())})
         return 1
     ds = load_data(spec, path.parent)
-    findings = run_checks(spec, ds, for_run=not a.draft)
+    ev = RuleEngine(profile=load_rule_profile(spec.rule_profile)).evaluate(
+        spec, ds, for_run=not a.draft
+    )
+    findings = ev.findings
     stop = blocking(findings)
     _print(
         {
@@ -172,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     try:
         return int(a.fn(a))
-    except (DataLoadError, ProfileError, FileNotFoundError, ValidationError) as e:
+    except (DataLoadError, ProfileError, RuleEngineError, FileNotFoundError, ValidationError) as e:
         _print({"status": "error", "error": str(e)})
         return 2
 

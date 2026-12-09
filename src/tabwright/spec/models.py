@@ -326,6 +326,9 @@ class TabSpec(_Strict):
     tables: list[Table] = Field(min_length=1)
     significance: Significance = Significance()
     reporting_profile: str = "default"
+    rule_profile: str = (
+        "default"  # methodology/agency/client rule profile (rulebook/profiles/methodology)
+    )
     approvals: list[Approval] = Field(default_factory=list)
     spec_approval: SpecApproval | None = Field(
         default=None, description="Required before 'run'; checked by the rule engine, not here"

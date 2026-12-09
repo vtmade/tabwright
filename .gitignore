@@ -21,3 +21,4 @@ runs/
 # OS
 .DS_Store
 !examples/**/*.sav
+src/tabwright/_rulebook/

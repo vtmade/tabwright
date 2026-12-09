@@ -1,0 +1,7 @@
+# Example client rule profile. Profiles may disable or re-grade configurable rules only
+# (configurable_preference, client_convention, recommended_practice). Mandatory rules are refused.
+id: example_client
+version: "0.1"
+description: Client prefers census-style reporting warnings as REVIEW items.
+severity:
+  CTX-SAMP-004: REVIEW
