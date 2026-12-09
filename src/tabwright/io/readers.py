@@ -24,6 +24,7 @@ from tabwright.io.meta import (
     StorageType,
     VariableMeta,
 )
+from tabwright.text import quote
 
 
 class DataLoadError(ValueError):
@@ -242,7 +243,7 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
             continue
         seen.add(name)
         if name not in by_name:
-            warnings.append(f"Codebook variable {name!r} is not in the data")
+            warnings.append(f"Codebook variable {quote(name)} is not in the data")
             not_in_data.append(name)
             grp_missing = (r.get("multi_response_group") or "").strip()
             if grp_missing:
@@ -259,7 +260,7 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
         if cond:
             notes.append(f"codebook_conditional_base_text={cond}")
             warnings.append(
-                f"{name}: codebook base condition {cond!r} recorded but not executed; "
+                f"{quote(name)}: codebook base condition {quote(cond)} recorded but not executed; "
                 "restate it as a JSON expression in the spec"
             )
         miss = _parse_codes(r.get("missing_codes", "") or "")  # e.g. 99=dont_know;98=refused
@@ -283,7 +284,7 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
             group_values.setdefault(grp, set()).update(codes)
     not_in_cb = [name for name in by_name if name not in seen]
     for name in not_in_cb:
-        warnings.append(f"Data variable {name!r} is not in the codebook")
+        warnings.append(f"Data variable {quote(name)} is not in the codebook")
     mr = list(ds.meta.mr_sets)
     existing = {m.name for m in mr}
     for grp, members in groups.items():

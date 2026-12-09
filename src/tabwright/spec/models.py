@@ -339,6 +339,12 @@ class SpecApproval(_Strict):
     approved_by: str = Field(min_length=2)
     date: str
     drafted_by: Literal["human", "llm", "llm_reviewed_by_human"] = "llm_reviewed_by_human"
+    reference: str = ""  # where the approval was given, e.g. "chat turn 2026-12-09 14:02"
+    spec_sha256: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{64}$",
+        description="SHA-256 of the spec without this block; written by `tabwright approve`",
+    )
 
 
 class Routing(_Strict):

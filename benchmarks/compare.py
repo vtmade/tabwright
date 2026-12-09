@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from tabwright.approval import approve_dict
 from tabwright.io import load
 from tabwright.pipeline import run
 from tabwright.spec.models import TabSpec
@@ -151,11 +152,10 @@ def translate(sd: dict[str, Any]) -> dict[str, Any]:
             "overlap": "dependent",
             "family": "row",
         },
-        "spec_approval": {"approved_by": "Benchmark harness", "date": "2026-12-09"},
     }
     if sd.get("weight_var"):
         spec["weighting"] = {"variable": sd["weight_var"], "description": "benchmark weight"}
-    return spec
+    return approve_dict(spec, "Benchmark harness", "2026-12-09", drafted_by="human")
 
 
 # ------------------------------------------------------------------ row matching

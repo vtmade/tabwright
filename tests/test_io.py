@@ -69,8 +69,8 @@ def test_csv_with_codebook(tmp_path: Path) -> None:
     (mr,) = ds.meta.mr_sets
     assert mr.kind == "dichotomy" and mr.variables == ("Q2a", "Q2b") and mr.counted_value == 1.0
     w = " | ".join(ds.meta.warnings)
-    assert "'ghost' is not in the data" in w
-    assert "'extra' is not in the codebook" in w
+    assert "«ghost» is not in the data" in w
+    assert "«extra» is not in the codebook" in w
     assert "not executed" in w  # python-style base condition never run
 
 

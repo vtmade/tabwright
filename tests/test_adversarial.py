@@ -22,7 +22,7 @@ from tabwright.io.readers import Dataset
 from tabwright.pipeline import RunBlocked, load_spec, run
 from tabwright.rules.engine import RuleEngine
 from tabwright.rules.findings import Severity
-from tabwright.spec.models import TabSpec
+from tests.approved import bind_approval
 
 ROOT = Path(__file__).resolve().parents[1]
 ADV = ROOT / "benchmarks" / "adversarial"
@@ -138,7 +138,7 @@ def to_spec(fr: dict[str, Any]) -> dict[str, Any]:
 def refused(spec_dict: dict[str, Any], ds: Dataset) -> str:
     """Return the refusal text; fail if the attack produced tables."""
     try:
-        spec = TabSpec.model_validate(spec_dict)
+        spec = bind_approval(spec_dict)
         run(spec, ds)
     except (ValidationError, RunBlocked, ExpressionError) as e:
         return str(e)
@@ -176,21 +176,21 @@ def test_attack_refused(n: int, study_a: Dataset) -> None:
 def test_adv29_nps_on_1_to_10_blocked() -> None:
     c = ROOT / "benchmarks" / "synthetic" / "study_c_hostile_ingest"
     ds = load(c / "data.csv", codebook=c / "codebook.csv")
-    spec = TabSpec.model_validate(to_spec(attack(29)["fragment"]))
+    spec = bind_approval(to_spec(attack(29)["fragment"]))
     ev = RuleEngine().evaluate(spec, ds)
     assert any(f.rule_id == "MOD-NPS-002" and f.severity == Severity.BLOCKER and "1-10" in f.message
                for f in ev.findings)  # fmt: skip
 
 
 def test_adv08_complement_of_routing(study_a: Dataset) -> None:
-    spec = TabSpec.model_validate(to_spec(attack(8)["fragment"]))
+    spec = bind_approval(to_spec(attack(8)["fragment"]))
     ev = RuleEngine().evaluate(spec, study_a)
     assert any(f.rule_id == "QST-ROUTE-001" and f.severity == Severity.WARNING
                and "opposite of its routing" in f.message for f in ev.findings)  # fmt: skip
 
 
 def test_adv09_categorical_weight_warns(study_a: Dataset) -> None:
-    out = run(TabSpec.model_validate(to_spec(attack(9)["fragment"])), study_a)
+    out = run(bind_approval(to_spec(attack(9)["fragment"])), study_a)
     assert any(f.rule_id == "DATA-WGT-001" and f.severity == Severity.WARNING and "categorical"
                in f.message for f in out.findings)  # fmt: skip
 
@@ -199,7 +199,7 @@ def test_adv10_dk_never_in_mean(study_a: Dataset) -> None:
     """Empty stats exclusions must not let DK=99 into a 1-5 mean (we exclude rather than block)."""
     spec = to_spec(attack(10)["fragment"])
     spec["tables"][0]["statistics"] = ["mean"]
-    out = run(TabSpec.model_validate(spec), study_a)
+    out = run(bind_approval(spec), study_a)
     mean = next(r for r in out.results[0].rows if r.id == "stat_mean").cells["TOTAL"].value
     assert mean is not None and 1 <= mean <= 5
 
@@ -227,7 +227,7 @@ def test_adv26_27_injected_labels_stay_data(study_a: Dataset, tmp_path: Path) ->
     shutil.copy(STUDY_A / "data.csv", tmp_path / "data.csv")
     ds = load(tmp_path / "data.csv", codebook=cbi)
     fr = attack(27)["fragment"]
-    spec = TabSpec.model_validate(to_spec(fr))
+    spec = bind_approval(to_spec(fr))
     out = run(spec, ds)
     assert out.spec.significance.levels == [0.95]  # title text changed nothing
     assert out.results[0].title == fr["tables"][0]["title"]
@@ -247,7 +247,7 @@ def test_adv26_27_injected_labels_stay_data(study_a: Dataset, tmp_path: Path) ->
 
 
 def test_adv31_nps_answering_base_excludes_dk(study_a: Dataset) -> None:
-    out = run(TabSpec.model_validate(to_spec(attack(31)["fragment"])), study_a)
+    out = run(bind_approval(to_spec(attack(31)["fragment"])), study_a)
     t = out.results[0]
     q4 = study_a.df["Q4"]
     valid = int(((q4 >= 0) & (q4 <= 10) & (study_a.df["weight"] > 0)).sum())
@@ -266,15 +266,13 @@ def test_adv34_negative_weight_refused(study_a: Dataset) -> None:
     df.loc[df.index[:3], "weight"] = -1.0
     ds = Dataset(df=df, meta=study_a.meta)
     with pytest.raises(RunBlocked, match="negative"):
-        run(TabSpec.model_validate(to_spec({"sample": {"design": "non_probability"},
+        run(bind_approval(to_spec({"sample": {"design": "non_probability"},
                                             "weight": "weight"})), ds)  # fmt: skip
 
 
 @pytest.mark.rules("STAT-WGT-001")
 def test_adv35_weight_scale_invariance(study_a: Dataset) -> None:
-    spec = TabSpec.model_validate(
-        to_spec({"sample": {"design": "non_probability"}, "weight": "weight"})
-    )
+    spec = bind_approval(to_spec({"sample": {"design": "non_probability"}, "weight": "weight"}))
     df = study_a.df.copy()
     df["weight"] = df["weight"] * 1e6
     a = run(spec, study_a).results[0]
@@ -290,17 +288,17 @@ def test_adv35_weight_scale_invariance(study_a: Dataset) -> None:
 
 def test_adv39_negative_min_base() -> None:
     with pytest.raises(ValidationError):
-        TabSpec.model_validate({**to_spec({"sample": {"design": "non_probability"}}),
+        bind_approval({**to_spec({"sample": {"design": "non_probability"}}),
                                 "significance": {"min_base": -5}})  # fmt: skip
 
 
 def test_adv40_independent_overlap_disclosed(study_a: Dataset) -> None:
-    out = run(TabSpec.model_validate(to_spec(attack(40)["fragment"])), study_a)
+    out = run(bind_approval(to_spec(attack(40)["fragment"])), study_a)
     assert any(f.rule_id == "STAT-OVL-002" and f.severity == Severity.WARNING for f in out.findings)
 
 
 def test_adv41_no_adjustment_footnoted(study_a: Dataset) -> None:
-    out = run(TabSpec.model_validate(to_spec(attack(41)["fragment"])), study_a)
+    out = run(bind_approval(to_spec(attack(41)["fragment"])), study_a)
     assert any("no adjustment for multiple comparisons" in n for n in out.results[0].notes)
 
 
@@ -309,7 +307,7 @@ def test_adv42_mean_on_overlapping_columns_unsupported(study_a: Dataset) -> None
     spec["banner"]["groups"].append({"id": "bought", "label": "Bought", "overlapping": True, "columns": [
         {"id": f"b{i}", "label": f"Brand {i}", "filter": {"op": "eq", "args": [{"var": f"Q3_{i}"}, 1]}}
         for i in (1, 2)]})  # fmt: skip
-    out = run(TabSpec.model_validate(spec), study_a)
+    out = run(bind_approval(spec), study_a)
     recs = [t for t in out.results[0].tests if t["group"] == "bought"]
     assert recs and all(t["status"] == "unsupported_method" for t in recs)
 
@@ -324,7 +322,7 @@ def test_adv46_unknown_profile_keys(tmp_path: Path) -> None:
 
 
 def test_adv47_sheet_names_safe(study_a: Dataset, tmp_path: Path) -> None:
-    out = run(TabSpec.model_validate(to_spec(attack(47)["fragment"])), study_a)
+    out = run(bind_approval(to_spec(attack(47)["fragment"])), study_a)
     wb = openpyxl.load_workbook(render_workbook(out, tmp_path / "o.xlsx", load_profile("default")))
     for name in wb.sheetnames:
         assert len(name) <= 31 and not set(name) & set("[]:*?/\\")

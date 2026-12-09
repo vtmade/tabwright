@@ -98,6 +98,12 @@ def sheet_name(n: int, pattern: str = "T{table_number}") -> str:
     return name or f"T{n}"
 
 
+def table_sheet_names(out: RunOutput, prof: dict[str, Any]) -> dict[str, str]:
+    """Table id -> sheet name, in table order."""
+    pattern = get(prof, "workbook.sheet_name_pattern", "T{table_number}")
+    return {r.table_id: sheet_name(i + 1, pattern) for i, r in enumerate(out.results)}
+
+
 def render_workbook(out: RunOutput, path: str | Path, prof: dict[str, Any]) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,10 +118,7 @@ def render_workbook(out: RunOutput, path: str | Path, prof: dict[str, Any]) -> P
         }
     )
     f = _Fmt(wb, prof)
-    names = [
-        sheet_name(i + 1, get(prof, "workbook.sheet_name_pattern", "T{table_number}"))
-        for i in range(len(out.results))
-    ]
+    names = list(table_sheet_names(out, prof).values())
     contents = wb.add_worksheet(
         get(prof, "contents_sheet.name", "Contents")
         if isinstance(get(prof, "contents_sheet"), dict)

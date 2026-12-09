@@ -15,6 +15,7 @@ from tabwright.profile.core import profile_dataset
 from tabwright.rules.engine import RuleEngine
 from tabwright.rules.findings import Finding, Severity
 from tabwright.spec.models import TabSpec
+from tests.approved import bind_approval
 
 C = Path(__file__).resolve().parents[1] / "benchmarks" / "synthetic" / "study_c_hostile_ingest"
 EXPECTED = json.loads((C / "expected.json").read_text())
@@ -53,7 +54,7 @@ def ds() -> Dataset:
 
 @pytest.fixture(scope="module")
 def spec() -> TabSpec:
-    return TabSpec.model_validate({
+    return bind_approval({
         "project": {"id": "c", "title": "Study C", "sample_design": "non_probability"},
         "data": {"path": "data.csv", "id_variable": "resp_id"},
         "weighting": {"variable": "weight", "description": "supplied weight"},

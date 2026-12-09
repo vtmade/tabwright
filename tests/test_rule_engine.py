@@ -3,7 +3,7 @@ import pytest
 from tabwright.pipeline import RunBlocked, run
 from tabwright.rules.engine import RuleEngine, RuleEngineError, RuleProfile, load_rule_profile
 from tabwright.rules.findings import Severity
-from tabwright.spec.models import TabSpec
+from tests.approved import bind_approval
 
 from .test_pipeline import big, spec
 
@@ -38,7 +38,7 @@ def test_blocker_never_overridable() -> None:
     bad = spec(approvals=[{"rule_id": "QST-MAP-001", **OVR}]).model_dump()
     bad["tables"][0]["variable"] = "NOPE"
     with pytest.raises(RunBlocked, match="NOPE"):
-        run(TabSpec.model_validate(bad), big())
+        run(bind_approval(bad), big())
 
 
 def test_profile_cannot_touch_mandatory_rule() -> None:

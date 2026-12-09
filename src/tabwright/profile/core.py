@@ -7,6 +7,7 @@ codeframe), DATA-WGT-001 (weight validity), DATA-WGT-002 (weight diagnostics), D
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 import pandas as pd
@@ -41,6 +42,7 @@ class VariableProfile(BaseModel):
     has_value_labels: bool
     undeclared_codes: list[float | str] = Field(default_factory=list)  # values with no label
     unused_labels: list[float | str] = Field(default_factory=list)  # labels never observed
+    pii_suspect: str = ""  # reason, if values are withheld from the model (QA-PRIV-001)
     min: float | None = None
     max: float | None = None
     mean: float | None = None
@@ -123,6 +125,7 @@ def profile_dataset(
                 findings.extend(_scale_dk_findings(vm, s))
         elif vm.storage == StorageType.NUMERIC:
             findings.extend(_sentinel_findings(vm, s, ids))
+        pii = _pii_reason(vm, vals, counts)
         num = pd.to_numeric(vals[~declared], errors="coerce") if len(vals) else vals
         is_num = vm.storage == StorageType.NUMERIC and len(num.dropna()) > 0
         profiles.append(
@@ -138,10 +141,11 @@ def profile_dataset(
                 has_value_labels=bool(vm.value_labels),
                 undeclared_codes=undeclared[:MAX_LISTED],
                 unused_labels=unused[:MAX_LISTED],
-                min=float(num.min()) if is_num else None,
-                max=float(num.max()) if is_num else None,
-                mean=float(num.mean()) if is_num else None,
-                top_values=[(k, int(c)) for k, c in counts.head(10).items()],
+                pii_suspect=pii,
+                min=float(num.min()) if is_num and not pii else None,
+                max=float(num.max()) if is_num and not pii else None,
+                mean=float(num.mean()) if is_num and not pii else None,
+                top_values=[] if pii else [(k, int(c)) for k, c in counts.head(10).items()],
             )
         )
         if int((~blank).sum()) == 0:
@@ -180,6 +184,28 @@ def profile_dataset(
         mr_sets=mr,
         findings=findings,
     )
+
+
+PII_NAME = re.compile(
+    r"(e-?mail|phone|mobile|\btel\b|first.?name|last.?name|surname|full.?name|^name$|address|"
+    r"street|post.?code|zip|ip.?addr|^ip$|\bdob\b|birth|passport|\bssn\b|national.?id|"
+    r"verbatim|open.?end|comment|other.?specify)",
+    re.IGNORECASE,
+)
+EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", re.IGNORECASE)
+
+
+def _pii_reason(vm: VariableMeta, vals: pd.Series, counts: pd.Series) -> str:
+    """Why this column's values are kept from the model, or "" (QA-PRIV-001)."""
+    if PII_NAME.search(vm.name) or PII_NAME.search(vm.label or ""):
+        return "name or label suggests personal data or free text"
+    if vm.storage == StorageType.STRING and len(vals):
+        sample = vals.astype(str).head(500)
+        if float(sample.str.contains(EMAIL).mean()) > 0.1:
+            return "values look like e-mail addresses"
+        if not vm.value_labels and counts.size > max(20, 0.5 * len(vals)):
+            return "free text (most values unique)"
+    return ""
 
 
 def _ids(ids: pd.Series, mask: pd.Series) -> list[float | str]:

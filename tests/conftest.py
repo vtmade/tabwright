@@ -6,6 +6,7 @@ import pandas as pd
 import pyreadstat
 import pytest
 
+from tabwright import netguard
 from tabwright.io import Dataset, load
 
 NAN = np.nan
@@ -74,3 +75,9 @@ def spec_dict(tables: list[dict[str, Any]], **over: Any) -> dict[str, Any]:
     }
     s.update(over)
     return s
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _no_network() -> None:
+    """QA-SEC-001: the whole suite runs with outbound connections refused."""
+    netguard.install()

@@ -7,6 +7,7 @@ from tabwright.pipeline import RunBlocked, run
 from tabwright.spec.models import TabSpec
 from tabwright.stats.basic import adjust_pvalues
 from tabwright.stats.sigtest import proportion_test
+from tests.approved import bind_approval
 
 from .conftest import eq
 
@@ -50,7 +51,7 @@ def spec(**over):  # type: ignore[no-untyped-def]
         "spec_approval": APPROVAL,
     }  # fmt: skip
     s.update(over)
-    return TabSpec.model_validate(s)
+    return bind_approval(s)
 
 
 @pytest.mark.rules("STAT-MC-001", "RPT-LET-001")
@@ -97,7 +98,7 @@ def test_unknown_variable_blocked() -> None:
     bad = spec().model_dump()
     bad["tables"][0]["variable"] = "NOPE"
     with pytest.raises(RunBlocked, match="NOPE"):
-        run(TabSpec.model_validate(bad), big())
+        run(bind_approval(bad), big())
 
 
 def test_census_switches_tests_off() -> None:
@@ -116,16 +117,33 @@ def test_results_deterministic() -> None:
 def test_banner_defined_by_table_variable_not_tested() -> None:
     """A table of Q against a banner built from Q is circular: no letters, reason recorded."""
     s = spec().model_dump()
+    s["spec_approval"] = APPROVAL  # editing an approved spec needs a new approval
     s["banner"]["groups"].append(
         {"id": "qgrp", "label": "Q", "columns": [
             {"id": "qy", "label": "Yes", "filter": eq("Q", 1)},
             {"id": "qn", "label": "No", "filter": eq("Q", 2)},
         ]}
     )  # fmt: skip
-    out = run(TabSpec.model_validate(s), big())
+    out = run(bind_approval(s), big())
     yes = next(r for r in out.results[0].rows if r.label == "Yes")
     assert yes.cells["qy"].sig_letters == "" and not yes.cells["qy"].tested
     assert "column defined" in yes.cells["qy"].not_tested_reason
     # the numeric table on S is unaffected by the Q group
     mean = out.results[1].rows[0]
     assert mean.cells["qy"].tested
+
+
+@pytest.mark.rules("CTX-APPR-001")
+def test_spec_edited_after_approval_blocked() -> None:
+    d = spec().model_dump(mode="json")
+    d["tables"][0]["base"]["filter"] = eq("region", 1)  # a material change after approval
+    with pytest.raises(RunBlocked, match="changed after it was approved"):
+        run(TabSpec.model_validate(d), big())
+
+
+@pytest.mark.rules("CTX-APPR-001")
+def test_unbound_approval_blocked() -> None:
+    d = spec().model_dump(mode="json")
+    d["spec_approval"].pop("spec_sha256")
+    with pytest.raises(RunBlocked, match="not bound"):
+        run(TabSpec.model_validate(d), big())

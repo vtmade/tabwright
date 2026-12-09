@@ -9,15 +9,15 @@ from hypothesis import strategies as st
 from tabwright.io import Dataset, DatasetMeta, VariableMeta
 from tabwright.pipeline import run as run_pipeline
 from tabwright.rules.findings import Severity
-from tabwright.spec.models import TabSpec
 from tabwright.tab.engine import TOTAL, TabulationError, prepare, tabulate
 from tabwright.tab.results import TableResult
+from tests.approved import bind_approval
 
 from .conftest import eq, spec_dict
 
 
 def run(ds: Dataset, table: dict[str, Any], **over: Any) -> TableResult:
-    spec = TabSpec.model_validate(spec_dict([table], **over))
+    spec = bind_approval(spec_dict([table], **over))
     ctx = prepare(ds, spec)
     return tabulate(ctx, spec.tables[0])
 
@@ -236,7 +236,7 @@ def test_funnel_not_nested_keeps_raw_stages(tiny: Dataset) -> None:
 
 def test_derived_variable_does_not_touch_raw(tiny: Dataset) -> None:
     before = tiny.df.copy()
-    spec = TabSpec.model_validate(
+    spec = bind_approval(
         spec_dict(
             [q1("valid", variable="yes_flag")],
             derived=[
@@ -341,5 +341,5 @@ def test_numeric_valid_base_excludes_declared_missing(tiny) -> None:  # type: ig
             "base": {"definition": d, "label": d},
         }
         s = spec_dict([tbl], spec_approval={"approved_by": "Tester", "date": "2026-12-09"})
-        out[d] = run_pipeline(TabSpec.model_validate(s), ds).results[0].bases["TOTAL"].unweighted
+        out[d] = run_pipeline(bind_approval(s), ds).results[0].bases["TOTAL"].unweighted
     assert out == {"valid": n_valid, "answering": n_answer}

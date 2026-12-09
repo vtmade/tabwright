@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from tabwright.approval import content_hash
 from tabwright.expr import ExpressionError, parse, referenced_vars, to_mask
 from tabwright.io.meta import Measure, undeclared_non_substantive
 from tabwright.io.readers import Dataset
@@ -192,6 +193,30 @@ def spec_approval_recorded(c: CheckContext) -> list[Finding]:
                 "spec_approval",
             )
         )
+    ap = c.spec.spec_approval
+    if ap is not None:
+        current = content_hash(c.spec)
+        if ap.spec_sha256 is None:
+            out.append(
+                _f(
+                    "CTX-APPR-001",
+                    Severity.BLOCKER if c.for_run else Severity.INFO,
+                    "The approval is not bound to the spec content (no spec_sha256). Record it "
+                    "with `tabwright approve SPEC --by NAME` after a person has reviewed it.",
+                    "spec_approval",
+                )
+            )
+        elif ap.spec_sha256 != current:
+            out.append(
+                _f(
+                    "CTX-APPR-001",
+                    Severity.BLOCKER if c.for_run else Severity.WARNING,
+                    "The spec changed after it was approved; it needs a new approval.",
+                    "spec_approval",
+                    approved=ap.spec_sha256,
+                    current=current,
+                )
+            )
     want = c.spec.data.sha256
     if want and want != c.ds.meta.sha256:
         out.append(
