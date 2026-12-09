@@ -5,10 +5,28 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "id", "title", "domain", "category", "rule_class", "principle", "rationale",
-    "applicability", "required_inputs", "expected_behavior", "exceptions",
-    "failure_conditions", "severity", "example", "sources", "related_rules",
-    "automation", "python_function", "test_cases", "version", "review_status"
+    "id",
+    "title",
+    "domain",
+    "category",
+    "rule_class",
+    "principle",
+    "rationale",
+    "applicability",
+    "required_inputs",
+    "expected_behavior",
+    "exceptions",
+    "failure_conditions",
+    "severity",
+    "example",
+    "sources",
+    "implements",
+    "related_rules",
+    "automation",
+    "python_function",
+    "test_cases",
+    "version",
+    "review_status"
   ],
   "properties": {
     "id": {
@@ -16,62 +34,193 @@
       "pattern": "^[A-Z]{2,6}-[A-Z0-9]{2,8}-[0-9]{3}$",
       "description": "Unique rule ID: <DOMAIN>-<TOPIC>-<NNN>, e.g. STAT-WGT-001"
     },
-    "title": {"type": "string", "minLength": 5},
+    "title": {
+      "type": "string",
+      "minLength": 5
+    },
     "domain": {
       "enum": [
-        "A_context_methodology", "B_questionnaire", "C_data", "D_banner",
-        "E_calculation", "F_statistics", "G_reporting", "H_quality", "I_methodology_module"
+        "A_context_methodology",
+        "B_questionnaire",
+        "C_data",
+        "D_banner",
+        "E_calculation",
+        "F_statistics",
+        "G_reporting",
+        "H_quality",
+        "I_methodology_module"
       ]
     },
-    "category": {"type": "string", "description": "Finer grouping within the domain, e.g. 'bases', 'weighting', 'nets'"},
+    "category": {
+      "type": "string",
+      "description": "Finer grouping within the domain, e.g. 'bases', 'weighting', 'nets'"
+    },
     "rule_class": {
       "enum": [
-        "mandatory_methodological", "mandatory_data_integrity", "recommended_practice",
-        "configurable_preference", "study_specific", "client_convention", "expert_judgment"
+        "mandatory_methodological",
+        "mandatory_data_integrity",
+        "recommended_practice",
+        "configurable_preference",
+        "study_specific",
+        "client_convention",
+        "expert_judgment"
       ]
     },
-    "principle": {"type": "string"},
-    "rationale": {"type": "string"},
-    "applicability": {"type": "string", "description": "Conditions under which the rule applies"},
-    "required_inputs": {"type": "array", "items": {"type": "string"}},
-    "expected_behavior": {"type": "string"},
-    "exceptions": {"type": "array", "items": {"type": "string"}},
-    "failure_conditions": {"type": "array", "items": {"type": "string"}},
-    "severity": {"enum": ["BLOCKER", "ERROR", "WARNING", "REVIEW", "INFO"]},
-    "example": {"type": "string"},
+    "principle": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "applicability": {
+      "type": "string",
+      "description": "Conditions under which the rule applies"
+    },
+    "required_inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_behavior": {
+      "type": "string"
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "failure_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "severity": {
+      "enum": [
+        "BLOCKER",
+        "ERROR",
+        "WARNING",
+        "REVIEW",
+        "INFO"
+      ]
+    },
+    "example": {
+      "type": "string"
+    },
     "sources": {
       "type": "array",
-      "items": {"type": "string", "pattern": "^(METH|QDATA|DP|STAT|REP|PLUG|QA)-[0-9]{2,3}$"}
+      "items": {
+        "type": "string",
+        "pattern": "^(METH|QDATA|DP|STAT|REP|PLUG)-[0-9]{2,3}$"
+      }
     },
     "evidence_type": {
       "enum": [
-        "statistical_principle", "industry_convention", "software_practice",
-        "agency_preference", "client_requirement", "expert_judgment", "unverified"
+        "statistical_principle",
+        "industry_convention",
+        "software_practice",
+        "agency_preference",
+        "client_requirement",
+        "expert_judgment",
+        "unverified"
       ]
     },
-    "related_rules": {"type": "array", "items": {"type": "string"}},
+    "related_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "automation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mode"],
+      "required": [
+        "mode"
+      ],
       "properties": {
         "mode": {
-          "enum": ["python_deterministic", "llm_guidance", "researcher_approval", "post_qa_check"]
+          "enum": [
+            "python_deterministic",
+            "llm_guidance",
+            "researcher_approval",
+            "post_qa_check"
+          ]
         },
-        "check": {"type": "string", "description": "Registered check name in tabwright.rules.checks"},
-        "overridable": {"type": "boolean", "default": false},
-        "params": {"type": "object", "description": "Default parameters (thresholds etc.); profiles may change them"}
+        "check": {
+          "type": "string",
+          "description": "Registered check name in tabwright.rules.checks"
+        },
+        "overridable": {
+          "type": "boolean",
+          "default": false
+        },
+        "params": {
+          "type": "object",
+          "description": "Default parameters (thresholds etc.); profiles may change them"
+        }
       }
     },
-    "python_function": {"type": ["string", "null"], "description": "Dotted path of the implementing function"},
-    "test_cases": {"type": "array", "items": {"type": "string"}, "description": "pytest node IDs or test names"},
-    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
-    "review_status": {"enum": ["draft", "needs_review", "reviewed", "approved", "deprecated"]}
+    "python_function": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Dotted path of the implementing function"
+    },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "pytest node IDs or test names"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "needs_review",
+        "reviewed",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "implements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(METH|QDATA|DP|STAT|REP|PLUG)-R[0-9]{2}$"
+      },
+      "description": "Research requirement IDs (research/*.md) this rule implements"
+    }
   },
   "allOf": [
     {
-      "if": {"properties": {"rule_class": {"enum": ["mandatory_methodological", "mandatory_data_integrity"]}}},
-      "then": {"properties": {"automation": {"properties": {"overridable": {"const": false}}}}}
+      "if": {
+        "properties": {
+          "rule_class": {
+            "enum": [
+              "mandatory_methodological",
+              "mandatory_data_integrity"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "automation": {
+            "properties": {
+              "overridable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
