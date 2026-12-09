@@ -1,0 +1,35 @@
+id: QA-CONS-001
+title: Post-run arithmetic consistency checks
+domain: H_quality
+category: consistency
+rule_class: expert_judgment
+principle: 'After a run, QA re-checks invariants on Results: 0 <= pct <= 1; single-response category counts
+  sum to the base (excluding shown missing rows as declared); net bounds hold; column bases <= Total base
+  for non-overlapping groups; weighted base equals sum of weights in the column base.'
+rationale: Cheap invariants catch engine regressions independently of the computation path.
+applicability: Every run.
+required_inputs:
+- Results
+- weights
+- masks
+expected_behavior: Recompute invariants; ERROR on any breach.
+exceptions: []
+failure_conditions:
+- any invariant fails
+severity: ERROR
+example: 'Single-response column: 210 + 190 + 87 = 487 = base.'
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- TAB-PCT-001
+- TAB-NET-001
+- TAB-BASE-002
+automation:
+  mode: post_qa_check
+  check: result_invariants
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,37 @@
+id: CTX-OBJ-002
+title: Test families declared exploratory or confirmatory
+domain: A_context_methodology
+category: objectives
+rule_class: recommended_practice
+principle: 'Each test family is `exploratory` (default) or `confirmatory`. Confirmatory comparisons are
+  listed in the spec, and the spec hash in the manifest must predate the run output. Exploratory tables
+  carry the footnote ''exploratory: multiple comparisons, see correction''.'
+rationale: Pre-declared comparisons control the error rate honestly; post hoc letters are screening.
+applicability: Any run with significance tests.
+required_inputs:
+- spec.tests.families
+- run manifest spec hash and timestamps
+expected_behavior: Default all families exploratory; confirmatory families tested only on the listed comparisons;
+  footnotes set accordingly.
+exceptions: []
+failure_conditions:
+- confirmatory family without listed comparisons
+- confirmatory spec hash recorded after output time
+severity: INFO
+example: 'Confirmatory: ''Concept A vs B top-2 box''. All other letters footnoted as exploratory.'
+sources:
+- METH-05
+evidence_type: statistical_principle
+implements:
+- METH-R08
+related_rules:
+- STAT-MC-001
+- CTX-APPR-001
+automation:
+  mode: python_deterministic
+  check: test_family_declared
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

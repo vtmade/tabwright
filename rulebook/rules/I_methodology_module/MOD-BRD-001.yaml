@@ -1,0 +1,32 @@
+id: MOD-BRD-001
+title: Unaided and aided awareness are tabulated as distinct measures
+domain: I_methodology_module
+category: brand_funnel
+rule_class: expert_judgment
+principle: Unaided awareness (coded open-end; first mention and total unaided) and aided awareness (multi-response
+  list) are separate measures; total awareness = unaided OR aided is a net computed from the union. Conventions
+  are not sourced.
+rationale: Mixing unaided and aided bases is a common tracker error; no source was opened on conventions.
+applicability: Brand health studies with awareness questions.
+required_inputs:
+- unaided coded variables
+- aided MR set
+expected_behavior: Plan tables per measure; total awareness as a union net.
+exceptions: []
+failure_conditions:
+- total awareness computed by adding unaided and aided %
+severity: REVIEW
+example: Total awareness Brand A = unaided-or-aided union, 78%.
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- TAB-NET-001
+- MOD-FUN-001
+automation:
+  mode: llm_guidance
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

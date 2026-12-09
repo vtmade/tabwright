@@ -1,0 +1,36 @@
+id: RPT-TEXT-001
+title: Question text and labels are copied byte-for-byte from metadata
+domain: G_reporting
+category: title_block
+rule_class: mandatory_data_integrity
+principle: Question text and value labels are copied byte-for-byte from metadata; any edited label is
+  recorded with its original in the Notes sheet and manifest.
+rationale: Rewording questions (including by an LLM) changes what the reader thinks was asked.
+applicability: All labels and question texts in output.
+required_inputs:
+- metadata labels
+- spec label overrides
+expected_behavior: Render metadata strings; overrides logged with original.
+exceptions: []
+failure_conditions:
+- rendered label differs from metadata with no override record
+severity: ERROR
+example: Override 'Very satisfied' -> 'Very sat.' logged as (original, new).
+sources:
+- REP-01
+- REP-02
+- REP-03
+evidence_type: industry_convention
+implements:
+- REP-R07
+related_rules:
+- RPT-TITLE-001
+- RPT-XLS-002
+automation:
+  mode: python_deterministic
+  check: labels_verbatim
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

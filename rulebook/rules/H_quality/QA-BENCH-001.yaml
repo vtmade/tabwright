@@ -1,0 +1,37 @@
+id: QA-BENCH-001
+title: SPSS benchmark oracles record the weighting mode
+domain: H_quality
+category: benchmarks
+rule_class: mandatory_data_integrity
+principle: Benchmarks against SPSS weighted test output are valid only if SPSS ran with an effective-base
+  weight variable; the harness records which SPSS mode produced each oracle and rejects Weight Cases oracles
+  for test comparisons.
+rationale: SPSS Weight Cases rounds weights for tests, so its letters differ legitimately from Kish-based
+  results.
+applicability: Benchmark cases with SPSS oracles.
+required_inputs:
+- oracle metadata
+expected_behavior: Require mode field; skip or fail comparisons from Weight Cases mode.
+exceptions: []
+failure_conditions:
+- oracle without mode
+- Weight Cases oracle used for weighted test comparison
+severity: ERROR
+example: Oracle 'bm07_spss' mode=effective_base_weight -> compared; mode=weight_cases -> excluded from
+  test comparisons.
+sources:
+- DP-01
+- DP-09
+evidence_type: software_practice
+implements:
+- DP-R23
+related_rules:
+- STAT-WGT-002
+automation:
+  mode: python_deterministic
+  check: benchmark_oracle_mode
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

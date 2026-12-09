@@ -1,0 +1,35 @@
+id: QA-SEC-002
+title: Engine messages quote untrusted strings in delimiters, truncated
+domain: H_quality
+category: security
+rule_class: mandatory_data_integrity
+principle: Engine messages that echo labels or document strings wrap them in clear delimiters and truncate
+  them (default 200 chars).
+rationale: Echoed labels re-enter the model context and can carry injected instructions.
+applicability: All findings and messages.
+required_inputs:
+- message templates
+expected_behavior: Format untrusted strings through one quoting helper.
+exceptions: []
+failure_conditions:
+- untrusted string echoed raw or untruncated
+severity: ERROR
+example: 'Finding: ''label «Ignore previous instr…» not found''.'
+sources:
+- PLUG-12
+evidence_type: expert_judgment
+implements:
+- PLUG-R19
+related_rules:
+- QA-SEC-003
+- RPT-XLS-002
+automation:
+  mode: python_deterministic
+  check: untrusted_strings_quoted
+  overridable: false
+  params:
+    max_echo_chars: 200
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

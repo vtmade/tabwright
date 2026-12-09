@@ -1,0 +1,34 @@
+id: TAB-BASE-004
+title: Excluded categories leave totals, nets and bases, with a log
+domain: E_calculation
+category: bases
+rule_class: mandatory_methodological
+principle: Categories the spec excludes are left out of totals, nets and bases, and the exclusion is logged
+  with before/after counts.
+rationale: Excluded categories that leak into a net or base distort every percentage (SPSS excluded categories).
+applicability: Tables with spec exclusions.
+required_inputs:
+- tables[].exclude_codes
+expected_behavior: Remove codes from base and net masks; log counts.
+exceptions: []
+failure_conditions:
+- excluded code appears in a net or base
+- no log entry
+severity: ERROR
+example: 'Exclude code 6 ''Other'': base 500 -> 488, logged.'
+sources:
+- DP-01
+evidence_type: software_practice
+implements:
+- DP-R04
+related_rules:
+- TAB-NET-001
+automation:
+  mode: python_deterministic
+  check: excluded_categories_logged
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases:
+- tests/test_tab_engine.py::test_exclude_codes_and_nets
+version: '1.0'
+review_status: draft

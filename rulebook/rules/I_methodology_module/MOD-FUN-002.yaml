@@ -1,0 +1,35 @@
+id: MOD-FUN-002
+title: Funnel nesting diagnostic is always reported
+domain: I_methodology_module
+category: brand_funnel
+rule_class: mandatory_methodological
+principle: 'For every funnel, report per brand and stage the number of respondents at stage k who are
+  not at stage k-1. If nested: true, those respondents are excluded from stage k and the count is footnoted.
+  If nested: false and the count > 0, an INFO note is shown.'
+rationale: Stages are not automatically nested; leakage changes conversion ratios.
+applicability: Brand funnel tables.
+required_inputs:
+- stage masks
+expected_behavior: Compute leak counts; apply nesting if declared; footnote.
+exceptions: []
+failure_conditions:
+- diagnostic missing
+- nested funnel keeps leaked respondents
+severity: INFO
+example: 12 consider Brand B without being aware -> excluded (nested) and footnoted.
+sources:
+- METH-10
+evidence_type: software_practice
+implements:
+- METH-R17
+related_rules:
+- MOD-FUN-001
+automation:
+  mode: python_deterministic
+  check: funnel_nesting_diagnostic
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_tab_engine.py::test_funnel_conversion_and_leak
+version: '1.0'
+review_status: draft

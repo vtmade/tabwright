@@ -1,0 +1,41 @@
+id: DATA-CODE-001
+title: Values outside the codeframe are flagged and not silently tabulated
+domain: C_data
+category: codeframe
+rule_class: mandatory_data_integrity
+principle: Profiling reports values that are neither in the codeframe/value labels nor in the missing
+  spec. numeric and open_text types are exempt. Such values are never silently tabulated as categories.
+rationale: Out-of-codeframe values signal scripting changes or export errors.
+applicability: Categorical variables with value labels.
+required_inputs:
+- value labels
+- missing spec
+- data values
+expected_behavior: List out-of-codeframe values with counts; give them state out_of_codeframe.
+exceptions:
+- numeric and open_text variables
+failure_conditions:
+- unlabelled value appears as a table row without a finding
+severity: WARNING
+example: Q2 has value 7 with labels 1-6 -> WARNING; code 7 counted under out_of_codeframe.
+sources:
+- DP-01
+- QDATA-02
+- QDATA-10
+evidence_type: software_practice
+implements:
+- DP-R21
+- QDATA-R13
+related_rules:
+- TAB-CAT-001
+- DATA-MISS-002
+- QST-MAP-001
+automation:
+  mode: python_deterministic
+  check: out_of_codeframe_values
+  overridable: false
+python_function: tabwright.profile.core.profile_dataset
+test_cases:
+- tests/test_profile.py::test_codeframe
+version: '1.0'
+review_status: draft

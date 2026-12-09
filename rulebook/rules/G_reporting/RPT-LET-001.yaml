@@ -1,0 +1,52 @@
+id: RPT-LET-001
+title: 'Significance letters: column letters continue across groups; higher column names the lower'
+domain: G_reporting
+category: letters
+rule_class: configurable_preference
+principle: Each tested column gets a letter; letters continue across banner groups (AA after Z) and only
+  visible tested columns get letters. The higher column shows the letter of the lower column it beats.
+  One level by default (95%, uppercase); with two levels, uppercase marks the stricter level. Alpha must
+  be in (0,1). The footer explains the scheme (ruling K11).
+rationale: Continuing letters are unambiguous across groups; marking the higher column is the convention
+  in SPSS, Q and WinCross.
+applicability: Every tested table.
+required_inputs:
+- column order
+- test records
+- alpha levels
+expected_behavior: Assign letters; derive marks from adjusted p and alpha; render in a separate row.
+exceptions: []
+failure_conditions:
+- letters restart per group
+- letter placed in the lower column
+- alpha outside (0,1)
+severity: INFO
+example: Female (B) 61% vs Male (A) 51%, p_adj<.05 -> 'A' under 61%.
+sources:
+- REP-07
+- REP-08
+- REP-09
+- REP-10
+- STAT-07
+- STAT-12
+evidence_type: software_practice
+implements:
+- REP-R10
+- STAT-R19
+related_rules:
+- STAT-AUD-001
+- RPT-FOOT-001
+- RPT-XLS-001
+automation:
+  mode: python_deterministic
+  check: sig_letters_consistent
+  overridable: true
+  params:
+    levels:
+    - 0.05
+    case: upper
+python_function: null
+test_cases:
+- tests/test_pipeline.py::test_letters_match_direct_tests_with_bh
+version: '1.0'
+review_status: draft

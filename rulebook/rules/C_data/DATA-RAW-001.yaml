@@ -1,0 +1,35 @@
+id: DATA-RAW-001
+title: Raw data files are never modified
+domain: C_data
+category: raw_data
+rule_class: expert_judgment
+principle: Raw input files are opened read-only and never written, renamed or overwritten. All changes
+  happen in memory or in derived outputs, with a log.
+rationale: The raw file is the audit anchor; its hash in the manifest must still match after the run.
+applicability: All input data files.
+required_inputs:
+- input file paths
+- data hash before and after run
+expected_behavior: Open files read-only; hash before load and after the run; outputs written only to the
+  project output folder.
+exceptions: []
+failure_conditions:
+- file hash changed
+- engine opened the file for writing
+severity: BLOCKER
+example: survey.sav sha256 identical before and after `tw run`.
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- QA-MAN-001
+- QA-PRIV-002
+automation:
+  mode: python_deterministic
+  check: raw_data_unchanged
+  overridable: false
+python_function: tabwright.io.readers.load
+test_cases:
+- tests/test_io.py::test_load_does_not_modify_file
+version: '1.0'
+review_status: needs_review

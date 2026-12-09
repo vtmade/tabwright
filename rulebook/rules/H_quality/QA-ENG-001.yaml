@@ -1,0 +1,36 @@
+id: QA-ENG-001
+title: No number in any output comes from model reasoning
+domain: H_quality
+category: governance
+rule_class: mandatory_data_integrity
+principle: Every number in an output is computed by the Python engine. If the engine cannot run (e.g.
+  uv missing), the launcher exits non-zero with one actionable message and nothing falls back to model-computed
+  numbers or another install route.
+rationale: 'The project''s one rule: the LLM interprets, plans and orchestrates; Python computes.'
+applicability: All runs and all surfaces (CLI, MCP).
+required_inputs:
+- engine availability
+- Results
+expected_behavior: Launcher fails fast; post-QA reconciles every output number against Results.
+exceptions: []
+failure_conditions:
+- number in output not traceable to a Result
+- fallback install or model-computed answer
+severity: BLOCKER
+example: 'No uv -> ''tabwright needs uv: install from https://docs.astral.sh/uv'' and exit 2.'
+sources:
+- PLUG-15
+evidence_type: expert_judgment
+implements:
+- PLUG-R08
+related_rules:
+- RPT-CELL-001
+- RPT-REND-001
+automation:
+  mode: python_deterministic
+  check: numbers_traceable_to_results
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,40 @@
+id: RPT-METH-002
+title: AI-use statement is generated automatically
+domain: G_reporting
+category: disclosure
+rule_class: mandatory_methodological
+principle: 'The Method sheet carries an AI-use statement: an LLM assisted in drafting the tabulation spec,
+  every number was computed by deterministic code, and the spec was approved by the named human from the
+  manifest.'
+rationale: ESOMAR Art 7(e)/9(b) and AAPOR III.A.12 require disclosure of AI use in research.
+applicability: Every workbook.
+required_inputs:
+- manifest.spec_approved_by
+- spec origin
+expected_behavior: Generate from manifest fields.
+exceptions: []
+failure_conditions:
+- statement missing
+- approver name missing
+severity: ERROR
+example: '''The tabulation spec was drafted with AI assistance and approved by J. Smith. All figures were
+  computed by tabwright 0.1.0 (deterministic code).'''
+sources:
+- METH-04
+- METH-05
+- REP-02
+- REP-03
+evidence_type: industry_convention
+implements:
+- REP-R24
+related_rules:
+- CTX-APPR-001
+- RPT-METH-001
+automation:
+  mode: python_deterministic
+  check: ai_use_statement
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,45 @@
+id: DATA-MISS-002
+title: Every cell gets exactly one missing state from a closed enum
+domain: C_data
+category: missing
+rule_class: mandatory_data_integrity
+principle: Every cell of every analysis variable gets one state from {valid, not_asked, no_answer, dont_know,
+  refused, not_applicable_option, blank_string, out_of_codeframe, unknown_missing}, taken from the study's
+  missing_map, never guessed from code meanings. Empty strings get blank_string, never silent system-missing.
+  Blank means unknown_missing unless routing makes it not_asked (ruling K17).
+rationale: Files cannot say why a cell is blank (GSS vs Qualtrics vs SPSS conventions differ); bases depend
+  on the reason.
+applicability: All analysis variables.
+required_inputs:
+- missing_map
+- routing filters
+- data-source profile
+expected_behavior: Assign states; per variable, state counts must sum to N.
+exceptions: []
+failure_conditions:
+- state counts do not sum to N
+- a code's state inferred from its label without the map
+severity: ERROR
+example: Q8 blank for 40 people outside its filter -> not_asked; 3 blank inside -> unknown_missing.
+sources:
+- QDATA-04
+- QDATA-08
+- QDATA-09
+- QDATA-11
+evidence_type: expert_judgment
+implements:
+- QDATA-R03
+- QDATA-R17
+related_rules:
+- DATA-MISS-001
+- DATA-SRC-001
+- TAB-BASE-003
+- QST-ROUTE-001
+automation:
+  mode: python_deterministic
+  check: missing_states_complete
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

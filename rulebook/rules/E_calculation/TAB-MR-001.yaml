@@ -1,0 +1,39 @@
+id: TAB-MR-001
+title: Multi-response tables use respondent base; response base is a separate statistic
+domain: E_calculation
+category: multi_response
+rule_class: mandatory_methodological
+principle: Multi-response tables use the respondent base by default (% of respondents selecting; columns
+  may sum above 100). Response-based % is a separate, labelled statistic.
+rationale: Respondent- and response-based percentages answer different questions (SPSS MR statistics,
+  Q Pick Any).
+applicability: multi questions.
+required_inputs:
+- MR set
+- base
+expected_behavior: Compute respondent %; compute response % only when requested, labelled 'Response %'.
+exceptions: []
+failure_conditions:
+- response-based % shown unlabelled
+- respondent % divided by total mentions
+severity: ERROR
+example: 3 brands chosen by 60/50/30 of 100 respondents -> 60%/50%/30% (sum 140%).
+sources:
+- DP-01
+- DP-02
+evidence_type: software_practice
+implements:
+- DP-R06
+related_rules:
+- TAB-MR-002
+- RPT-MR-001
+- TAB-NET-001
+automation:
+  mode: python_deterministic
+  check: mr_respondent_base
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases:
+- tests/test_tab_engine.py::test_multi_dichotomy
+version: '1.0'
+review_status: draft

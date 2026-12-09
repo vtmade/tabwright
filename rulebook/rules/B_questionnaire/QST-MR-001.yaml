@@ -1,0 +1,42 @@
+id: QST-MR-001
+title: Multiple-response sets import and resolve to data columns
+domain: B_questionnaire
+category: multi_response
+rule_class: mandatory_data_integrity
+principle: 'SPSS MR sets are imported as `multi` questions: D/E -> dichotomy with counted_value, C ->
+  category layout; `$` prefix restored for display. Every member must resolve to a data column (case-insensitive,
+  short or long names). Unresolved members, or sets with fewer than 2 members used in a table, give an
+  ERROR.'
+rationale: A member that silently fails to resolve drops an answer option from every table.
+applicability: MR sets from file metadata or declared in the spec.
+required_inputs:
+- meta.mr_sets
+- data columns
+- spec.mr_sets
+expected_behavior: Accept sets on read; error when a set used in a table has unresolved members or <2
+  members.
+exceptions:
+- A 0/1-member set is accepted on read if never tabulated.
+failure_conditions:
+- unresolved member
+- set used in a table with <2 members
+severity: ERROR
+example: $Q5 lists Q5_9 but the file has Q5_09 under long name -> resolved; Q5_10 absent -> ERROR.
+sources:
+- QDATA-01
+- QDATA-06
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R06
+related_rules:
+- QST-MR-002
+- QST-MR-005
+automation:
+  mode: python_deterministic
+  check: mr_set_members_resolve
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

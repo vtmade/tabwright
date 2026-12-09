@@ -1,0 +1,38 @@
+id: RPT-NAV-001
+title: Contents sheet indexes every table with working links
+domain: G_reporting
+category: navigation
+rule_class: recommended_practice
+principle: The Contents sheet lists table number, question id, title, base, unweighted/weighted base,
+  filter and a hyperlink to each table; every link resolves; each table links back to Contents.
+rationale: Tab books run to hundreds of tables; agency books (Ipsos) index and link them.
+applicability: Every workbook.
+required_inputs:
+- Results
+- sheet names
+expected_behavior: Build index from Results; internal hyperlinks; back link on each table.
+exceptions: []
+failure_conditions:
+- broken link
+- table missing from Contents
+- no back link
+severity: ERROR
+example: 'Contents row: ''T3 | Q3 | Satisfaction | Users of Brand X | 487 | 502 | link''.'
+sources:
+- REP-06
+- REP-07
+evidence_type: agency_preference
+implements:
+- REP-R03
+- REP-R04
+related_rules:
+- RPT-SHEET-001
+- RPT-ORDER-001
+automation:
+  mode: post_qa_check
+  check: contents_links_resolve
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

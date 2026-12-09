@@ -1,0 +1,37 @@
+id: RPT-CELL-001
+title: Table cells hold only engine values and declared labels
+domain: G_reporting
+category: rendering
+rule_class: mandatory_methodological
+principle: Table cells contain only engine-computed values and spec-declared labels. LLM-written commentary,
+  if exported, goes to a separate sheet titled as interpretation and is never written into table ranges.
+rationale: Readers must be able to trust that anything in a table came from the data (ESOMAR Art 7(d);
+  MRS).
+applicability: Every table range.
+required_inputs:
+- table ranges
+- declared labels
+expected_behavior: 'Post-run scan: any text in a table range must be a declared label, base text, footnote
+  or marker.'
+exceptions: []
+failure_conditions:
+- free text in a table range
+severity: BLOCKER
+example: Commentary 'Young people prefer A' appears only on sheet 'Interpretation (AI-drafted)'.
+sources:
+- METH-05
+- METH-06
+evidence_type: industry_convention
+implements:
+- METH-R09
+related_rules:
+- RPT-REND-001
+- QA-ENG-001
+automation:
+  mode: post_qa_check
+  check: table_cells_engine_only
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

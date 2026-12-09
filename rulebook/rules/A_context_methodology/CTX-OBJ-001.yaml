@@ -1,0 +1,37 @@
+id: CTX-OBJ-001
+title: Tables and banner groups trace to study objectives
+domain: A_context_methodology
+category: objectives
+rule_class: recommended_practice
+principle: The spec may declare objectives[] with IDs; tables and banner groups reference them. QA reports
+  objectives without a linked table (REVIEW) and banner groups without an objective (INFO).
+rationale: 'ESOMAR fit-for-purpose: the analysis must address the stated objectives; unlinked objectives
+  are often forgotten analyses.'
+applicability: Specs that declare objectives.
+required_inputs:
+- spec.objectives
+- tables[].objectives
+- banner.groups[].objectives
+expected_behavior: Cross-reference IDs; unknown objective IDs are a spec ERROR; coverage gaps reported.
+exceptions:
+- Specs without objectives (rule inactive).
+failure_conditions:
+- table references an undeclared objective
+- objective with no table not reported
+severity: REVIEW
+example: Objective O3 'price sensitivity by region' has no table -> REVIEW.
+sources:
+- METH-05
+evidence_type: expert_judgment
+implements:
+- METH-R07
+related_rules:
+- SPEC-001
+automation:
+  mode: python_deterministic
+  check: objectives_coverage
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

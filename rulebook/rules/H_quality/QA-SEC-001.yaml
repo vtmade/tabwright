@@ -1,0 +1,36 @@
+id: QA-SEC-001
+title: The engine makes no network connections and opens no listening socket
+domain: H_quality
+category: security
+rule_class: mandatory_data_integrity
+principle: The engine (CLI and MCP) makes no outbound network connections, and the MCP server uses stdio
+  only with no listening socket.
+rationale: Respondent data must not leave the machine through the engine (privacy; Anthropic containment
+  lesson on localhost listeners).
+applicability: All engine processes.
+required_inputs:
+- engine process
+expected_behavior: Tests run with outbound sockets blocked; MCP server test asserts no LISTEN sockets.
+exceptions:
+- First-run dependency install from PyPI by uv (outside the engine).
+failure_conditions:
+- outbound connection attempted
+- listening socket opened
+severity: BLOCKER
+example: Full test suite passes with socket guard TABWRIGHT_NO_NETWORK=1.
+sources:
+- PLUG-12
+evidence_type: expert_judgment
+implements:
+- PLUG-R10
+- PLUG-R11
+related_rules:
+- QA-PRIV-001
+automation:
+  mode: python_deterministic
+  check: no_network_activity
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

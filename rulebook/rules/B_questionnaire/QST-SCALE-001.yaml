@@ -1,0 +1,42 @@
+id: QST-SCALE-001
+title: Rating scales declare direction, non-substantive codes and explicit box codes
+domain: B_questionnaire
+category: scales
+rule_class: mandatory_methodological
+principle: Top-k box nets, mean, median, SD and SE on a rating scale need a declared scale direction and
+  a declared list of non-substantive codes. A value label that matches DK/NA/refused patterns but is not
+  declared blocks the run. Box nets list explicit codes; they are never inferred.
+rationale: An undeclared 'Don't know = 6' on a 5-point scale inflates means and top-box.
+applicability: Rating-scale tables with summary statistics or box nets.
+required_inputs:
+- scale direction
+- non_substantive codes
+- box net code lists
+- value labels
+expected_behavior: Check declarations; scan labels for /don.?t know|not sure|refused|n\/?a|prefer not/i;
+  block undeclared matches.
+exceptions: []
+failure_conditions:
+- summary stats requested without direction
+- DK-like label not declared
+- box net defined without explicit codes
+severity: BLOCKER
+example: Q6 code 9 'Don't know' undeclared -> BLOCKER.
+sources:
+- METH-07
+evidence_type: expert_judgment
+implements:
+- METH-R23
+related_rules:
+- TAB-BASE-003
+- TAB-DESC-001
+- MOD-CSAT-001
+- QST-GRID-001
+automation:
+  mode: python_deterministic
+  check: scale_declarations_complete
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

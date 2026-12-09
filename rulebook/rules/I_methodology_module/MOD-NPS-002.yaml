@@ -1,0 +1,37 @@
+id: MOD-NPS-002
+title: NPS item must have valid codes 0..10 or an explicit mapping
+domain: I_methodology_module
+category: csat_nps
+rule_class: mandatory_methodological
+principle: The NPS item's valid codes must be exactly 0..10, or the spec gives an explicit nps_mapping.
+  Promoter/passive/detractor nets use Bain cutoffs unless the client profile overrides them; any override
+  is printed in the footnote.
+rationale: 1-11 coded exports silently shift every respondent by one category.
+applicability: NPS tables.
+required_inputs:
+- valid codes
+- spec.nps_mapping
+- profile cutoffs
+expected_behavior: Validate codes; generate nets; footnote overrides.
+exceptions: []
+failure_conditions:
+- codes not 0..10 and no mapping
+- cutoff override not footnoted
+severity: BLOCKER
+example: Item coded 1-11 without mapping -> BLOCKER.
+sources:
+- METH-08
+evidence_type: industry_convention
+implements:
+- METH-R15
+related_rules:
+- MOD-NPS-001
+automation:
+  mode: python_deterministic
+  check: nps_codes_valid
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_tab_engine.py::test_nps
+version: '1.0'
+review_status: draft

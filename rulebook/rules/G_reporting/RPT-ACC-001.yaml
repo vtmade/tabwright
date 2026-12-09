@@ -1,0 +1,33 @@
+id: RPT-ACC-001
+title: Colour is optional and never the only marker
+domain: G_reporting
+category: accessibility
+rule_class: recommended_practice
+principle: Colour highlighting is optional and off by default; it is never the only carrier of meaning
+  (letters, markers and legends carry it).
+rationale: Colour-blind readers and greyscale printing lose colour-only cues.
+applicability: Every workbook.
+required_inputs:
+- profile.highlight
+expected_behavior: Any colour cue duplicates a letter or marker.
+exceptions: []
+failure_conditions:
+- meaning conveyed by colour alone
+severity: INFO
+example: Significant cells shaded and also lettered.
+sources:
+- REP-08
+evidence_type: expert_judgment
+implements:
+- REP-R25
+related_rules:
+- RPT-LOW-001
+- RPT-LET-001
+automation:
+  mode: python_deterministic
+  check: colour_not_sole_marker
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

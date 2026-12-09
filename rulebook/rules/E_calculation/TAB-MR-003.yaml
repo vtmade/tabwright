@@ -1,0 +1,36 @@
+id: TAB-MR-003
+title: Duplicate codes in category MR sets count once per respondent
+domain: E_calculation
+category: multi_response
+rule_class: mandatory_methodological
+principle: In category-layout MR sets, a code repeated across mentions for one respondent counts once
+  and is reported as a WARNING with the number of affected respondents.
+rationale: Double counting inflates respondent percentages (SPSS default does not count duplicates).
+applicability: Category-layout MR sets.
+required_inputs:
+- mention columns
+expected_behavior: De-duplicate per respondent before counting; report.
+exceptions: []
+failure_conditions:
+- respondent counted twice for one code
+- duplicates not reported
+severity: WARNING
+example: Respondent picks code 3 in mention 1 and 2 -> counted once; WARNING '12 respondents with duplicate
+  codes'.
+sources:
+- DP-01
+- QDATA-02
+evidence_type: software_practice
+implements:
+- DP-R08
+- QDATA-R10
+related_rules:
+- TAB-MR-001
+automation:
+  mode: python_deterministic
+  check: mr_duplicate_codes
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases: []
+version: '1.0'
+review_status: draft

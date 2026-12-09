@@ -1,0 +1,40 @@
+id: MOD-FUN-001
+title: Brand funnel must declare stage base and nesting, with no defaults
+domain: I_methodology_module
+category: brand_funnel
+rule_class: mandatory_methodological
+principle: 'A funnel spec declares `stage_base: total | previous_stage` and `nested: true | false`; there
+  are no defaults. Stage % uses the declared base. The conversion ratio is always weighted count(stage
+  k) / weighted count(stage k-1), with the stage k-1 base printed beside it (ruling K14).'
+rationale: Tools disagree (Qualtrics total base and no nesting vs 'among aware'); a silent default would
+  mislead.
+applicability: Brand funnel tables.
+required_inputs:
+- funnel stages per brand
+- stage_base
+- nested
+expected_behavior: Validate declarations; compute stage % and conversions.
+exceptions: []
+failure_conditions:
+- stage_base or nested missing
+- conversion computed on another base
+severity: BLOCKER
+example: Aware 80, Consider 40, Use 20 -> conversion consider/aware 50% (base 80).
+sources:
+- METH-10
+evidence_type: software_practice
+implements:
+- METH-R16
+related_rules:
+- MOD-FUN-002
+- MOD-FUN-003
+automation:
+  mode: python_deterministic
+  check: funnel_declarations
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_spec.py::test_funnel_must_declare_base_and_nesting
+- tests/test_tab_engine.py::test_funnel_conversion_and_leak
+version: '1.0'
+review_status: draft

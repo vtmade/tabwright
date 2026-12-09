@@ -1,0 +1,36 @@
+id: MOD-CON-003
+title: Within-respondent concept comparisons never use independent tests
+domain: I_methodology_module
+category: concept_test
+rule_class: mandatory_methodological
+principle: Comparisons between concepts measured on the same respondents (sequential monadic all-position
+  reads) never use independent-sample column tests; they use the validated dependent/overlap path or return
+  unsupported_method. The independent z-test is refused for fully overlapping columns.
+rationale: Fully overlapping samples violate independence; independent tests misstate p-values.
+applicability: Sequential monadic and comparative designs.
+required_inputs:
+- concept columns
+- overlap
+expected_behavior: Route via BAN-OVL-001; refuse independent tests.
+exceptions: []
+failure_conditions:
+- independent test between fully overlapping concept columns
+severity: BLOCKER
+example: Concept A vs B all-position top-2 box -> overlap-adjusted test or unsupported_method.
+sources:
+- METH-09
+evidence_type: statistical_principle
+implements:
+- METH-R21
+related_rules:
+- STAT-OVL-001
+- STAT-PAIR-001
+- BAN-OVL-001
+automation:
+  mode: python_deterministic
+  check: concept_dependent_tests
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

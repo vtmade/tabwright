@@ -1,0 +1,37 @@
+id: QST-CSUM-001
+title: Constant-sum and ranking answers are internally consistent
+domain: B_questionnaire
+category: question_structure
+rule_class: expert_judgment
+principle: constant_sum rows are checked against the declared total (tolerance default 0 for integers);
+  off-total respondents are reported. ranking checks that no rank repeats within a respondent and that
+  ranks are within 1..k.
+rationale: Inconsistent allocations or duplicate ranks indicate scripting or export errors.
+applicability: constant_sum and ranking questions.
+required_inputs:
+- row values
+- declared total
+- tolerance
+- k
+expected_behavior: Report counts and example IDs of violations.
+exceptions: []
+failure_conditions:
+- violations not reported
+severity: WARNING
+example: 'Allocation of 100 points: 14 respondents sum to 90 -> WARNING.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- QDATA-R20
+related_rules:
+- QST-MAP-001
+automation:
+  mode: python_deterministic
+  check: constant_sum_ranking_valid
+  overridable: true
+  params:
+    constant_sum_tolerance: 0
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

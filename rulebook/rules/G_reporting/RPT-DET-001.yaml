@@ -1,0 +1,33 @@
+id: RPT-DET-001
+title: Identical inputs give a byte-identical workbook
+domain: G_reporting
+category: determinism
+rule_class: expert_judgment
+principle: Identical inputs and manifest produce a byte-identical .xlsx; document created date comes from
+  the manifest, never the wall clock.
+rationale: Reproducibility lets a reviewer prove a workbook came from a given spec and data.
+applicability: Every run.
+required_inputs:
+- inputs
+- manifest
+expected_behavior: Fix timestamps and ordering; rerun comparison in QA.
+exceptions: []
+failure_conditions:
+- two runs with identical inputs differ in bytes
+severity: ERROR
+example: sha256 of two reruns identical.
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R28
+related_rules:
+- RPT-VER-001
+- QA-MAN-001
+automation:
+  mode: post_qa_check
+  check: workbook_deterministic
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

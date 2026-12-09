@@ -1,0 +1,37 @@
+id: STAT-OVL-002
+title: Overlap handling mode is configurable and disclosed
+domain: F_statistics
+category: overlap_tests
+rule_class: configurable_preference
+principle: '`overlap` = dependent (default) | exclude (Q default; E4b z = 1.745579) | independent (E4b
+  z = 1.290289) | quantum_compat (E4c t = 1.146980, df e1+e2-1). A non-default mode prints a warning and
+  is disclosed in footnote and manifest (ruling K4).'
+rationale: Replication of other tools needs their modes, but readers must know the overlap was not modelled.
+applicability: Specs overriding the overlap mode.
+required_inputs:
+- spec.tests.overlap
+expected_behavior: Apply mode; WARNING for exclude/independent; disclose.
+exceptions: []
+failure_conditions:
+- non-default mode not disclosed
+severity: WARNING
+example: 'overlap: independent -> WARNING and footnote ''overlap ignored (independent tests)''.'
+sources:
+- STAT-01
+- STAT-02
+- STAT-03
+- STAT-07
+evidence_type: software_practice
+implements:
+- STAT-R09
+related_rules:
+- STAT-OVL-001
+automation:
+  mode: python_deterministic
+  check: overlap_mode_disclosed
+  overridable: true
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e4b_overlap_modes
+version: '1.0'
+review_status: draft

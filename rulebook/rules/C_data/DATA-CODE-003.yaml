@@ -1,0 +1,32 @@
+id: DATA-CODE-003
+title: Computation runs on codes; labels are attached only at render
+domain: C_data
+category: codeframe
+rule_class: mandatory_data_integrity
+principle: Computation never uses label-formatted frames (apply_value_formats=True). Labels are attached
+  only when results are rendered.
+rationale: Two codes can share a label and labels can change between waves; counting labels merges categories.
+applicability: All computation paths.
+required_inputs:
+- reader options
+expected_behavior: Reader loads codes; the renderer maps codes to labels.
+exceptions: []
+failure_conditions:
+- frame loaded with apply_value_formats=True used in computation
+severity: ERROR
+example: Codes 4 and 5 both labelled 'Other' stay separate rows unless a net merges them.
+sources:
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R16
+related_rules:
+- QA-MAN-001
+automation:
+  mode: python_deterministic
+  check: codes_not_labels
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

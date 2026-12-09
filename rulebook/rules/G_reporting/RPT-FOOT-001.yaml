@@ -1,0 +1,40 @@
+id: RPT-FOOT-001
+title: Footers are generated from the methods recorded in the Result
+domain: G_reporting
+category: footnotes
+rule_class: mandatory_methodological
+principle: 'Each table footer is generated from the Result''s recorded methods: base and weight, filter,
+  MR note, rounding note, significance method (test, levels, correction and family, effective base, overlap
+  mode), columns tested, legends and notes.'
+rationale: Hand-written footers drift from what was actually computed.
+applicability: Every table.
+required_inputs:
+- Result method record
+- profile
+expected_behavior: Template footers from Result fields only.
+exceptions: []
+failure_conditions:
+- footer states a method different from the Result
+- tested table without method footer
+severity: ERROR
+example: '''Column proportions: pooled z, 95%, BH within row and group, Kish effective base, overlap:
+  dependent. Tested: A-E.'''
+sources:
+- REP-07
+evidence_type: industry_convention
+implements:
+- REP-R17
+related_rules:
+- STAT-MC-001
+- STAT-PROP-002
+- STAT-OVL-002
+- CTX-SAMP-003
+- RPT-LET-001
+automation:
+  mode: python_deterministic
+  check: footer_matches_result
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,29 @@
+id: DATA-TYPE-001
+title: Empty variables are reported
+domain: C_data
+category: profiling
+rule_class: expert_judgment
+principle: A variable with no non-blank value for any respondent is reported in profiling.
+rationale: Empty variables usually mean a mapping or export error; tabulating them gives all-zero tables.
+applicability: All variables during profiling.
+required_inputs:
+- data columns
+expected_behavior: Emit INFO per empty variable; a table on an empty variable carries a note.
+exceptions: []
+failure_conditions:
+- empty variable not reported
+severity: INFO
+example: Q22 blank for all 1,000 respondents -> INFO.
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- QST-MAP-001
+automation:
+  mode: python_deterministic
+  check: empty_variable
+  overridable: true
+python_function: tabwright.profile.core.profile_dataset
+test_cases: []
+version: '1.0'
+review_status: needs_review

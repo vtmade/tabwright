@@ -1,0 +1,54 @@
+id: CTX-SAMP-003
+title: Significance tests on non-probability samples carry a fixed disclosure
+domain: A_context_methodology
+category: sample_design
+rule_class: mandatory_methodological
+principle: 'Tests on non-probability (or mixed/unknown) samples run by default, but the Method sheet states
+  that tests assume simple random sampling and indicate differences beyond SRS chance variation, not population
+  sampling error; every footnote that shows letters points to it. Profile switch `nonprob_tests: suppress`
+  removes letters and intervals and prints ''measures of precision are not provided''.'
+rationale: Reconciles AAPOR (no MOSE for opt-in samples) with market research practice (routine banner
+  tests) by framing tests as SRS-based screening (ruling K12).
+applicability: sample.design in {non_probability, mixed, unknown} and any significance test or interval
+  requested.
+required_inputs:
+- spec.sample.design
+- profile.nonprob_tests
+- test results
+expected_behavior: 'run_with_disclosure (default): tests run, disclosure text on Method sheet, footnote
+  reference on every tested table. suppress: no letters, no intervals, AAPOR statement printed.'
+exceptions:
+- Probability samples.
+- Census (see CTX-SAMP-004).
+failure_conditions:
+- letters shown with no disclosure on Method sheet
+- tested table footnote lacks the reference
+- suppress mode still outputs letters or CIs
+severity: ERROR
+example: 'Footnote: ''Significance tests assume simple random sampling; see Method.'''
+sources:
+- METH-01
+- METH-03
+- METH-04
+- METH-07
+- METH-11
+- STAT-15
+evidence_type: industry_convention
+implements:
+- METH-R03
+- METH-R04
+- STAT-R22
+related_rules:
+- CTX-SAMP-001
+- CTX-SAMP-002
+- RPT-FOOT-001
+automation:
+  mode: python_deterministic
+  check: nonprob_test_disclosure_present
+  overridable: false
+  params:
+    nonprob_tests: run_with_disclosure
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

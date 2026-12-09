@@ -1,0 +1,37 @@
+id: QA-PRIV-001
+title: Engine results to the model are aggregates by default
+domain: H_quality
+category: privacy
+rule_class: expert_judgment
+principle: JSON results returned to the model contain aggregates, metadata and file paths by default.
+  Row-level values only via an explicit flag, capped (default 20 rows), excluding PII-flagged columns
+  unless the user opts in.
+rationale: Anything the model reads leaves the machine to the model provider.
+applicability: All engine outputs returned to the model (CLI stdout, MCP results).
+required_inputs:
+- output payloads
+- PII flags
+expected_behavior: Default outputs aggregate; row-level only with flag and cap.
+exceptions: []
+failure_conditions:
+- respondent-level values in default output
+- PII column in row sample without opt-in
+severity: ERROR
+example: '`tw profile` JSON has frequencies, never respondent rows.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- PLUG-R18
+related_rules:
+- QA-SEC-001
+- QA-PRIV-002
+automation:
+  mode: python_deterministic
+  check: aggregate_only_output
+  overridable: false
+  params:
+    row_cap: 20
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

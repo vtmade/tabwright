@@ -1,0 +1,41 @@
+id: MOD-NPS-001
+title: NPS is computed from a 0-10 item with passives in the base
+domain: I_methodology_module
+category: csat_nps
+rule_class: mandatory_methodological
+principle: NPS = 100 x (sum w over 9-10 - sum w over 0-6) / sum w over valid 0-10. Passives (7-8) stay
+  in the denominator; declared non-substantive codes are excluded. Display is a signed number from -100
+  to +100, no % sign, decimals configurable (default 0); the NPS base is printed (ruling K16).
+rationale: Bain's definition; excluding passives from the base is a common error.
+applicability: NPS tables.
+required_inputs:
+- 0-10 item
+- weights
+- non-substantive codes
+expected_behavior: Compute in Python; hand-calculated synthetic test.
+exceptions: []
+failure_conditions:
+- passives excluded from base
+- DK included in base
+- shown with % sign by default
+severity: ERROR
+example: 50 promoters, 30 passives, 20 detractors -> NPS +30 (base 100).
+sources:
+- METH-08
+evidence_type: industry_convention
+implements:
+- METH-R14
+related_rules:
+- MOD-NPS-002
+- MOD-NPS-003
+automation:
+  mode: python_deterministic
+  check: nps_formula
+  overridable: false
+  params:
+    decimals: 0
+python_function: null
+test_cases:
+- tests/test_tab_engine.py::test_nps
+version: '1.0'
+review_status: draft

@@ -1,0 +1,36 @@
+id: CTX-SAMP-004
+title: 'Census data: significance tests off by default'
+domain: A_context_methodology
+category: sample_design
+rule_class: recommended_practice
+principle: When sample.design is `census`, significance tests and intervals are off unless the spec explicitly
+  turns them on with a reason.
+rationale: A census has no sampling error, so tests describe nothing real (statistical principle); FPC
+  is out of v0.1 scope.
+applicability: sample.design = census.
+required_inputs:
+- spec.sample.design
+- spec.tests
+expected_behavior: Tests disabled; footnote states the data are a census. If the spec forces tests, a
+  WARNING is raised and the reason printed.
+exceptions:
+- Spec sets tests.enabled=true with `reason` (e.g. treating the census as a draw from a process).
+failure_conditions:
+- tests run on census without explicit override
+severity: WARNING
+example: 'Employee census of 412 staff: no letters; footnote ''Census: no significance testing''.'
+sources:
+- STAT-15
+evidence_type: statistical_principle
+implements:
+- STAT-R22
+related_rules:
+- CTX-SAMP-001
+automation:
+  mode: python_deterministic
+  check: census_tests_off
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

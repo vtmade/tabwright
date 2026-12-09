@@ -1,0 +1,34 @@
+id: QST-MR-003
+title: Inferred MR sets and grids are suggestions until confirmed
+domain: B_questionnaire
+category: multi_response
+rule_class: mandatory_data_integrity
+principle: 'MR sets and grids may be suggested from naming patterns (Q5r1, Q5_1, Q7r2c3, shared label
+  stems) with `source: inferred`, but are never used in a table until the spec confirms them.'
+rationale: Naming patterns are vendor-specific and often wrong; silent grouping changes bases.
+applicability: Structures proposed by profiling or the LLM.
+required_inputs:
+- inferred structures
+- spec confirmations
+expected_behavior: Suggestions are listed in the profile; a table using an unconfirmed structure fails
+  validation.
+exceptions: []
+failure_conditions:
+- table built on a structure with source=inferred and no confirmation
+severity: ERROR
+example: Profiler suggests Q5r1..Q5r8 as a set; spec does not confirm -> table request rejected.
+sources:
+- QDATA-09
+evidence_type: expert_judgment
+implements:
+- QDATA-R11
+related_rules:
+- CTX-APPR-001
+automation:
+  mode: researcher_approval
+  check: inferred_structure_confirmed
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

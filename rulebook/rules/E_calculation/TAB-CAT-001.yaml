@@ -1,0 +1,38 @@
+id: TAB-CAT-001
+title: Empty labelled categories are shown with zero counts
+domain: E_calculation
+category: categories
+rule_class: configurable_preference
+principle: Labelled categories with no respondents are shown with zero counts (rendered '-') by default;
+  a profile option hides them. Values with no codeframe label are flagged in profiling and not silently
+  tabulated.
+rationale: Dropping empty rows makes tables from different waves or subgroups misalign (SPSS shows empty
+  categories by default).
+applicability: Every categorical table.
+required_inputs:
+- value labels
+- profile.hide_empty_categories
+expected_behavior: Emit rows for all labelled codes; renderer shows '-' for zero.
+exceptions:
+- Profile hides empty categories (recorded).
+failure_conditions:
+- labelled code missing from the table with no profile setting
+severity: INFO
+example: Code 5 'Very poor' unused -> row shown with '-'.
+sources:
+- DP-01
+- REP-01
+evidence_type: software_practice
+implements:
+- DP-R21
+- REP-R19
+related_rules:
+- DATA-CODE-001
+automation:
+  mode: python_deterministic
+  check: empty_categories_shown
+  overridable: true
+python_function: tabwright.tab.engine.tabulate
+test_cases: []
+version: '1.0'
+review_status: draft

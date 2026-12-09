@@ -1,0 +1,36 @@
+id: QST-GRID-001
+title: Grid rows share one codeframe and scale direction
+domain: B_questionnaire
+category: grids
+rule_class: mandatory_data_integrity
+principle: 'All rows of a grid_single share one codeframe and direction. A mismatch is an ERROR unless
+  the row is declared `reversed: true`, in which case it is recoded in a logged transform before nets,
+  means or top-box.'
+rationale: A reverse-labelled row silently flips its top-box and mean.
+applicability: grid_single questions.
+required_inputs:
+- grid row value labels
+- spec reversed flags
+expected_behavior: Compare codeframes; apply declared reversals as logged recodes.
+exceptions: []
+failure_conditions:
+- rows differ with no reversed flag
+- reversed row tabulated without recode
+severity: ERROR
+example: 'Q10r4 labels 1=''Agree strongly'' while other rows 5=''Agree strongly'' -> ERROR until reversed:
+  true.'
+sources:
+- QDATA-02
+evidence_type: expert_judgment
+implements:
+- QDATA-R19
+related_rules:
+- QST-SCALE-001
+automation:
+  mode: python_deterministic
+  check: grid_codeframe_consistent
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

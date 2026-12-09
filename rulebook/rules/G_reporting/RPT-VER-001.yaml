@@ -1,0 +1,32 @@
+id: RPT-VER-001
+title: Version stamp on Contents, Method and every table
+domain: G_reporting
+category: lineage
+rule_class: expert_judgment
+principle: A version stamp (tabwright version, rulebook version, profile, run id, spec sha256) appears
+  on Contents, Method and under every table.
+rationale: Printed tables travel without the workbook; each must identify the run that made it.
+applicability: Every workbook.
+required_inputs:
+- manifest
+expected_behavior: Render stamp from manifest.
+exceptions: []
+failure_conditions:
+- sheet without stamp
+severity: ERROR
+example: '''tabwright 0.1.0 | rulebook 1.0 | profile default | run 7f3c | spec 3f2a..''.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R27
+related_rules:
+- QA-MAN-001
+- RPT-DET-001
+automation:
+  mode: python_deterministic
+  check: version_stamp_present
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

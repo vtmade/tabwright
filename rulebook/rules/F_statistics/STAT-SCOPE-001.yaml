@@ -1,0 +1,37 @@
+id: STAT-SCOPE-001
+title: Complex designs and Taylor linearisation return unsupported_method
+domain: F_statistics
+category: scope
+rule_class: mandatory_methodological
+principle: If the spec declares strata, clusters, PSUs or replicate weights, or requests Taylor-linearised/design-based
+  variance, every variance-based statistic returns unsupported_method. Kish is never substituted silently.
+rationale: Kish ignores clustering and stratification; substituting it would understate or misstate variance.
+applicability: Specs with design information or a linearisation request.
+required_inputs:
+- spec.sample.design_vars
+- spec.tests.variance_method
+expected_behavior: Return unsupported_method for tests and intervals; counts and percentages still produced.
+exceptions: []
+failure_conditions:
+- test or CI produced with design variables declared
+severity: BLOCKER
+example: 'Spec declares psu: cluster_id -> letters and CIs unsupported_method.'
+sources:
+- DP-03
+- STAT-08
+- STAT-17
+evidence_type: statistical_principle
+implements:
+- DP-R25
+- STAT-R20
+related_rules:
+- CTX-SCOPE-001
+- STAT-WGT-002
+automation:
+  mode: python_deterministic
+  check: complex_design_unsupported
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

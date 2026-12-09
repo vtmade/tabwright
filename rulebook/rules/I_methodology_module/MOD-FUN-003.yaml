@@ -1,0 +1,35 @@
+id: MOD-FUN-003
+title: Low-base checks on conversion ratios use the previous-stage base
+domain: I_methodology_module
+category: brand_funnel
+rule_class: mandatory_methodological
+principle: Low-base flags and test eligibility for conversion ratios use the stage k-1 (denominator) base,
+  not the total base.
+rationale: A conversion among 25 aware respondents is unstable even if the total base is 1,000.
+applicability: Funnel conversion ratios.
+required_inputs:
+- stage k-1 base
+- profile thresholds
+expected_behavior: Apply RPT-LOW-001 / STAT-ELIG-001 thresholds to the k-1 base.
+exceptions: []
+failure_conditions:
+- conversion low-base check uses total base
+severity: WARNING
+example: Brand C aware n=25 -> conversion flagged low base.
+sources:
+- METH-10
+evidence_type: statistical_principle
+implements:
+- METH-R18
+related_rules:
+- RPT-LOW-001
+- STAT-ELIG-001
+- MOD-FUN-001
+automation:
+  mode: python_deterministic
+  check: funnel_conversion_low_base
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

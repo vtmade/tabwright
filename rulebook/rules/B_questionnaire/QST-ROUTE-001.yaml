@@ -1,0 +1,40 @@
+id: QST-ROUTE-001
+title: Routing is checked against the data
+domain: B_questionnaire
+category: routing
+rule_class: recommended_practice
+principle: For each question with a base filter, profiling reports (a) respondents outside the filter
+  with a non-missing answer (ERROR) and (b) respondents inside the filter in state not_asked/unknown_missing
+  (WARNING, item non-response), with counts and example IDs.
+rationale: Routing violations mean the declared base does not describe who answered.
+applicability: Questions with a declared routing/base filter.
+required_inputs:
+- base.filter expression
+- missing states
+- respondent IDs
+expected_behavior: Evaluate filter with three-valued logic; cross with answer states.
+exceptions:
+- Respondents whose filter evaluates unknown are counted separately (DATA-EXPR-002).
+failure_conditions:
+- answers outside filter
+- blanks inside filter
+severity: ERROR
+example: Q8 asked if Q7=1; 9 respondents with Q7=2 answered Q8 -> ERROR.
+sources:
+- QDATA-09
+- QDATA-11
+evidence_type: expert_judgment
+implements:
+- QDATA-R18
+related_rules:
+- DATA-EXPR-002
+- DATA-MISS-002
+- QST-MAP-001
+automation:
+  mode: python_deterministic
+  check: routing_consistency
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,33 @@
+id: DATA-INSP-001
+title: Inspect reads metadata before data
+domain: C_data
+category: ingestion
+rule_class: recommended_practice
+principle: The inspect command reads metadata first (metadataonly) and reports encoding, row/column counts,
+  MR sets, missing specs and label coverage before any data is loaded.
+rationale: Cheap early view of structure; spots encoding and MR problems before heavy loads.
+applicability: inspect command on .sav inputs.
+required_inputs:
+- data file
+expected_behavior: Metadata-only read; summary report.
+exceptions: []
+failure_conditions:
+- inspect loads row data before reporting metadata
+severity: INFO
+example: '`tw inspect survey.sav` prints encoding UTF-8, 1,204 rows, 312 columns, 4 MR sets.'
+sources:
+- QDATA-07
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R24
+related_rules:
+- DATA-MISS-001
+automation:
+  mode: python_deterministic
+  check: inspect_metadata_first
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

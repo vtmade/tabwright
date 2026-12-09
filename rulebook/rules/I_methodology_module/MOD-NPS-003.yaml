@@ -1,0 +1,39 @@
+id: MOD-NPS-003
+title: NPS difference test uses the multinomial variance
+domain: I_methodology_module
+category: csat_nps
+rule_class: mandatory_methodological
+principle: 'NPS SE = sqrt([pP + pD - (pP - pD)^2] / n), with e when weighted; two-group difference tests
+  use it. E8: SE = 7.810250 points; two-group z = 1.348400.'
+rationale: NPS is a difference of two shares from one multinomial; treating it as a proportion is wrong
+  (WinCross).
+applicability: NPS significance tests between disjoint columns (overlapping columns follow STAT-OVL rules
+  or unsupported_method).
+required_inputs:
+- pP, pD, n or e per column
+expected_behavior: Compute SE and z; store inputs.
+exceptions: []
+failure_conditions:
+- E8 not reproduced
+- NPS tested as a single proportion
+severity: ERROR
+example: 'E8: z = 1.348400.'
+sources:
+- DP-08
+evidence_type: statistical_principle
+implements:
+- DP-R22
+- STAT-R15
+related_rules:
+- MOD-NPS-001
+- STAT-AUD-001
+- STAT-OVL-001
+automation:
+  mode: python_deterministic
+  check: nps_variance
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e8_nps
+version: '1.0'
+review_status: draft

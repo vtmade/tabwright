@@ -1,0 +1,35 @@
+id: RPT-MR-001
+title: MR tables say 'Multiple answers allowed' and show a sum-of-% row
+domain: G_reporting
+category: layout
+rule_class: configurable_preference
+principle: Multi-response tables print 'Multiple answers allowed' and, by default, a sum-of-percentages
+  row so readers see that columns exceed 100.
+rationale: Readers otherwise mistake MR columns for errors (YouGov/Ipsos practice).
+applicability: multi tables.
+required_inputs:
+- Results
+- profile.mr
+expected_behavior: Render note and sum row.
+exceptions:
+- Profile turns sum row off.
+failure_conditions:
+- MR table without note
+severity: INFO
+example: 'Footnote ''Multiple answers allowed''; row ''Total mentions %: 152%''.'
+sources:
+- REP-06
+- REP-07
+evidence_type: agency_preference
+implements:
+- REP-R29
+related_rules:
+- TAB-MR-001
+automation:
+  mode: python_deterministic
+  check: mr_note_present
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

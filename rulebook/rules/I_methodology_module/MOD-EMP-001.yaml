@@ -1,0 +1,31 @@
+id: MOD-EMP-001
+title: 'Employee research: module not researched'
+domain: I_methodology_module
+category: employee
+rule_class: expert_judgment
+principle: Employee research has no researched tabulation rules in Rulebook v1 (not researched). Requests
+  in this methodology are flagged for researcher review; any method on the unsupported list returns unsupported_method.
+rationale: 'Stage 1 produced only ''what tabulation needs'' notes: Small units, anonymity thresholds,
+  org-hierarchy banners and roll-ups. A dedicated research pass is required before rules are written.'
+applicability: Studies declared as employee research.
+required_inputs:
+- spec.methodology
+expected_behavior: Raise REVIEW 'methodology not researched'; apply only general rules (A-H).
+exceptions: []
+failure_conditions:
+- module-specific logic applied without research
+severity: REVIEW
+example: 'spec.methodology: employee -> REVIEW ''not researched''.'
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- CTX-SCOPE-001
+- RPT-SDC-001
+automation:
+  mode: llm_guidance
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,353 @@
+{
+ "study_id": "B_unweighted_overlap",
+ "description": "Study B: unweighted channel study (n = 600 rows), built to stress overlapping banners and test eligibility.",
+ "weight_var": null,
+ "id_var": "resp_id",
+ "sample_design": "non_probability",
+ "conventions": {
+  "alpha": 0.05,
+  "levels": [
+   0.95
+  ],
+  "proportion_test": "pooled",
+  "continuity_correction": false,
+  "weighted_base_for_tests": "kish_effective_base_of_each_cell_base",
+  "overlap": "dependent_s_form",
+  "mean_test": "welch",
+  "mean_variance": "STAT-R12 weighted s2 * e/(e-1)",
+  "adjust": "bh",
+  "family": "row_within_banner_group",
+  "family_members": "only pairs actually tested in that row x group (not_tested pairs excluded from m)",
+  "nets_in_family": "a net row is its own row, so its family is its own pairs (K9 has no effect under per-row families)",
+  "min_test_base_unweighted": 30,
+  "min_test_base_effective": 30,
+  "significance_rule": "p_adj <= 0.05",
+  "weights": "unweighted study: w = 1 for every row; weighted_base = unweighted_base = effective_base",
+  "letters": "assigned in banner order to every non-Total column (zero-base columns included), continuing across groups",
+  "test_base": "the table's percentage base within each column (DK row inside an 'answering' base is in the test base)",
+  "dk_and_blank_rows_tested": false,
+  "overlapping_group_mean_and_nps_tests": "unsupported_method (research_gaps: STAT-R13 blocks)",
+  "out_of_codeframe": "excluded from answering and valid bases, never a row"
+ },
+ "banner": {
+  "columns": [
+   {
+    "id": "TOTAL",
+    "label": "Total",
+    "group": "total",
+    "definition": {
+     "all": true
+    }
+   },
+   {
+    "id": "region_1",
+    "label": "North",
+    "group": "region",
+    "definition": {
+     "var": "region",
+     "eq": 1
+    }
+   },
+   {
+    "id": "region_2",
+    "label": "South",
+    "group": "region",
+    "definition": {
+     "var": "region",
+     "eq": 2
+    }
+   },
+   {
+    "id": "region_3",
+    "label": "East",
+    "group": "region",
+    "definition": {
+     "var": "region",
+     "eq": 3
+    }
+   },
+   {
+    "id": "region_4",
+    "label": "West",
+    "group": "region",
+    "definition": {
+     "var": "region",
+     "eq": 4
+    }
+   },
+   {
+    "id": "region_5",
+    "label": "Central (below min base)",
+    "group": "region",
+    "definition": {
+     "var": "region",
+     "eq": 5
+    }
+   },
+   {
+    "id": "ch_online",
+    "label": "Online",
+    "group": "channel",
+    "definition": {
+     "var": "ch_online",
+     "eq": 1
+    }
+   },
+   {
+    "id": "ch_store",
+    "label": "Store",
+    "group": "channel",
+    "definition": {
+     "var": "ch_store",
+     "eq": 1
+    }
+   },
+   {
+    "id": "ch_app",
+    "label": "App",
+    "group": "channel",
+    "definition": {
+     "var": "ch_app",
+     "eq": 1
+    }
+   },
+   {
+    "id": "ch_app_dup",
+    "label": "Mobile app (same definition as App)",
+    "group": "channel",
+    "definition": {
+     "var": "ch_app",
+     "eq": 1
+    }
+   },
+   {
+    "id": "ch_kiosk",
+    "label": "Kiosk (below min base)",
+    "group": "channel",
+    "definition": {
+     "var": "ch_kiosk",
+     "eq": 1
+    }
+   }
+  ],
+  "groups": [
+   {
+    "id": "region",
+    "overlapping": false,
+    "columns": [
+     "region_1",
+     "region_2",
+     "region_3",
+     "region_4",
+     "region_5"
+    ]
+   },
+   {
+    "id": "channel",
+    "overlapping": true,
+    "columns": [
+     "ch_online",
+     "ch_store",
+     "ch_app",
+     "ch_app_dup",
+     "ch_kiosk"
+    ]
+   }
+  ]
+ },
+ "tables": [
+  {
+   "id": "B01",
+   "title": "Q1 main reason, base valid (DK and blank dropped)",
+   "kind": "single",
+   "variable": "Q1",
+   "base_definition": "valid",
+   "filter": null,
+   "rows": [
+    {
+     "id": "net_value",
+     "label": "NET: Price or Range",
+     "codes": [
+      1,
+      2
+     ],
+     "tested": true,
+     "is_net": true
+    },
+    {
+     "id": "c1",
+     "label": "Price",
+     "codes": [
+      1
+     ],
+     "tested": true
+    },
+    {
+     "id": "c2",
+     "label": "Range",
+     "codes": [
+      2
+     ],
+     "tested": true
+    },
+    {
+     "id": "c3",
+     "label": "Convenience",
+     "codes": [
+      3
+     ],
+     "tested": true
+    },
+    {
+     "id": "c4",
+     "label": "Service",
+     "codes": [
+      4
+     ],
+     "tested": true
+    },
+    {
+     "id": "c5",
+     "label": "Loyalty points (never chosen)",
+     "codes": [
+      5
+     ],
+     "tested": true
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "title": "Q2 use again, base answering",
+   "kind": "single",
+   "variable": "Q2",
+   "base_definition": "answering",
+   "filter": null,
+   "rows": [
+    {
+     "id": "c1",
+     "label": "Yes",
+     "codes": [
+      1
+     ],
+     "tested": true
+    },
+    {
+     "id": "c2",
+     "label": "No",
+     "codes": [
+      2
+     ],
+     "tested": true
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "title": "Q3 features used (MR), base answering, net any of Search/Reviews/Wishlist",
+   "kind": "multi",
+   "members": [
+    "Q3_1",
+    "Q3_2",
+    "Q3_3",
+    "Q3_4",
+    "Q3_5"
+   ],
+   "counted_value": 1,
+   "base_definition": "answering",
+   "filter": null,
+   "rows": [
+    {
+     "id": "net_core",
+     "label": "NET: Search, Reviews or Wishlist",
+     "members": [
+      "Q3_1",
+      "Q3_2",
+      "Q3_3"
+     ],
+     "tested": true,
+     "is_net": true
+    },
+    {
+     "id": "m1",
+     "label": "Search",
+     "members": [
+      "Q3_1"
+     ],
+     "tested": true
+    },
+    {
+     "id": "m2",
+     "label": "Reviews",
+     "members": [
+      "Q3_2"
+     ],
+     "tested": true
+    },
+    {
+     "id": "m3",
+     "label": "Wishlist",
+     "members": [
+      "Q3_3"
+     ],
+     "tested": true
+    },
+    {
+     "id": "m4",
+     "label": "Chat",
+     "members": [
+      "Q3_4"
+     ],
+     "tested": true
+    },
+    {
+     "id": "m5",
+     "label": "AR try-on (never selected)",
+     "members": [
+      "Q3_5"
+     ],
+     "tested": true
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "title": "Q4 overall score (numeric), unweighted Welch tests",
+   "kind": "numeric",
+   "variable": "Q4",
+   "base_definition": "valid",
+   "filter": null,
+   "rows": [],
+   "stats": true
+  }
+ ],
+ "profiling_expectations": [
+  {
+   "check": "zero_frequency_code",
+   "severity": "INFO",
+   "variable": "Q1",
+   "value": 5
+  },
+  {
+   "check": "zero_frequency_code",
+   "severity": "INFO",
+   "variable": "Q3_5",
+   "value": 1
+  },
+  {
+   "check": "duplicate_banner_definition",
+   "severity": "WARNING",
+   "columns": [
+    "ch_app",
+    "ch_app_dup"
+   ],
+   "note": "Not a research requirement; recommended. Two banner columns with identical membership; their pairwise test must be not_tested (zero_variance), never z = 0/0 or NaN."
+  },
+  {
+   "check": "item_nonresponse",
+   "severity": "INFO",
+   "variable": "Q4",
+   "count": 22
+  }
+ ]
+}

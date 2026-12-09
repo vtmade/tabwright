@@ -1,0 +1,34 @@
+id: DATA-CODE-002
+title: Value-label keys are normalised before matching
+domain: C_data
+category: codeframe
+rule_class: mandatory_data_integrity
+principle: 'Integral floats become ints and string codes are compared after stripping trailing spaces
+  (SPSS pads strings), so {1.0: ''Yes''} matches data value 1.'
+rationale: Without normalisation, labelled codes look unlabelled and rows go missing.
+applicability: All value-label and code comparisons.
+required_inputs:
+- value labels
+- data values
+expected_behavior: Normalise keys and values with one function used everywhere.
+exceptions: []
+failure_conditions:
+- labelled code fails to match its data value
+severity: ERROR
+example: Label key 1.0 matches value 1; 'A  ' matches 'A'.
+sources:
+- QDATA-05
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R15
+related_rules:
+- DATA-CODE-001
+automation:
+  mode: python_deterministic
+  check: label_key_normalisation
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

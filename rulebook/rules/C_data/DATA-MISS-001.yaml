@@ -1,0 +1,43 @@
+id: DATA-MISS-001
+title: Declared missing codes are kept as codes on load
+domain: C_data
+category: missing
+rule_class: mandatory_data_integrity
+principle: The .sav reader always uses user_missing=True so declared missing codes (e.g. 98/99, -99..-90)
+  stay as codes, and turns missing_ranges into a typed missing spec per variable (discrete list and/or
+  one range). Specs beyond SPSS limits (more than 3 discrete, or a range plus more than one discrete;
+  string missing over 8 bytes) are flagged.
+rationale: Reading with user-missing collapsed to NaN loses the difference between DK, refused and not
+  asked.
+applicability: All .sav inputs; codebook-declared missing for CSV/Excel.
+required_inputs:
+- data file
+- pyreadstat metadata missing_ranges
+expected_behavior: Load with user_missing=True; build typed missing spec; flag out-of-limit specs as WARNING.
+exceptions: []
+failure_conditions:
+- declared missing code turned into NaN on load
+- missing_ranges ignored
+severity: BLOCKER
+example: 'Q4 with 99 ''Refused'' user-missing: frame holds 99 and metadata lists 99 as missing.'
+sources:
+- QDATA-04
+- QDATA-05
+- QDATA-07
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R01
+- QDATA-R02
+related_rules:
+- DATA-MISS-002
+- TAB-BASE-003
+automation:
+  mode: python_deterministic
+  check: missing_codes_preserved
+  overridable: false
+python_function: tabwright.io.readers.load
+test_cases:
+- tests/test_io.py::test_sav_keeps_declared_missing_codes
+version: '1.0'
+review_status: draft

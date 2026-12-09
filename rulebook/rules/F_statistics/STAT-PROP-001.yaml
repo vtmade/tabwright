@@ -1,0 +1,39 @@
+id: STAT-PROP-001
+title: 'Default column-proportion test: two-sided pooled z, no continuity correction'
+domain: F_statistics
+category: proportion_tests
+rule_class: mandatory_methodological
+principle: 'Default test is the two-sided pooled z with p0 = (W1 p1 + W2 p2)/(W1 + W2), normal reference
+  distribution and no continuity correction (rulings K1, K2). E2: z = 2.567763, p = 0.010236; z^2 equals
+  uncorrected Pearson chi-square 6.593407.'
+rationale: Pooled SE matches Q and Derrick and the overlap derivation; Yates is off in Q and SPSS.
+applicability: All pairwise column-proportion tests between disjoint columns.
+required_inputs:
+- p1, p2, W1, W2, e1, e2
+expected_behavior: Compute z and p; store all inputs (STAT-AUD-001).
+exceptions: []
+failure_conditions:
+- E2 not reproduced
+- unpooled used by default
+severity: ERROR
+example: E2 unweighted pooled z = 2.567763.
+sources:
+- STAT-04
+- STAT-19
+evidence_type: statistical_principle
+implements:
+- STAT-R04
+related_rules:
+- STAT-PROP-002
+- STAT-WGT-002
+- STAT-ELIG-001
+- BAN-OVL-001
+automation:
+  mode: python_deterministic
+  check: prop_test_default_pooled
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e2_unweighted
+version: '1.0'
+review_status: draft

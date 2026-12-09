@@ -1,0 +1,41 @@
+id: BAN-OVL-001
+title: Banner column overlap is measured from the data, not assumed
+domain: D_banner
+category: banner_overlap
+rule_class: mandatory_methodological
+principle: 'For every pair of columns to be tested, the engine computes the overlap (respondents in both)
+  from the column masks and routes the test: disjoint -> independent formula; overlapping -> dependent
+  overlap-adjusted test (STAT-OVL-001); column contains the other or is Total -> part-whole (STAT-PART-001).'
+rationale: MR banners and nested definitions (18-34 vs 18-24) share respondents; an independent test on
+  them is wrong. WinCross chooses the test from the data.
+applicability: Every pairwise column test.
+required_inputs:
+- column masks
+- weights
+expected_behavior: Compute S_AB (sum of squared weights in the overlap) per pair and store it in the test
+  record.
+exceptions: []
+failure_conditions:
+- overlapping pair tested with the independent formula
+- overlap not recorded in the test result
+severity: ERROR
+example: Columns 'Uses brand A' and 'Uses brand B' share 120 respondents -> dependent test.
+sources:
+- DP-03
+- DP-07
+- DP-08
+evidence_type: statistical_principle
+implements:
+- DP-R13
+related_rules:
+- STAT-OVL-001
+- STAT-PART-001
+- STAT-AUD-001
+automation:
+  mode: python_deterministic
+  check: overlap_routing
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

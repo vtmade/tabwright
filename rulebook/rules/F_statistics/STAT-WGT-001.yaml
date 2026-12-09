@@ -1,0 +1,39 @@
+id: STAT-WGT-001
+title: Kish effective base is computed over each statistic's own base
+domain: F_statistics
+category: weighting
+rule_class: mandatory_methodological
+principle: Effective base e = (sum w)^2 / sum w^2 is computed over exactly the respondents in the base
+  of the statistic being tested (column x row-variable valid base), not once per file.
+rationale: e varies by subgroup; a file-level e misstates every subgroup's precision (Kish; Q; Reporter).
+applicability: Every weighted test, interval and effective-base row.
+required_inputs:
+- weights
+- statistic base mask
+expected_behavior: 'Compute e per base; store it in the test record. E1: e = 8.470588, deff = 1.180556.'
+exceptions: []
+failure_conditions:
+- e computed from the whole file for a subgroup test
+- E1 not reproduced
+severity: ERROR
+example: 'E1 in statistical_methods_review: e = 8.470588.'
+sources:
+- STAT-08
+- STAT-09
+- STAT-20
+evidence_type: statistical_principle
+implements:
+- STAT-R01
+related_rules:
+- STAT-WGT-002
+- STAT-WGT-003
+- DATA-WGT-002
+automation:
+  mode: python_deterministic
+  check: effective_base_per_test_base
+  overridable: false
+python_function: tabwright.stats.basic.kish_effective_n
+test_cases:
+- tests/test_stats_basic.py::test_kish_hand_example
+version: '1.0'
+review_status: draft

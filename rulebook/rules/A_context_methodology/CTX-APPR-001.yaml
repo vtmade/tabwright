@@ -1,0 +1,43 @@
+id: CTX-APPR-001
+title: A named human approves the spec before run
+domain: A_context_methodology
+category: governance
+rule_class: mandatory_methodological
+principle: '`run` refuses a spec whose hash has no approval record (approver name, user-turn reference,
+  spec hash). Material changes derived from documents (filters, bases, weights, exclusions, nets) invalidate
+  the approval.'
+rationale: The LLM drafts the spec from untrusted documents; a human must own the analytic decisions (ESOMAR
+  Art 9(b), AAPOR disclosure of AI use; prompt-injection defence).
+applicability: Every run where spec origin is `llm` or any material field was derived from documents.
+required_inputs:
+- spec hash
+- manifest.spec_approved_by
+- approval record
+expected_behavior: Compute spec hash; compare with the approval record; block if missing or mismatched.
+  Approver name goes to the AI-use statement.
+exceptions:
+- Spec authored by a human with origin=`human` still records the approver; no block if present.
+failure_conditions:
+- spec_approved_by empty with origin llm
+- approved hash differs from the run's spec hash
+severity: BLOCKER
+example: Spec edited after approval (filter changed) -> BLOCKER 'spec hash 3f2a.. not approved'.
+sources:
+- METH-04
+- METH-05
+evidence_type: industry_convention
+implements:
+- METH-R10
+- PLUG-R16
+related_rules:
+- RPT-METH-002
+- QA-SEC-003
+- DATA-EXPR-001
+automation:
+  mode: python_deterministic
+  check: spec_approval_recorded
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

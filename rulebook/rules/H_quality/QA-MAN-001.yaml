@@ -1,0 +1,42 @@
+id: QA-MAN-001
+title: Run manifest records lineage and reader settings
+domain: H_quality
+category: lineage
+rule_class: mandatory_data_integrity
+principle: Every run writes a manifest with spec hash, data hash, rulebook version, profiles used (reporting,
+  data-source), settings, rule IDs applied, overrides with reasons, pyreadstat version and read options
+  (user_missing, encoding, apply_value_formats); every Result carries spec hash, data hash and rule IDs.
+rationale: Reader behaviour differs by option and version; lineage makes every number traceable (project
+  rule).
+applicability: Every run.
+required_inputs:
+- spec
+- data files
+- environment
+- profiles
+expected_behavior: Write manifest before output; embed lineage in Results.
+exceptions: []
+failure_conditions:
+- manifest field missing
+- Result lacks lineage
+severity: ERROR
+example: 'manifest.reader = {pyreadstat: 1.3.8, user_missing: true, encoding: null, apply_value_formats:
+  false}.'
+sources:
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R25
+related_rules:
+- DATA-RAW-001
+- DATA-SRC-001
+- STAT-AUD-001
+- RPT-VER-001
+automation:
+  mode: python_deterministic
+  check: manifest_complete
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

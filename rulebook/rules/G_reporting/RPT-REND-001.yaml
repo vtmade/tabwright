@@ -1,0 +1,35 @@
+id: RPT-REND-001
+title: The renderer does no arithmetic on survey values
+domain: G_reporting
+category: rendering
+rule_class: expert_judgment
+principle: The renderer reads only Result objects plus a reporting profile. It performs no arithmetic
+  on survey values; changing the reporting profile never changes a stored number, base or significance
+  flag.
+rationale: Separates computation (tested) from layout; prevents a second, untested calculation path.
+applicability: All renderers (Excel, text, JSON).
+required_inputs:
+- Result objects
+- reporting profile
+expected_behavior: 'Render from Results; property test: two profiles -> identical numeric content.'
+exceptions: []
+failure_conditions:
+- number in output not present in Results
+- profile change alters a value or flag
+severity: BLOCKER
+example: Switching default -> agency_x profile changes fonts and order only.
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R01
+related_rules:
+- RPT-CELL-001
+- RPT-PROF-001
+automation:
+  mode: python_deterministic
+  check: render_values_from_results
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,36 @@
+id: STAT-OVL-003
+title: Mean tests between overlapping columns return unsupported_method in v0.1
+domain: F_statistics
+category: overlap_tests
+rule_class: mandatory_methodological
+principle: Mean tests between overlapping columns use the respondent-level linearisation of the difference,
+  or return unsupported_method until that is implemented and validated. They never use the independent
+  formula silently.
+rationale: The covariance term for means between overlapping columns is not yet validated (research gap).
+applicability: Column-mean tests between columns sharing respondents.
+required_inputs:
+- column masks
+- test request
+expected_behavior: 'v0.1: return unsupported_method with reason ''overlapping mean test''.'
+exceptions: []
+failure_conditions:
+- independent Welch t produced for overlapping columns
+severity: ERROR
+example: Mean satisfaction 'Aware A' vs 'Aware B' (overlap 120) -> unsupported_method.
+sources:
+- STAT-05
+evidence_type: statistical_principle
+implements:
+- STAT-R13
+related_rules:
+- STAT-MEAN-001
+- STAT-OVL-001
+automation:
+  mode: python_deterministic
+  check: overlap_mean_test_unsupported
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_overlapping_mean_test_unsupported
+version: '1.0'
+review_status: draft

@@ -1,0 +1,33 @@
+id: QST-MR-002
+title: Category-layout MR sets are homogeneous
+domain: B_questionnaire
+category: multi_response
+rule_class: mandatory_data_integrity
+principle: All members of a category-layout MR set have the same value labels and missing specification;
+  a mismatch is an ERROR naming the members.
+rationale: SPSS MC sets assume one codeframe across mentions; a mismatch mislabels counts.
+applicability: Category-layout MR sets.
+required_inputs:
+- member value labels
+- member missing specs
+expected_behavior: Compare label maps and missing specs across members.
+exceptions: []
+failure_conditions:
+- any member differs
+severity: ERROR
+example: Q9_1 labels code 3 'Brand C', Q9_2 labels code 3 'Brand D' -> ERROR.
+sources:
+- QDATA-02
+evidence_type: software_practice
+implements:
+- QDATA-R07
+related_rules:
+- QST-MR-001
+automation:
+  mode: python_deterministic
+  check: mr_category_homogeneity
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,38 @@
+id: STAT-MEAN-001
+title: Column-mean tests default to Welch t
+domain: F_statistics
+category: mean_tests
+rule_class: mandatory_methodological
+principle: 'Column-mean tests default to Welch''s unequal-variance t with Welch-Satterthwaite df (e in
+  place of n when weighted). E6: t = 1.795517, df = 106.890636, p = 0.075397. Pooled t (p = 0.082962)
+  is a disclosed option (ruling K6).'
+rationale: Subgroup variances differ in banners; Welch is robust (WinCross default; v0.1 scope).
+applicability: Mean tests between disjoint columns.
+required_inputs:
+- means, SDs, n or e per column
+expected_behavior: Compute Welch t; store inputs.
+exceptions:
+- 'means_test: pooled option, disclosed.'
+failure_conditions:
+- E6 not reproduced
+- pooled used silently
+severity: ERROR
+example: E6 Welch t = 1.795517.
+sources:
+- DP-08
+evidence_type: statistical_principle
+implements:
+- DP-R12
+- STAT-R11
+related_rules:
+- STAT-DESC-001
+- STAT-OVL-003
+automation:
+  mode: python_deterministic
+  check: mean_test_welch
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e6_welch
+version: '1.0'
+review_status: draft

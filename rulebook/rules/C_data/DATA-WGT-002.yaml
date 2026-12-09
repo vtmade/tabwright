@@ -1,0 +1,37 @@
+id: DATA-WGT-002
+title: Weighting diagnostics are reported overall and per banner column
+domain: C_data
+category: weighting
+rule_class: recommended_practice
+principle: Weighting diagnostics report n, sum of weights, Kish effective base e, deff_w = 1 + CV^2, efficiency
+  e/n, min/max weight and max/min ratio, overall and per banner column.
+rationale: Readers need to see how much precision the weights cost (industry convention; Kish).
+applicability: Every weighted run.
+required_inputs:
+- weights
+- banner column masks
+expected_behavior: Compute diagnostics with python only; write to profile output and the Weighting sheet.
+exceptions: []
+failure_conditions:
+- diagnostics missing on a weighted run
+severity: INFO
+example: n=1000, e=742, deff=1.35, efficiency 74%, weights 0.31-3.20.
+sources:
+- STAT-08
+- STAT-20
+evidence_type: industry_convention
+implements:
+- STAT-R25
+related_rules:
+- DATA-WGT-001
+- STAT-WGT-001
+- RPT-WGT-001
+automation:
+  mode: python_deterministic
+  check: weight_diagnostics
+  overridable: true
+python_function: tabwright.profile.core.profile_dataset
+test_cases:
+- tests/test_profile.py::test_weight_diagnostics
+version: '1.0'
+review_status: draft

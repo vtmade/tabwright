@@ -1,0 +1,38 @@
+id: STAT-AUD-001
+title: Every test result stores its inputs and raw and adjusted p
+domain: F_statistics
+category: audit
+rule_class: mandatory_data_integrity
+principle: Each test result stores p1, p2, W, S, e, overlap S_AB, p0, statistic, distribution, df, raw
+  p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked by the
+  R oracle.
+rationale: Letters without inputs cannot be audited or reproduced.
+applicability: Every significance test.
+required_inputs:
+- test computation
+expected_behavior: Write a TestRecord per comparison into the Result and JSON export.
+exceptions: []
+failure_conditions:
+- test record missing a field
+- letters not reproducible from stored p at the declared alpha
+severity: ERROR
+example: '{pair: [B, A], p1: .61, p2: .51, e1: 231.4, ..., p_raw: .021, p_adj: .048, method: pooled_z}'
+sources:
+- DP-01
+- DP-04
+evidence_type: expert_judgment
+implements:
+- DP-R19
+- STAT-R23
+related_rules:
+- STAT-MC-001
+- RPT-LET-001
+- QA-MAN-001
+automation:
+  mode: python_deterministic
+  check: test_record_complete
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

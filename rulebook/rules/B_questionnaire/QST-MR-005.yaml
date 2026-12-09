@@ -1,0 +1,36 @@
+id: QST-MR-005
+title: Unexpected values in dichotomy members are reported
+domain: B_questionnaire
+category: multi_response
+rule_class: recommended_practice
+principle: In dichotomy members, values other than the counted value, the declared not-selected value(s)
+  and missing raise a WARNING with counts.
+rationale: SPSS silently ignores such values, so 2='No' in 1/2 coding can hide a wrong counted value.
+applicability: Dichotomy-layout MR sets.
+required_inputs:
+- member data
+- counted_value
+- not_selected values
+- missing spec
+expected_behavior: Count values outside the allowed set per member and report.
+exceptions: []
+failure_conditions:
+- unexpected values present and not reported
+severity: WARNING
+example: Q5_3 holds 1 and 2; not_selected undeclared -> WARNING '2 appears 140 times'.
+sources:
+- QDATA-02
+evidence_type: software_practice
+implements:
+- QDATA-R09
+related_rules:
+- QST-MR-001
+- TAB-MR-002
+automation:
+  mode: python_deterministic
+  check: mr_dichotomy_values
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

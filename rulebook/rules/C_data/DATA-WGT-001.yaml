@@ -1,0 +1,44 @@
+id: DATA-WGT-001
+title: Weights must be valid; invalid weights are excluded and counted
+domain: C_data
+category: weighting
+rule_class: mandatory_data_integrity
+principle: The weight variable is numeric. Negative weights are an ERROR. Respondents with zero or missing
+  weights are excluded from all weighted results (bases, effective base, tests) and counted in profiling;
+  zero weights give a WARNING. Weights are never rounded.
+rationale: Negative or missing weights make weighted totals and Kish e meaningless; silent dropping hides
+  sample loss.
+applicability: Every weighted run.
+required_inputs:
+- weight variable
+expected_behavior: Validate; drop w<=0 or missing from weighted results; log exclusion counts.
+exceptions: []
+failure_conditions:
+- negative weight present
+- missing/zero weight not counted
+- weight rounded
+severity: ERROR
+example: 3 respondents with weight 0 -> WARNING '3 excluded from weighted results'.
+sources:
+- DP-01
+- DP-09
+- QDATA-10
+- STAT-08
+- STAT-12
+evidence_type: software_practice
+implements:
+- DP-R10
+- QDATA-R21
+- STAT-R02
+related_rules:
+- DATA-WGT-002
+- STAT-WGT-001
+automation:
+  mode: python_deterministic
+  check: weight_validity
+  overridable: false
+python_function: tabwright.profile.core.profile_dataset
+test_cases:
+- tests/test_profile.py::test_weight_diagnostics
+version: '1.0'
+review_status: draft

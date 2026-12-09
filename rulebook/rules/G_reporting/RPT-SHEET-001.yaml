@@ -1,0 +1,33 @@
+id: RPT-SHEET-001
+title: Sheet names are valid, unique and deterministic
+domain: G_reporting
+category: workbook
+rule_class: expert_judgment
+principle: Sheet names are unique, at most 31 characters, contain none of []:*?/\ and are derived deterministically
+  from the spec.
+rationale: Excel rejects or silently truncates invalid names; truncation can collide.
+applicability: Every workbook.
+required_inputs:
+- sheet name pattern
+- table numbers
+expected_behavior: Generate names; on collision append a deterministic suffix; validate.
+exceptions: []
+failure_conditions:
+- duplicate, >31 chars or forbidden character
+severity: ERROR
+example: '''T12'' rather than ''Q12: Satisfaction with brand X overall''.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R05
+related_rules:
+- RPT-NAV-001
+- RPT-DET-001
+automation:
+  mode: python_deterministic
+  check: sheet_names_valid
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,33 @@
+id: STAT-CHI-001
+title: Weighted chi-square returns unsupported_method
+domain: F_statistics
+category: scope
+rule_class: mandatory_methodological
+principle: Chi-square on weighted tables returns unsupported_method (Rao-Scott planned). An unweighted
+  Pearson chi-square may be reported only on unweighted tables.
+rationale: Pearson chi-square on weighted counts depends on weight scale and ignores the design effect.
+applicability: Chi-square requests.
+required_inputs:
+- weighted flag
+- test request
+expected_behavior: Refuse on weighted tables; compute Pearson only when unweighted.
+exceptions: []
+failure_conditions:
+- chi-square value on a weighted table
+severity: ERROR
+example: 'Weighted run with chi_square: true -> unsupported_method.'
+sources:
+- STAT-16
+evidence_type: statistical_principle
+implements:
+- STAT-R21
+related_rules:
+- STAT-SCOPE-001
+automation:
+  mode: python_deterministic
+  check: weighted_chisq_unsupported
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

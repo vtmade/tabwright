@@ -1,0 +1,53 @@
+id: RPT-METH-001
+title: Method sheet carries the full disclosure; missing fields are never invented
+domain: G_reporting
+category: disclosure
+rule_class: mandatory_methodological
+principle: 'The Method sheet always holds: sample design and source/supplier; fieldwork dates; unweighted
+  completes; quota variables (or ''no quotas''); weighting method, variables and target sources, or ''Data
+  are unweighted''; data-quality exclusions with counts; test type, confidence level and correction; effective-base
+  use; low-base thresholds; plus project, population, coverage, mode/languages, weighting diagnostics,
+  precision statement, data processing summary, limitations, not-tabulated list and version stamp. A missing
+  core disclosure field (the first list) is an ERROR unless set to `not_disclosed` with a reason (REVIEW);
+  any other missing Method field is a REVIEW. Nothing is invented.'
+rationale: AAPOR, ESOMAR, MRS and BPC disclosure standards require these items.
+applicability: Every workbook.
+required_inputs:
+- spec.disclosure
+- manifest
+- Results
+- audit log
+expected_behavior: Fill from spec/manifest/Results; generate test descriptions from Results.
+exceptions: []
+failure_conditions:
+- core field missing without not_disclosed
+- field text not traceable to an input
+severity: ERROR
+example: 'Fieldwork dates missing -> ERROR; ''mode'' missing -> REVIEW ''Mode: not provided''.'
+sources:
+- METH-04
+- METH-05
+- METH-06
+- REP-01
+- REP-02
+- REP-03
+- REP-04
+- REP-06
+evidence_type: industry_convention
+implements:
+- METH-R05
+- REP-R20
+- REP-R21
+related_rules:
+- CTX-SAMP-002
+- CTX-SAMP-005
+- RPT-METH-002
+- RPT-WGT-001
+automation:
+  mode: python_deterministic
+  check: method_sheet_complete
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

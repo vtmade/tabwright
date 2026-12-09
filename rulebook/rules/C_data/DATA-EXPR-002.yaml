@@ -1,0 +1,39 @@
+id: DATA-EXPR-002
+title: Filter logic is three-valued; unknown rows are excluded and counted
+domain: C_data
+category: expressions
+rule_class: mandatory_data_integrity
+principle: 'Comparisons involving missing values are unknown, not false; NOT unknown is unknown. When
+  a filter is applied, unknown rows are excluded and their count is reported (universe: REVIEW; banner
+  column: INFO).'
+rationale: Two-valued logic silently puts skippers into 'not X' groups, e.g. NOT(Q1=1) would include people
+  never asked Q1.
+applicability: Every filter, banner column and base expression.
+required_inputs:
+- expression tree
+- data with missing states
+expected_behavior: Evaluate with Kleene logic; return mask plus true/false/unknown counts; log them.
+exceptions:
+- Explicit `missing`/`answered` operators let a spec choose how to treat missing.
+failure_conditions:
+- unknown rows included in a filtered base
+- unknown count not reported
+severity: REVIEW
+example: Universe NOT(Q1=1) on 100 rows with 10 blank Q1 -> 10 excluded and reported.
+sources:
+- QDATA-11
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- DATA-EXPR-001
+- QST-ROUTE-001
+automation:
+  mode: python_deterministic
+  check: filter_unknowns_reported
+  overridable: false
+python_function: tabwright.expr.core.to_mask
+test_cases:
+- tests/test_expr.py::test_comparison_with_missing_is_unknown
+- tests/test_expr.py::test_not_does_not_include_skippers
+version: '1.0'
+review_status: needs_review

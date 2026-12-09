@@ -7,6 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from tabwright.io import Dataset, DatasetMeta, VariableMeta
+from tabwright.pipeline import run as run_pipeline
 from tabwright.rules.findings import Severity
 from tabwright.spec.models import TabSpec
 from tabwright.tab.engine import TOTAL, TabulationError, prepare, tabulate
@@ -295,3 +296,28 @@ def test_row_order_invariance(data: list[tuple[float | None, int, float]], rnd: 
         for cid in ra.cells:
             x, y = ra.cells[cid].value, rb.cells[cid].value
             assert (x is None and y is None) or np.isclose(x, y)  # type: ignore[arg-type]
+
+
+def test_numeric_valid_base_excludes_declared_missing(tiny) -> None:  # type: ignore[no-untyped-def]
+    """Valid base on a numeric table drops user-missing codes; answering base keeps them."""
+    ds = tiny
+    var = "R"
+    vm = ds.meta.var(var)
+    assert vm.missing_values, "fixture must declare a missing code on R"
+    miss = set(vm.missing_values)
+    vals = ds.df[var]
+    n_valid = int((vals.notna() & ~vals.isin(miss)).sum())
+    n_answer = int(vals.notna().sum())
+    assert n_valid < n_answer
+    out = {}
+    for d in ("valid", "answering"):
+        tbl = {
+            "id": "N",
+            "title": "R",
+            "kind": "numeric",
+            "variable": var,
+            "base": {"definition": d, "label": d},
+        }
+        s = spec_dict([tbl], spec_approval={"approved_by": "Tester", "date": "2026-12-09"})
+        out[d] = run_pipeline(TabSpec.model_validate(s), ds).results[0].bases["TOTAL"].unweighted
+    assert out == {"valid": n_valid, "answering": n_answer}

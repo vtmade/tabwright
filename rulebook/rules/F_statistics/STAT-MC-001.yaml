@@ -1,0 +1,55 @@
+id: STAT-MC-001
+title: 'Multiple-comparison correction: BH per row within banner group, disclosed'
+domain: F_statistics
+category: multiplicity
+rule_class: configurable_preference
+principle: 'Corrections offered: none, Bonferroni, Holm, BH. Default BH with family = all pairwise tests
+  in one row within one banner group (ruling K8). Adjusted p are R p.adjust-style monotone values. The
+  correction and family appear in the table footnote and run manifest; `none` is allowed only with the
+  footnote ''no adjustment for multiple comparisons''. E10: rejections 1/1/2 for Bonferroni/Holm/BH and
+  adjusted p match statsmodels multipletests.'
+rationale: Banner tables run many comparisons; BH controls false discoveries and is Q's default; agencies
+  needing none can say so openly.
+applicability: All tables with significance tests.
+required_inputs:
+- spec.tests.adjust
+- spec.tests.family
+- raw p-values
+expected_behavior: Group tests into families; adjust; store raw and adjusted p.
+exceptions: []
+failure_conditions:
+- correction not disclosed
+- '`none` without its footnote'
+- E10 not reproduced
+severity: WARNING
+example: Row 'Satisfied' with 10 pairwise tests in Age group -> BH over those 10.
+sources:
+- DP-01
+- DP-03
+- DP-04
+- STAT-07
+- STAT-12
+- STAT-14
+- STAT-18
+evidence_type: statistical_principle
+implements:
+- DP-R17
+- STAT-R16
+- STAT-R17
+related_rules:
+- STAT-MC-002
+- CTX-OBJ-002
+- RPT-FOOT-001
+- STAT-AUD-001
+automation:
+  mode: python_deterministic
+  check: multiplicity_correction
+  overridable: true
+  params:
+    adjust: bh
+    family: row_within_group
+python_function: tabwright.stats.basic.adjust_pvalues
+test_cases:
+- tests/test_pipeline.py::test_letters_match_direct_tests_with_bh
+version: '1.0'
+review_status: draft

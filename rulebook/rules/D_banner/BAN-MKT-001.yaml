@@ -1,0 +1,33 @@
+id: BAN-MKT-001
+title: A combined multi-market total needs a declared market weighting
+domain: D_banner
+category: multi_market
+rule_class: expert_judgment
+principle: 'A combined total across countries or markets requires `market_weighting: population_proportional
+  | equal | custom`. Without it the combined total column is not produced (ERROR).'
+rationale: Pooling markets with unequal sample sizes silently weights the total by fieldwork achievement.
+applicability: Specs with a market/country variable and a combined total.
+required_inputs:
+- market variable
+- spec.market_weighting
+expected_behavior: Refuse the combined column without the declaration; print the rule used in the footnote.
+exceptions: []
+failure_conditions:
+- combined total produced with no market_weighting
+severity: ERROR
+example: UK n=1000, FR n=500, total requested, no market_weighting -> ERROR.
+sources: []
+evidence_type: expert_judgment
+implements:
+- METH-R25
+related_rules:
+- MOD-MKT-001
+- BAN-TOT-001
+automation:
+  mode: python_deterministic
+  check: combined_total_market_weighting
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,37 @@
+id: MOD-UA-001
+title: 'Usage and attitude studies: declared user filters and MR bases'
+domain: I_methodology_module
+category: usage_attitude
+rule_class: expert_judgment
+principle: U&A tables use explicit 'among users of X' filters, usage nets ('any usage', 'weekly+') defined
+  by explicit codes, brand-used lists as MR sets with respondent base (response base labelled separately),
+  attitude batteries as grids with declared top-2/bottom-2 nets and means, and classification banners
+  (user type, heavy/medium/light) defined by expression trees.
+rationale: 'Main U&A traps: undeclared user filters and MR percentages read as summing to 100. No U&A
+  source opened; expert judgment.'
+applicability: Usage & attitude studies.
+required_inputs:
+- questionnaire
+- spec
+expected_behavior: Spec planner applies these patterns; engine rules TAB-MR-001, TAB-NET-001, QST-SCALE-001
+  enforce them.
+exceptions: []
+failure_conditions:
+- usage table without a declared user filter where routing implies one
+severity: REVIEW
+example: '''Brands used in last month (among category users)'', respondent base, sums to 164%.'
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- TAB-MR-001
+- TAB-NET-001
+- QST-SCALE-001
+- QST-GRID-001
+automation:
+  mode: llm_guidance
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

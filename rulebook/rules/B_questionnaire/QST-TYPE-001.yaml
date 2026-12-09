@@ -1,0 +1,33 @@
+id: QST-TYPE-001
+title: Question type comes from the spec taxonomy, not SPSS measurement level
+domain: B_questionnaire
+category: question_types
+rule_class: recommended_practice
+principle: The question type (single, multi, grid_single, numeric, ...) is taken from the spec/taxonomy.
+  SPSS `variable_measure` is a hint only; a mismatch gives INFO.
+rationale: SPSS measurement levels are often left at defaults and do not encode the question design.
+applicability: Every variable used in a table.
+required_inputs:
+- spec question types
+- file measurement levels
+expected_behavior: Use spec type; report mismatches with the file measure as INFO.
+exceptions: []
+failure_conditions:
+- engine derives table type from measurement level
+severity: INFO
+example: Spec says Q7 is `scale` rating; file says nominal -> INFO only.
+sources:
+- QDATA-08
+evidence_type: software_practice
+implements:
+- QDATA-R14
+related_rules:
+- QST-TYPE-002
+automation:
+  mode: python_deterministic
+  check: question_type_vs_measure
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

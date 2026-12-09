@@ -1,0 +1,38 @@
+id: CTX-SCOPE-001
+title: Out-of-scope methods return unsupported_method, never an approximation
+domain: A_context_methodology
+category: scope
+rule_class: expert_judgment
+principle: Requests for wave-on-wave tests, Van Westendorp or Gabor-Granger, segmentation creation, conjoint
+  or MaxDiff return status `unsupported_method` naming the method. Nothing is approximated.
+rationale: An approximate analysis that looks finished is worse than an honest refusal (project rule).
+applicability: Any spec element requesting one of these methods.
+required_inputs:
+- spec table/method requests
+expected_behavior: Validation marks the element unsupported; run produces no numbers for it and lists
+  it on the Method sheet under 'not tabulated'.
+exceptions: []
+failure_conditions:
+- any output numbers produced for an unsupported method
+severity: ERROR
+example: '`method: van_westendorp` -> {status: unsupported_method, method: van_westendorp}.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- METH-R26
+related_rules:
+- STAT-SCOPE-001
+- QST-TYPE-002
+- MOD-TRK-001
+- MOD-PRC-001
+- MOD-SEG-001
+- MOD-CJT-001
+- MOD-MXD-001
+automation:
+  mode: python_deterministic
+  check: unsupported_method_refused
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

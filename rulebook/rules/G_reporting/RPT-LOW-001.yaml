@@ -1,0 +1,44 @@
+id: RPT-LOW-001
+title: Low bases carry a visible marker and legend
+domain: G_reporting
+category: low_base
+rule_class: configurable_preference
+principle: Columns whose unweighted (or effective) base is below profile thresholds carry a marker in
+  the base row and a footer legend. Default flag below unweighted 50; thresholds are profile settings,
+  never hard-coded (ruling K10).
+rationale: Readers must see unstable estimates; thresholds vary by agency (no authoritative source).
+applicability: Every table.
+required_inputs:
+- bases
+- profile low-base thresholds
+expected_behavior: Mark base cells; add legend; colour never the only marker.
+exceptions: []
+failure_conditions:
+- low base unmarked
+- threshold hard-coded
+severity: WARNING
+example: 18-34 base 47 -> '47*' and legend '* low base (<50)'.
+sources:
+- DP-01
+- DP-03
+- REP-03
+- REP-04
+- REP-07
+evidence_type: agency_preference
+implements:
+- DP-R24
+- REP-R16
+related_rules:
+- STAT-ELIG-001
+- RPT-ACC-001
+- MOD-FUN-003
+automation:
+  mode: python_deterministic
+  check: low_base_markers
+  overridable: true
+  params:
+    low_base_warn: 50
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

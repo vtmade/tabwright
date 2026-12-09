@@ -1,0 +1,52 @@
+id: QST-MAP-001
+title: Questionnaire-to-data mapping errors are detected with fixed severities
+domain: B_questionnaire
+category: mapping
+rule_class: recommended_practice
+principle: 'Each questionnaire-to-data check (12 items in questionnaire_data_review 2.6) maps to a profiling
+  rule with a fixed severity and a fixture that triggers it. This rule covers the items not owned elsewhere:
+  questionnaire variable with no data column (ERROR); data column not in questionnaire/codebook, excluding
+  declared admin fields (WARNING); codeframe code never observed (INFO).'
+rationale: Mapping errors are the commonest cause of wrong tables and are cheap to detect.
+applicability: Every run with a questionnaire mapping or codebook.
+required_inputs:
+- questionnaire mapping
+- codebook
+- data columns
+- admin field list
+expected_behavior: Emit findings per item; the other items are owned by DATA-CODE-001 (2), QST-ROUTE-001
+  (4), QST-MR-002 (5), QST-MR-005 (6), TAB-MR-003 (7), QST-GRID-001 (8), QST-CSUM-001 (9), DATA-MISS-003
+  (10), DATA-ID-001/DATA-WGT-001 (11), QST-MR-001 (12).
+exceptions: []
+failure_conditions:
+- mapped variable missing from data
+- item check has no fixture
+severity: ERROR
+example: Questionnaire Q14 has no column -> ERROR; code 6 of Q2 never used -> INFO.
+sources:
+- QDATA-02
+- QDATA-06
+- QDATA-10
+evidence_type: expert_judgment
+implements:
+- QDATA-R26
+related_rules:
+- DATA-CODE-001
+- QST-ROUTE-001
+- QST-MR-002
+- QST-MR-005
+- TAB-MR-003
+- QST-GRID-001
+- QST-CSUM-001
+- DATA-MISS-003
+- DATA-ID-001
+- DATA-WGT-001
+- QST-MR-001
+automation:
+  mode: python_deterministic
+  check: questionnaire_data_mapping
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,34 @@
+id: RPT-XLS-001
+title: Numbers are written as Excel numbers; markers in separate cells
+domain: G_reporting
+category: workbook
+rule_class: expert_judgment
+principle: Counts, percentages, bases and statistics are written as Excel numbers (percentages stored
+  unrounded with a display format); letters and markers go in separate cells.
+rationale: Numbers stored as text break re-analysis; mixed '56%A' cells cannot be read by formulas.
+applicability: Every numeric cell.
+required_inputs:
+- Results
+- profile number formats
+expected_behavior: Write numbers with formats such as 0%;-0%;"-".
+exceptions: []
+failure_conditions:
+- numeric value written as text
+- letter concatenated into a number cell
+severity: ERROR
+example: Cell C12 = 0.56023 with format 0%; letter 'A' in C13.
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R11
+related_rules:
+- RPT-NUM-001
+- RPT-LET-001
+automation:
+  mode: post_qa_check
+  check: numeric_cells_numeric
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

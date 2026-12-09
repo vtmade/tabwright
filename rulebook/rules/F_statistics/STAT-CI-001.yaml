@@ -1,0 +1,37 @@
+id: STAT-CI-001
+title: Proportion intervals are Wilson with n or e
+domain: F_statistics
+category: intervals
+rule_class: configurable_preference
+principle: Default 95% intervals for proportions are Wilson using n (unweighted) or e (weighted). E7 (0.180748,
+  0.454300); x = 0 gives lower bound 0; weighted E3 column A (0.358421, 0.504630). Clopper-Pearson is
+  optional (E7 (0.165627, 0.465316)). Wald is never the default (ruling K22).
+rationale: Wald intervals undercover near 0 and 1; Wilson behaves well and is simple (R svyciprop, statsmodels).
+applicability: Whenever intervals are requested.
+required_inputs:
+- p
+- n or e
+- confidence
+expected_behavior: Compute Wilson; label the method in the footnote. Non-probability samples follow CTX-SAMP-003.
+exceptions: []
+failure_conditions:
+- Wald used by default
+- E7 not reproduced
+severity: INFO
+example: 'E7 Wilson 95%: (0.180748, 0.454300).'
+sources:
+- STAT-16
+evidence_type: statistical_principle
+implements:
+- STAT-R14
+related_rules:
+- CTX-SAMP-003
+- STAT-WGT-001
+automation:
+  mode: python_deterministic
+  check: wilson_interval
+  overridable: true
+python_function: tabwright.stats.basic.wilson_interval
+test_cases: []
+version: '1.0'
+review_status: draft

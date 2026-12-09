@@ -1,0 +1,37 @@
+id: MOD-CON-002
+title: 'Sequential monadic: all-position, first-position and rotation tables'
+domain: I_methodology_module
+category: concept_test
+rule_class: configurable_preference
+principle: 'For sequential_monadic, produce (a) all-position tables, (b) first-position tables, (c) a
+  concept x position count table with a rotation-balance flag: WARNING if any concept''s first-position
+  share deviates from 1/k by more than the tolerance (default 5 points). The profile chooses the headline
+  read (ruling K15).'
+rationale: First-position halo and carry-over make position reads standard practice.
+applicability: sequential_monadic concept tests.
+required_inputs:
+- exposure and position variables
+expected_behavior: Generate the three outputs; compute balance.
+exceptions: []
+failure_conditions:
+- missing first-position read
+- imbalance not flagged
+severity: WARNING
+example: '3 concepts: first-position shares 40/31/29% -> WARNING (A +6.7 points).'
+sources:
+- METH-09
+evidence_type: agency_preference
+implements:
+- METH-R20
+related_rules:
+- MOD-CON-001
+automation:
+  mode: python_deterministic
+  check: sequential_rotation_balance
+  overridable: true
+  params:
+    rotation_tolerance_points: 5
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

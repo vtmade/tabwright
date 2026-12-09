@@ -1,0 +1,37 @@
+id: STAT-DESC-001
+title: Weighted mean, SD and SE use the Kish-corrected formulas
+domain: F_statistics
+category: descriptives
+rule_class: mandatory_methodological
+principle: Weighted mean m = sum(wx)/W; s_w^2 = [sum w(x-m)^2 / W] * e/(e-1); SE^2 = s_w^2 / e; Welch
+  df uses e in place of n. E6 weighted SE = 0.717163.
+rationale: Keeps weighted SEs consistent with the effective base used in tests (ruling K7).
+applicability: All means/SD/SE on weighted data; unweighted reduces to the usual n-1 formulas.
+required_inputs:
+- scores
+- weights
+- stats base
+expected_behavior: Compute as stated; e<2 -> SD/SE not defined (shown '-').
+exceptions: []
+failure_conditions:
+- E6 not reproduced
+- weighted SD without e/(e-1) correction
+severity: ERROR
+example: E6 weighted SE_Kish = 0.717163.
+sources:
+- STAT-08
+evidence_type: expert_judgment
+implements:
+- STAT-R12
+related_rules:
+- TAB-DESC-001
+- STAT-MEAN-001
+automation:
+  mode: python_deterministic
+  check: weighted_moments
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e6_weighted_moments
+version: '1.0'
+review_status: needs_review

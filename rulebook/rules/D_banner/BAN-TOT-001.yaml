@@ -1,0 +1,38 @@
+id: BAN-TOT-001
+title: Every banner starts with a Total column
+domain: D_banner
+category: banner_layout
+rule_class: recommended_practice
+principle: Every banner includes a Total column first unless a profile disables it explicitly (recorded
+  in the manifest). A banner with more points than the per-page limit (default 20) gives an INFO about
+  splitting.
+rationale: The total is the reference for every subgroup read (MR crosstab conventions).
+applicability: Every banner.
+required_inputs:
+- banner spec
+- profile.banner.show_total_column
+expected_behavior: Insert Total first; record any disablement; INFO when columns exceed the limit.
+exceptions:
+- Profile disables Total with a recorded reason.
+failure_conditions:
+- banner lacks Total with no recorded disablement
+severity: INFO
+example: Banner of 26 columns -> INFO 'consider splitting across pages'.
+sources:
+- METH-07
+- METH-11
+evidence_type: industry_convention
+implements:
+- METH-R24
+related_rules:
+- STAT-PART-001
+automation:
+  mode: python_deterministic
+  check: banner_total_present
+  overridable: true
+  params:
+    max_points_per_page: 20
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

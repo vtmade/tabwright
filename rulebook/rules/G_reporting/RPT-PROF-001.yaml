@@ -1,0 +1,33 @@
+id: RPT-PROF-001
+title: Reporting profiles are schema-validated
+domain: G_reporting
+category: profiles
+rule_class: expert_judgment
+principle: Reporting profiles are validated against a schema; unknown keys are an ERROR; `extends` deep-merges
+  parent keys.
+rationale: A typo in a profile key silently falls back to defaults.
+applicability: Every reporting profile used in a run.
+required_inputs:
+- profile YAML
+- profile schema
+expected_behavior: Resolve extends chain, deep-merge, validate.
+exceptions: []
+failure_conditions:
+- unknown key accepted
+- cyclic extends
+severity: ERROR
+example: '`banner: {show_totl_column: false}` -> ERROR.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R02
+related_rules:
+- RPT-REND-001
+automation:
+  mode: python_deterministic
+  check: reporting_profile_valid
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

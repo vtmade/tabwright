@@ -1,0 +1,45 @@
+id: TAB-BASE-002
+title: 'Base rows: unweighted always, weighted and effective on weighted runs'
+domain: E_calculation
+category: bases
+rule_class: mandatory_methodological
+principle: 'Every table reports per column the unweighted base; on weighted runs also the weighted base,
+  each as a labelled row. The Kish effective base is computed and stored; its row is shown when the profile
+  enables it (default off). Order: unweighted then weighted, at the top (ruling K20).'
+rationale: Readers need the unweighted base to judge reliability and the weighted base to read percentages
+  (BPC, ESOMAR/WAPOR, SPSS, Reporter).
+applicability: Every table.
+required_inputs:
+- column masks
+- weights
+- profile.base_rows
+expected_behavior: Compute bases in Python; renderer shows rows per profile order.
+exceptions:
+- Effective base row hidden by profile (value still stored).
+failure_conditions:
+- weighted table without both base rows
+- effective base missing from Result
+severity: ERROR
+example: Unweighted base 487 / Weighted base 502 / (Effective base 431).
+sources:
+- DP-01
+- DP-05
+- DP-10
+- REP-01
+- REP-03
+evidence_type: software_practice
+implements:
+- DP-R01
+- REP-R08
+related_rules:
+- STAT-WGT-001
+- RPT-LOW-001
+automation:
+  mode: python_deterministic
+  check: base_rows_present
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases:
+- tests/test_tab_engine.py::test_weighted_and_effective_base
+version: '1.0'
+review_status: draft

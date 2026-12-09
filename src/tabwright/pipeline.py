@@ -11,11 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from tabwright import __version__
+from tabwright.expr import parse, referenced_vars
 from tabwright.io.readers import Dataset, load
 from tabwright.rules.checks import run_checks
 from tabwright.rules.findings import Finding, Severity, blocking
-from tabwright.spec.models import TabSpec
-from tabwright.tab.engine import TabulationError, prepare, tabulate
+from tabwright.spec.models import Table, TabSpec
+from tabwright.tab.engine import Context, TabulationError, prepare, tabulate
 from tabwright.tab.results import TableResult
 from tabwright.tab.sig import apply_significance
 from tabwright.tab.statsrows import add_statistics
@@ -99,7 +100,7 @@ def run(
             continue
         r = add_statistics(ctx, table, r)
         if table.significance:
-            r = apply_significance(ctx, sig, r)
+            r = apply_significance(ctx, sig, r, skip_groups=self_defined_groups(spec, table, ctx))
         if spec.project.sample_design == "non_probability" and sig.enabled and table.significance:
             r = r.model_copy(
                 update={
@@ -140,6 +141,35 @@ def run(
         manifest=manifest,
         transform_log=ctx.transform_log,
     )
+
+
+def table_variables(table: Table, ctx: Context) -> set[str]:
+    out = {v for v in [table.variable, *table.variables] if v}
+    if table.mr_set:
+        ms = ctx.mr_sets.get(table.mr_set)
+        if ms is not None:
+            out |= set(ms.variables)
+    for st in table.stages:
+        out |= referenced_vars(parse(st.filter))
+    return out
+
+
+def self_defined_groups(spec: TabSpec, table: Table, ctx: Context) -> dict[str, str]:
+    """Banner groups whose columns are defined by the table's own variable(s).
+
+    Testing such columns against each other is circular (e.g. Brand A users are 100% Brand A
+    users), so those comparisons are not tested (DP practice; see AUDIT tautology case).
+    """
+    tvars = table_variables(table, ctx)
+    out: dict[str, str] = {}
+    for g in spec.banner.groups:
+        gvars: set[str] = set()
+        for col in g.columns:
+            gvars |= referenced_vars(parse(col.filter))
+        shared = sorted(gvars & tvars)
+        if shared:
+            out[g.id] = f"banner defined by the table's own variable(s) {', '.join(shared)}"
+    return out
 
 
 def _blocked(table: Any, msg: str, f: Finding) -> TableResult:

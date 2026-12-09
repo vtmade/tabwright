@@ -1,0 +1,37 @@
+id: DATA-SRC-001
+title: Vendor export conventions live in data-source profiles
+domain: C_data
+category: ingestion
+rule_class: configurable_preference
+principle: 'Vendor conventions (e.g. qualtrics: blank = unknown_missing unless the -99 option was used;
+  -99 = no_answer; 0 in split multi columns = not selected) live in data-source profiles, not code. The
+  profile used is written to the run manifest.'
+rationale: Platforms code 'not shown' and 'skipped' differently; hard-coding one convention breaks the
+  others.
+applicability: Every ingest.
+required_inputs:
+- data-source profile id
+expected_behavior: Apply the declared profile to the missing_map; record its id and version.
+exceptions:
+- Default profile `generic` when the source is unknown, which maps blanks to unknown_missing.
+failure_conditions:
+- vendor convention hard-coded
+- manifest lacks the profile id
+severity: INFO
+example: 'Qualtrics export with -99 option: profile qualtrics_m99 maps -99 to no_answer.'
+sources:
+- QDATA-09
+evidence_type: software_practice
+implements:
+- QDATA-R23
+related_rules:
+- DATA-MISS-002
+- QA-MAN-001
+automation:
+  mode: python_deterministic
+  check: data_source_profile_recorded
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,35 @@
+id: MOD-CSAT-001
+title: CSAT box conventions come from the client profile with explicit codes
+domain: I_methodology_module
+category: csat_nps
+rule_class: client_convention
+principle: CSAT is reported as top-box and/or top-2-box, bottom-2-box and mean on a declared 5- or 7-point
+  scale. Which boxes are shown is a client/agency profile choice; codes are explicit and scale direction
+  and non-substantive codes are declared (QST-SCALE-001).
+rationale: No standard exists for CSAT boxes; inference from labels is error-prone.
+applicability: CSAT tables.
+required_inputs:
+- scale
+- profile.csat_boxes
+expected_behavior: Use profile box definitions; REVIEW if none declared for a CSAT table.
+exceptions: []
+failure_conditions:
+- box definition inferred
+- CSAT table with no declared boxes
+severity: REVIEW
+example: '5-point CSAT: top-2 box = codes 4,5 per profile.'
+sources:
+- METH-07
+evidence_type: industry_convention
+implements: []
+related_rules:
+- QST-SCALE-001
+- TAB-NET-001
+automation:
+  mode: llm_guidance
+  check: csat_boxes_declared
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,34 @@
+id: RPT-ORDER-001
+title: Tables appear in spec order with stable numbers
+domain: G_reporting
+category: workbook
+rule_class: recommended_practice
+principle: Tables are output in spec order (default questionnaire order) with stable table numbers that
+  do not change between reruns of the same spec.
+rationale: Stable numbering lets readers cite tables across versions (BPC).
+applicability: Every workbook.
+required_inputs:
+- spec table order
+- table numbers
+expected_behavior: Number from the spec; never re-sort by content.
+exceptions: []
+failure_conditions:
+- table order differs from spec
+- numbers change on rerun
+severity: WARNING
+example: Table 12 stays Table 12 after adding a banner column.
+sources:
+- REP-01
+evidence_type: industry_convention
+implements:
+- REP-R09
+related_rules:
+- RPT-NAV-001
+automation:
+  mode: python_deterministic
+  check: table_order_stable
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,47 @@
+id: STAT-WGT-002
+title: Weighted tests use the effective base, never the weighted count
+domain: F_statistics
+category: weighting
+rule_class: mandatory_methodological
+principle: Column-proportion and mean tests on weighted data use each column's Kish effective base in
+  the variance; never the weighted count; weights are never rounded. Unweighted n is allowed only in an
+  explicit, disclosed replication mode (ruling K3).
+rationale: Using weighted counts makes significance depend on the weight scale; rounding weights (SPSS
+  Weight Cases) changes results.
+applicability: All tests on weighted data.
+required_inputs:
+- weights
+- test settings
+expected_behavior: Variance uses e; E3 pooled z = 2.005443 (p = 0.044916). Weighted-count mode does not
+  exist.
+exceptions:
+- replication mode `unweighted` with disclosure on Method sheet and footnote.
+failure_conditions:
+- test variance uses sum of weights
+- weights rounded
+- E3 not reproduced
+severity: BLOCKER
+example: 'E3: weighted columns tested on e, z = 2.005443.'
+sources:
+- DP-01
+- DP-08
+- DP-10
+- STAT-04
+- STAT-08
+evidence_type: statistical_principle
+implements:
+- DP-R09
+- STAT-R03
+related_rules:
+- STAT-WGT-001
+- STAT-PROP-001
+- STAT-MEAN-001
+automation:
+  mode: python_deterministic
+  check: tests_use_effective_base
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e3_weighted_effective_base
+version: '1.0'
+review_status: draft

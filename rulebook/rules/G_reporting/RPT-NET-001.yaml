@@ -1,0 +1,35 @@
+id: RPT-NET-001
+title: Nets are visually distinct, above members by default
+domain: G_reporting
+category: layout
+rule_class: client_convention
+principle: 'Nets are visually distinct (''NET: '' prefix, bold) and placed above their members by default,
+  with members indented by cell indent; position is configurable (ruling K21).'
+rationale: Readers must not mistake a net for a code; placement varies by agency (YouGov below).
+applicability: Tables with nets.
+required_inputs:
+- Results
+- profile.nets
+expected_behavior: Render per profile.
+exceptions: []
+failure_conditions:
+- net not distinguishable from a code
+severity: INFO
+example: '''NET: Satisfied (8-10)'' then indented 8, 9, 10.'
+sources:
+- REP-05
+evidence_type: agency_preference
+implements:
+- REP-R18
+related_rules:
+- TAB-NET-001
+automation:
+  mode: python_deterministic
+  check: net_rendering
+  overridable: true
+  params:
+    position: above
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

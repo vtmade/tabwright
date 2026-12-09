@@ -1,0 +1,33 @@
+id: DATA-ID-001
+title: Respondent IDs are unique and complete
+domain: C_data
+category: identity
+rule_class: mandatory_data_integrity
+principle: 'The ID variable (role: id) is unique and never missing.'
+rationale: Duplicate or blank IDs break merges, audit trails and lineage.
+applicability: Every dataset with a declared ID variable.
+required_inputs:
+- id variable
+expected_behavior: Report duplicate IDs and missing IDs with counts and examples.
+exceptions: []
+failure_conditions:
+- duplicate ID
+- missing ID
+severity: ERROR
+example: ID 10234 appears twice -> ERROR.
+sources:
+- QDATA-10
+evidence_type: industry_convention
+implements:
+- QDATA-R21
+related_rules:
+- DATA-WGT-001
+automation:
+  mode: python_deterministic
+  check: respondent_id_unique
+  overridable: false
+python_function: tabwright.profile.core.profile_dataset
+test_cases:
+- tests/test_profile.py::test_duplicate_and_blank_ids
+version: '1.0'
+review_status: draft

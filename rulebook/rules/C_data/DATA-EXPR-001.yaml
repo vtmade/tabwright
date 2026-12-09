@@ -1,0 +1,41 @@
+id: DATA-EXPR-001
+title: 'No executable code in specs: filters are JSON expression trees'
+domain: C_data
+category: expressions
+rule_class: expert_judgment
+principle: 'Filters, bases and derived variables are closed JSON expression trees. The engine rejects
+  any spec containing code-like constructs: code strings, unknown node types, file includes or URLs. No
+  eval/exec exists anywhere.'
+rationale: Specs are drafted from untrusted documents; executable content would let a questionnaire run
+  code (prompt injection).
+applicability: Every expression in a spec.
+required_inputs:
+- spec expressions
+- known variable list
+expected_behavior: Parse against the closed grammar with depth and node limits; unknown variables and
+  node types are validation errors.
+exceptions: []
+failure_conditions:
+- string expression accepted
+- unknown op accepted
+- URL or include accepted
+severity: BLOCKER
+example: 'filter: "Q1 == 1 or __import__(''os'')" -> BLOCKER ''filters must be expression trees''.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- PLUG-R15
+related_rules:
+- SPEC-001
+- DATA-EXPR-002
+- QA-SEC-003
+automation:
+  mode: python_deterministic
+  check: spec_no_code_constructs
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_expr.py::test_unknown_variable_rejected
+- tests/test_spec.py::test_code_string_filter_rejected
+version: '1.0'
+review_status: needs_review

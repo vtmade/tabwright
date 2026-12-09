@@ -1,0 +1,42 @@
+id: CTX-SAMP-001
+title: Sample design must be declared, with no default
+domain: A_context_methodology
+category: sample_design
+rule_class: mandatory_methodological
+principle: The spec carries `sample.design` in {probability, non_probability, mixed, census, unknown}.
+  There is no default; a missing value blocks the run.
+rationale: Whether margins of error, significance wording and representativeness claims are allowed depends
+  on the sample design (AAPOR). Guessing it would put wrong disclosures on every table.
+applicability: Every spec.
+required_inputs:
+- spec.sample.design
+expected_behavior: Validation fails when `sample.design` is absent or outside the enum. The value is written
+  to the run manifest and Method sheet. `unknown` is accepted but treated as non-probability for all wording
+  rules.
+exceptions: []
+failure_conditions:
+- sample.design missing
+- sample.design not in the enum
+severity: BLOCKER
+example: Spec without `sample` block -> BLOCKER 'sample.design is required (no default)'.
+sources:
+- METH-01
+- METH-04
+- STAT-15
+evidence_type: industry_convention
+implements:
+- METH-R01
+- STAT-R22
+related_rules:
+- CTX-SAMP-002
+- CTX-SAMP-003
+- CTX-SAMP-004
+automation:
+  mode: python_deterministic
+  check: spec_sample_design_declared
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_spec.py::test_sample_design_has_no_default
+version: '1.0'
+review_status: draft

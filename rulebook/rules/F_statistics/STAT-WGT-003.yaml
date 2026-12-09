@@ -1,0 +1,31 @@
+id: STAT-WGT-003
+title: Results do not depend on the scale of the weights
+domain: F_statistics
+category: weighting
+rule_class: mandatory_methodological
+principle: Multiplying all weights by c > 0 leaves every percentage, z, p, e and CI unchanged.
+rationale: Weight scale is arbitrary (sum to n or to population); results must not move with it.
+applicability: All weighted computations.
+required_inputs:
+- weights
+expected_behavior: Property test with hypothesis over random weights and c.
+exceptions: []
+failure_conditions:
+- any statistic changes under weight rescaling
+severity: ERROR
+example: 'Weights x 7: e and every z identical to 1e-9.'
+sources:
+- STAT-08
+evidence_type: statistical_principle
+implements:
+- STAT-R24
+related_rules:
+- STAT-WGT-001
+automation:
+  mode: post_qa_check
+  check: weight_scale_invariance
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

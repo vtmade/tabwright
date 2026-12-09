@@ -1,0 +1,36 @@
+id: RPT-XLS-002
+title: 'Text cells are written as strings: no formula injection'
+domain: G_reporting
+category: security
+rule_class: expert_judgment
+principle: All text cells are written as strings; a label beginning with =, +, -, @, tab or CR appears
+  verbatim, and no cell contains a formula the engine did not create.
+rationale: Labels and open-ends are attacker-controllable; written naively they become live formulas (CSV/formula
+  injection).
+applicability: Every text cell in the workbook.
+required_inputs:
+- labels
+- text values
+expected_behavior: Use explicit string writes; disable string-to-formula conversion; only engine-created
+  hyperlinks are formulas.
+exceptions: []
+failure_conditions:
+- any unexpected formula cell
+- label altered
+severity: BLOCKER
+example: Label '=HYPERLINK("http://x")' appears as literal text.
+sources: []
+evidence_type: expert_judgment
+implements:
+- PLUG-R17
+related_rules:
+- QA-SEC-002
+- RPT-TEXT-001
+automation:
+  mode: post_qa_check
+  check: no_formula_injection
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

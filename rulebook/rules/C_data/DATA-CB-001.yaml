@@ -1,0 +1,37 @@
+id: DATA-CB-001
+title: CSV and Excel inputs need a codebook
+domain: C_data
+category: ingestion
+rule_class: mandatory_data_integrity
+principle: 'CSV and Excel inputs require a codebook giving the metadata a .sav holds: variable labels,
+  value labels, missing codes with states, MR sets and question types. Without it, ingest fails. Nothing
+  is inferred into tables silently.'
+rationale: Flat files carry no labels or missing declarations; inference would put guesses into tables.
+applicability: CSV/XLSX inputs.
+required_inputs:
+- data file
+- codebook
+expected_behavior: Refuse to tabulate a flat file without a codebook; profiling may still run in inspect
+  mode.
+exceptions: []
+failure_conditions:
+- table produced from CSV with no codebook
+severity: BLOCKER
+example: '`tw run survey.csv` without --codebook -> BLOCKER.'
+sources:
+- QDATA-04
+- QDATA-09
+evidence_type: expert_judgment
+implements:
+- QDATA-R22
+related_rules:
+- DATA-SRC-001
+- QST-MR-003
+automation:
+  mode: python_deterministic
+  check: codebook_present
+  overridable: false
+python_function: tabwright.io.readers.load
+test_cases: []
+version: '1.0'
+review_status: needs_review

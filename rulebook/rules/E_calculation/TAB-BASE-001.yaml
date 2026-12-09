@@ -1,0 +1,40 @@
+id: TAB-BASE-001
+title: Each table declares one explicit base definition
+domain: E_calculation
+category: bases
+rule_class: mandatory_methodological
+principle: Each table carries one base definition from {total, asked, answering, valid}; the footnote
+  prints it. A spec without one fails validation. `asked` needs a filter.
+rationale: The same question gives different percentages on different bases; the reader must be told which
+  (SPSS Simple/Total N/Valid N).
+applicability: Every table.
+required_inputs:
+- tables[].base.definition
+- base filter
+expected_behavior: Validate presence; compute base per definition; print it in base text and footnote.
+exceptions: []
+failure_conditions:
+- table without base definition
+- asked base without filter
+severity: BLOCKER
+example: 'Q8 base: asked (Q7=1) -> ''Base: all asked Q8 (Q7 = 1)''.'
+sources:
+- DP-01
+evidence_type: industry_convention
+implements:
+- DP-R02
+related_rules:
+- TAB-BASE-003
+- RPT-TITLE-001
+- SPEC-001
+automation:
+  mode: python_deterministic
+  check: base_definition_declared
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_spec.py::test_base_definition_required_and_asked_needs_filter
+- tests/test_tab_engine.py::test_single_total_base
+- tests/test_tab_engine.py::test_single_answering_and_valid
+version: '1.0'
+review_status: draft

@@ -1,0 +1,37 @@
+id: CTX-SAMP-006
+title: Representativeness labels need disclosed quota or weighting parameters
+domain: A_context_methodology
+category: disclosure_wording
+rule_class: mandatory_methodological
+principle: Labels such as 'nationally representative' or 'Nat Rep' appear only when the spec supplies
+  the quota and/or weighting target parameters and their source.
+rationale: AAPOR 2010 warns against representativeness claims for panels; MRS allows 'Nat Rep' only with
+  parameters disclosed (ruling K13). This floor is not configurable.
+applicability: Any spec label, title or project description containing a representativeness claim.
+required_inputs:
+- spec text fields
+- spec.sample.quotas
+- spec.weighting.targets with source
+expected_behavior: Validation scans spec labels for representativeness patterns; without targets+source
+  it raises ERROR and the label is not rendered.
+exceptions: []
+failure_conditions:
+- representativeness label present and targets or their source missing
+severity: ERROR
+example: Title 'Nat Rep adults 18+' with no weighting targets -> ERROR.
+sources:
+- METH-02
+- METH-06
+evidence_type: industry_convention
+implements:
+- METH-R11
+related_rules:
+- RPT-METH-001
+automation:
+  mode: python_deterministic
+  check: representative_label_requires_parameters
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

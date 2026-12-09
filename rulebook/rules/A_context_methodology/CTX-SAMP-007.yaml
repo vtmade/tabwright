@@ -1,0 +1,38 @@
+id: CTX-SAMP-007
+title: 'Quota and weighting-target variables: tests of their marginals need review'
+domain: A_context_methodology
+category: sample_design
+rule_class: recommended_practice
+principle: Variables declared as quota or weighting targets are flagged in metadata. A significance test
+  of such a variable's marginal distribution against total raises REVIEW, because its distribution is
+  fixed by design. Using it as a banner is fine.
+rationale: A distribution forced by quotas or weights cannot show sampling differences versus total.
+applicability: Variables listed in spec.sample.quotas or spec.weighting.targets.
+required_inputs:
+- spec.sample.quotas
+- spec.weighting.targets
+- table specs
+expected_behavior: Flag the variable; raise REVIEW on tables whose row variable is a target and where
+  tests are on.
+exceptions:
+- Banner use of the variable.
+failure_conditions:
+- test on target variable marginal run without a REVIEW finding
+severity: REVIEW
+example: Weighted to age x gender targets; table of age with sig tests -> REVIEW.
+sources:
+- METH-01
+- METH-04
+evidence_type: statistical_principle
+implements:
+- METH-R13
+related_rules:
+- DATA-WGT-002
+automation:
+  mode: python_deterministic
+  check: quota_variable_test_review
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

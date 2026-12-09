@@ -1,0 +1,36 @@
+id: QST-MR-004
+title: Packed multi-response columns are expanded in a logged transform
+domain: B_questionnaire
+category: multi_response
+rule_class: mandatory_data_integrity
+principle: Bitstring and delimited multi-response columns are converted to dichotomy columns in a logged
+  transform with before/after counts per option; tables are never built from the packed form.
+rationale: Packed strings cannot be counted per option without parsing, and parsing must be auditable.
+applicability: Variables declared with a packed layout.
+required_inputs:
+- packed column
+- delimiter or bit positions
+- option codes
+expected_behavior: Expand, log counts per option, then tabulate the dichotomies.
+exceptions: []
+failure_conditions:
+- table built from a packed column
+- transform log missing counts
+severity: ERROR
+example: '''1;4;7'' becomes Q3_1=1, Q3_4=1, Q3_7=1; log shows 212 mentions of option 4 before and after.'
+sources:
+- QDATA-09
+- QDATA-10
+evidence_type: industry_convention
+implements:
+- QDATA-R12
+related_rules:
+- TAB-MR-001
+automation:
+  mode: python_deterministic
+  check: packed_mr_expanded
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

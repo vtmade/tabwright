@@ -54,6 +54,7 @@ ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "S10
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "PLR", "E501"]
+"src/tabwright/excel/render.py" = ["E501"]  # long disclosure text
 
 [tool.mypy]
 python_version = "3.12"

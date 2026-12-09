@@ -111,3 +111,21 @@ def test_results_deterministic() -> None:
     a = run(spec(), big()).results_json()
     b = run(spec(), big()).results_json()
     assert a == b
+
+
+def test_banner_defined_by_table_variable_not_tested() -> None:
+    """A table of Q against a banner built from Q is circular: no letters, reason recorded."""
+    s = spec().model_dump()
+    s["banner"]["groups"].append(
+        {"id": "qgrp", "label": "Q", "columns": [
+            {"id": "qy", "label": "Yes", "filter": eq("Q", 1)},
+            {"id": "qn", "label": "No", "filter": eq("Q", 2)},
+        ]}
+    )  # fmt: skip
+    out = run(TabSpec.model_validate(s), big())
+    yes = next(r for r in out.results[0].rows if r.label == "Yes")
+    assert yes.cells["qy"].sig_letters == "" and not yes.cells["qy"].tested
+    assert "banner defined" in yes.cells["qy"].not_tested_reason
+    # the numeric table on S is unaffected by the Q group
+    mean = out.results[1].rows[0]
+    assert mean.cells["qy"].tested

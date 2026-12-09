@@ -1,0 +1,40 @@
+id: TAB-DESC-001
+title: Summary statistics use the stats base, shown in their own base row
+domain: E_calculation
+category: descriptives
+rule_class: mandatory_methodological
+principle: 'Mean, SD, SE (and median) leave out codes flagged exclude_from_stats (default: all declared
+  missing codes plus DK/NA codes flagged by the profile). Summary rows follow the categories; a stats
+  base that differs from the % base is shown in its own row.'
+rationale: A DK code of 99 in a mean is a classic DP error; the reader must see the reduced base.
+applicability: Tables with summary statistics.
+required_inputs:
+- scores
+- stats base mask
+- weights
+expected_behavior: Compute with STAT-DESC-001 formulas over the stats base; render 'Base for mean' row
+  when it differs.
+exceptions: []
+failure_conditions:
+- excluded code changes the mean
+- differing stats base not shown
+severity: ERROR
+example: 'Mean 7.2 on base 481 while % base is 487 -> row ''Base for mean: 481''.'
+sources:
+- DP-01
+evidence_type: software_practice
+implements:
+- DP-R05
+- REP-R13
+related_rules:
+- TAB-BASE-003
+- STAT-DESC-001
+- QST-SCALE-001
+automation:
+  mode: python_deterministic
+  check: stats_base_row
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

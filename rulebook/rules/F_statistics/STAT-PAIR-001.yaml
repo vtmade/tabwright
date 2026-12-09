@@ -1,0 +1,35 @@
+id: STAT-PAIR-001
+title: Paired item comparisons never use independent tests
+domain: F_statistics
+category: paired_tests
+rule_class: mandatory_methodological
+principle: 'Comparisons of two items on the same respondents use McNemar or return unsupported_method.
+  They never run as an independent two-sample test. When implemented: E9 chi-square = 5.0 (p = 0.025347),
+  corrected 4.05 (p = 0.044171), exact p = 0.041389.'
+rationale: The two proportions come from the same people; independence is false.
+applicability: Item vs item comparisons within one column (e.g. Brand A vs Brand B awareness among the
+  same base).
+required_inputs:
+- paired 2x2 table
+expected_behavior: 'v0.1: unsupported_method unless McNemar is implemented and E9 passes.'
+exceptions: []
+failure_conditions:
+- independent z between items on the same respondents
+severity: ERROR
+example: Aware A vs Aware B in Total -> unsupported_method (v0.1).
+sources:
+- STAT-19
+evidence_type: statistical_principle
+implements:
+- STAT-R26
+related_rules:
+- STAT-OVL-001
+- MOD-CON-003
+automation:
+  mode: python_deterministic
+  check: paired_test_not_independent
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,32 @@
+id: QST-TYPE-002
+title: Untabulated question types return unsupported_method
+domain: B_questionnaire
+category: question_types
+rule_class: expert_judgment
+principle: open_text, date, time, ranking-specific statistics and the `long` grid layout can be profiled
+  but any table request returns `unsupported_method`; they are never approximated as single-response.
+rationale: Treating such variables as single-response gives meaningless tables.
+applicability: Table requests on these types in v0.1.
+required_inputs:
+- spec question types
+- table requests
+expected_behavior: Return unsupported_method for the table; profiling still works.
+exceptions: []
+failure_conditions:
+- table produced for an unsupported type
+severity: ERROR
+example: Table on open-end Q12 -> unsupported_method.
+sources: []
+evidence_type: expert_judgment
+implements:
+- QDATA-R27
+related_rules:
+- CTX-SCOPE-001
+automation:
+  mode: python_deterministic
+  check: unsupported_question_type
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

@@ -1,0 +1,36 @@
+id: STAT-PROP-002
+title: Unpooled and Yates options exist and are disclosed
+domain: F_statistics
+category: proportion_tests
+rule_class: configurable_preference
+principle: Options variance=unpooled (E2 z = 2.581989) and yates=true (E2 z = 2.482171, p = 0.013058)
+  exist; the chosen options are recorded in the run manifest and the table footnote. Unpooled is the default
+  only for a CI of a difference.
+rationale: Some agency specs and WinCross use unpooled; replication needs it, but readers must be told.
+applicability: Specs that override the default test options.
+required_inputs:
+- spec.tests.proportion.variance
+- spec.tests.proportion.yates
+expected_behavior: Apply options; footnote and manifest state them.
+exceptions: []
+failure_conditions:
+- option used but not disclosed
+severity: INFO
+example: 'Unpooled run: footnote ''column proportions: unpooled z''.'
+sources:
+- STAT-19
+evidence_type: software_practice
+implements:
+- STAT-R05
+related_rules:
+- STAT-PROP-001
+- RPT-FOOT-001
+automation:
+  mode: python_deterministic
+  check: prop_test_options_disclosed
+  overridable: true
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e2_unweighted
+version: '1.0'
+review_status: draft

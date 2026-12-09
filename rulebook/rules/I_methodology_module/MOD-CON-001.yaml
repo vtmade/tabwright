@@ -1,0 +1,36 @@
+id: MOD-CON-001
+title: Concept tests declare design, exposure and position variables
+domain: I_methodology_module
+category: concept_test
+rule_class: recommended_practice
+principle: A concept-test spec declares design (monadic | sequential_monadic | comparative), the concept-exposure
+  variable and, for sequential designs, the position variable. A sequential design without a position
+  variable is an ERROR.
+rationale: Position analysis and correct tests depend on knowing the design.
+applicability: Concept tests.
+required_inputs:
+- design
+- exposure variable
+- position variable
+expected_behavior: Validate declarations.
+exceptions: []
+failure_conditions:
+- sequential_monadic without position variable
+severity: ERROR
+example: Sequential monadic with concepts A-C and no position var -> ERROR.
+sources:
+- METH-09
+evidence_type: agency_preference
+implements:
+- METH-R19
+related_rules:
+- MOD-CON-002
+- MOD-CON-003
+automation:
+  mode: python_deterministic
+  check: concept_design_declared
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,37 @@
+id: TAB-PCT-001
+title: Cell values are computed from weighted counts over the declared base
+domain: E_calculation
+category: percentages
+rule_class: mandatory_methodological
+principle: A cell's percentage is the weighted count of the category among base respondents divided by
+  the weighted base of that column, stored unrounded. Counts and bases are computed by Python, never by
+  the model.
+rationale: The core definition every other rule builds on; stated so tests can pin it.
+applicability: Every count/percentage cell.
+required_inputs:
+- category mask
+- base mask
+- weights
+expected_behavior: pct = sum(w * in_cat * in_base) / sum(w * in_base); 0 base -> no percentage (shown
+  '-').
+exceptions: []
+failure_conditions:
+- percentage computed over a different base than declared
+- rounded value stored
+severity: ERROR
+example: Weighted count 281.4 over base 502.3 -> 0.56023 stored.
+sources:
+- DP-01
+evidence_type: software_practice
+implements: []
+related_rules:
+- TAB-BASE-001
+- RPT-NUM-001
+automation:
+  mode: python_deterministic
+  check: cell_percentage_definition
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases: []
+version: '1.0'
+review_status: draft

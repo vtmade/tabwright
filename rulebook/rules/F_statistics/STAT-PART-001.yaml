@@ -1,0 +1,43 @@
+id: STAT-PART-001
+title: Subgroup vs Total is tested as subgroup vs complement
+domain: F_statistics
+category: part_whole
+rule_class: mandatory_methodological
+principle: 'A column compared with a total that contains it is tested as subgroup vs complement with p0
+  = p_total; the engine asserts equality with the part-whole S-form. E5: unweighted z = 1.973670, weighted
+  z = 1.575958. An independent test of subgroup vs total (E5 wrong value 1.545149) is never produced (ruling
+  K5).'
+rationale: The subgroup is part of the total, so the samples are dependent.
+applicability: Any test against Total or a containing column.
+required_inputs:
+- subgroup mask
+- total mask
+- weights
+expected_behavior: Compute vs complement; label as 'vs total' in display only.
+exceptions: []
+failure_conditions:
+- independent test vs total
+- E5 not reproduced
+severity: BLOCKER
+example: Region North vs Total -> z = 1.973670 (E5).
+sources:
+- DP-03
+- DP-07
+- STAT-06
+- STAT-07
+evidence_type: statistical_principle
+implements:
+- DP-R14
+- STAT-R10
+related_rules:
+- STAT-OVL-001
+- BAN-OVL-001
+automation:
+  mode: python_deterministic
+  check: part_whole_test
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e5_part_whole
+version: '1.0'
+review_status: draft

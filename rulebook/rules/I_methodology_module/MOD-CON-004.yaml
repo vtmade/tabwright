@@ -1,0 +1,36 @@
+id: MOD-CON-004
+title: Monadic cells are checked for matching on key variables
+domain: I_methodology_module
+category: concept_test
+rule_class: expert_judgment
+principle: For monadic designs, the profiler compares cells on declared matching variables and warns when
+  compositions differ beyond a configurable threshold.
+rationale: Unmatched cells confound concept differences with sample differences.
+applicability: Monadic concept tests with declared matching variables.
+required_inputs:
+- cell variable
+- matching variables
+- threshold
+expected_behavior: Compare cell distributions; WARNING above threshold.
+exceptions: []
+failure_conditions:
+- imbalance above threshold not reported
+severity: WARNING
+example: Cell A 62% female vs cell B 48% -> WARNING.
+sources:
+- METH-09
+evidence_type: expert_judgment
+implements:
+- METH-R22
+related_rules:
+- MOD-CON-001
+automation:
+  mode: python_deterministic
+  check: monadic_cell_matching
+  overridable: true
+  params:
+    max_difference_points: 10
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

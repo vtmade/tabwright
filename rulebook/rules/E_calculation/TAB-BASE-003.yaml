@@ -1,0 +1,50 @@
+id: TAB-BASE-003
+title: Percentage base and statistics base are set separately
+domain: E_calculation
+category: bases
+rule_class: mandatory_methodological
+principle: The % base and the stats base are separate settings (ruling K18). System-missing never enters
+  a base. % base excludes not_asked and declared user-missing states unless the spec shows them as rows
+  (`base.exclude_states`); stats (mean, SD, SE) exclude every state except valid and codes without a score
+  (`base.stats_exclude_states`). DK/refused are shown as rows unless excluded, and any exclusion is stated
+  in the base description. Base definition `answering` keeps DK as a row; `valid` drops it.
+rationale: SPSS drops user-missing from everything; Triple-S keeps them in % bases but not stats. Separating
+  the two bases serves both conventions explicitly.
+applicability: Every table with declared missing codes or summary statistics.
+required_inputs:
+- missing states
+- base.exclude_states
+- base.stats_exclude_states
+- score map
+expected_behavior: Compute two masks per column; record both n's; footnote states exclusions.
+exceptions: []
+failure_conditions:
+- DK code 99 changes a mean
+- excluded state counted in the % base
+- exclusion not stated in base text
+severity: ERROR
+example: 'Q5 with 6 DK: % base answering = 487 incl. DK row; mean base 481.'
+sources:
+- DP-01
+- QDATA-04
+- QDATA-10
+- REP-03
+evidence_type: industry_convention
+implements:
+- DP-R03
+- QDATA-R04
+- REP-R15
+related_rules:
+- DATA-MISS-002
+- TAB-DESC-001
+- QST-SCALE-001
+automation:
+  mode: python_deterministic
+  check: pct_and_stats_bases
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases:
+- tests/test_tab_engine.py::test_single_total_base
+- tests/test_tab_engine.py::test_single_answering_and_valid
+version: '1.0'
+review_status: draft

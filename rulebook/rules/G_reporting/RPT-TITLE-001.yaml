@@ -1,0 +1,47 @@
+id: RPT-TITLE-001
+title: Every table shows question text and a base description
+domain: G_reporting
+category: title_block
+rule_class: mandatory_methodological
+principle: 'Title block order: table number, question id, title, verbatim question text (or a declared
+  paraphrase flagged as such), base description in words (who was asked plus filter), filter, and weight
+  name or ''Unweighted''. Each Result has non-empty question_text and base_label and the rendered sheet
+  contains them.'
+rationale: AAPOR, BPC and ESOMAR/WAPOR require exact wording and base disclosure for every figure.
+applicability: Every table.
+required_inputs:
+- Result.question_text
+- Result.base_label
+- filter text
+- weight name
+expected_behavior: Render in the stated order.
+exceptions: []
+failure_conditions:
+- empty question_text or base_label
+- rendered sheet lacks them
+- paraphrase not flagged
+severity: ERROR
+example: '''Q3. How satisfied are you with Brand X overall? (0-10)'' / ''Base: Users of Brand X'' / ''Weighted
+  by: wt_final''.'
+sources:
+- METH-04
+- METH-06
+- METH-07
+- REP-01
+- REP-02
+- REP-06
+evidence_type: industry_convention
+implements:
+- METH-R06
+- REP-R06
+related_rules:
+- RPT-TEXT-001
+- TAB-BASE-001
+automation:
+  mode: python_deterministic
+  check: title_block_complete
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

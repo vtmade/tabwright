@@ -1,0 +1,43 @@
+id: RPT-NUM-001
+title: 'Rounding: stored unrounded, text rounded half away from zero, never forced to 100'
+domain: G_reporting
+category: rounding
+rule_class: configurable_preference
+principle: Percentages are stored unrounded in Excel and shown with a display format. Text renderings
+  round half away from zero per cell (0.125 -> 13%, 0.005 -> 1% at 0 dp) to the profile's decimals. Columns
+  are never forced to sum to 100; single-response columns that do not sum to 100 after rounding get the
+  standard rounding footnote.
+rationale: Forced sums alter data; consistent rounding avoids banker's-rounding surprises.
+applicability: All displayed percentages.
+required_inputs:
+- Results
+- profile.decimals
+expected_behavior: 'Excel: unrounded + format. Text: Decimal ROUND_HALF_UP. Footnote when rounded sum
+  != 100.'
+exceptions: []
+failure_conditions:
+- value adjusted to make 100
+- round-half-even in text output
+- missing rounding footnote
+severity: INFO
+example: 33.5%, 33.5%, 33.0% -> text 34%, 34%, 33% with footnote.
+sources:
+- REP-06
+evidence_type: industry_convention
+implements:
+- DP-R20
+- REP-R12
+- REP-R14
+related_rules:
+- RPT-XLS-001
+- TAB-PCT-001
+automation:
+  mode: python_deterministic
+  check: rounding_rules
+  overridable: true
+  params:
+    decimals: 0
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

@@ -1,0 +1,53 @@
+id: STAT-OVL-001
+title: Overlapping columns use the dependent overlap-adjusted S-form test
+domain: F_statistics
+category: overlap_tests
+rule_class: mandatory_methodological
+principle: When two columns share respondents, the default test is z = (pA - pB) / sqrt(p0(1-p0)[S_A/W_A^2
+  + S_B/W_B^2 - 2 S_AB/(W_A W_B)]). It reduces exactly to the independent test when the overlap is empty
+  and, unweighted, equals Derrick et al.'s z8 with r = 1. If no supported method exists the result is
+  unsupported_method; there is never a silent fall-back to the independent test.
+rationale: Ignoring covariance between overlapping columns gives wrong p-values (WinCross, Quantum, Derrick
+  2015).
+applicability: Pairs of banner columns sharing respondents (MR banners, nested definitions, sequential
+  monadic concepts).
+required_inputs:
+- pA, pB, W_A, W_B, S_A, S_B, S_AB, p0
+expected_behavior: Compute S-form; E4b z = 1.580275 (p = 0.114044); E4c z = 1.117859; Derrick example
+  z8 = -1.937.
+exceptions: []
+failure_conditions:
+- independent test on overlapping columns
+- S-form differs from independent z on disjoint columns by > 1e-12
+- E4b/E4c/z8 not reproduced
+severity: BLOCKER
+example: MR banner 'Aware A' vs 'Aware B' sharing 120 people -> S-form z.
+sources:
+- DP-03
+- DP-07
+- DP-08
+- METH-09
+- STAT-01
+- STAT-19
+evidence_type: statistical_principle
+implements:
+- DP-R13
+- METH-R21
+- STAT-R06
+- STAT-R07
+- STAT-R08
+related_rules:
+- BAN-OVL-001
+- STAT-OVL-002
+- STAT-PART-001
+- MOD-CON-003
+automation:
+  mode: python_deterministic
+  check: overlap_adjusted_test
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_e4b_overlap_modes
+- tests/test_sigtest.py::test_e4c_weighted_overlap
+version: '1.0'
+review_status: draft

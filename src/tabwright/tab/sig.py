@@ -50,7 +50,14 @@ class _Pair:
     p_adj: float = float("nan")
 
 
-def apply_significance(ctx: Context, sig: Significance, result: TableResult) -> TableResult:
+def apply_significance(
+    ctx: Context,
+    sig: Significance,
+    result: TableResult,
+    skip_groups: dict[str, str] | None = None,
+) -> TableResult:
+    """skip_groups: banner group id -> reason; those pairs are recorded as not tested."""
+    skip = skip_groups or {}
     if not sig.enabled:
         return result
     elig = Eligibility(min_base=sig.min_base, min_effective_base=float(sig.min_base))
@@ -73,9 +80,12 @@ def apply_significance(ctx: Context, sig: Significance, result: TableResult) -> 
             continue
         for gid, cols in groups.items():
             for a, b in itertools.combinations(cols, 2):
-                pairs.append(
-                    _Pair(row.id, gid, a, b, _test(rd, w, a, b, sig, elig), row.in_test_family)
+                res = (
+                    TestResult(status="not_tested", method="none", reason=skip[gid])
+                    if gid in skip
+                    else _test(rd, w, a, b, sig, elig)
                 )
+                pairs.append(_Pair(row.id, gid, a, b, res, row.in_test_family))
         if sig.compare_with_total and rd.kind == "proportion" and TOTAL in rd.bases:
             y = rd.values.to_numpy(dtype=bool)
             tot = rd.bases[TOTAL].to_numpy()

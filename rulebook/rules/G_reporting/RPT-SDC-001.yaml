@@ -1,0 +1,37 @@
+id: RPT-SDC-001
+title: Optional small-cell suppression keeps bases visible
+domain: G_reporting
+category: disclosure_control
+rule_class: expert_judgment
+principle: When suppress_threshold > 0, percentages and letters in cells whose base is below it are replaced
+  by the suppression symbol; bases stay; the footer states the rule. Default 0 (off).
+rationale: Employee and small-population studies need anonymity thresholds; bases must stay for transparency.
+applicability: Profiles with suppress_threshold > 0.
+required_inputs:
+- profile.suppress_threshold
+- bases
+expected_behavior: Suppress at render; record suppressed cell count.
+exceptions: []
+failure_conditions:
+- value shown below threshold
+- base suppressed
+- rule not in footer
+severity: INFO
+example: 'Threshold 5: team of 4 -> ''*'' in all cells, base ''4'' shown.'
+sources: []
+evidence_type: expert_judgment
+implements:
+- REP-R30
+related_rules:
+- MOD-EMP-001
+- RPT-LOW-001
+automation:
+  mode: python_deterministic
+  check: suppression_applied
+  overridable: true
+  params:
+    suppress_threshold: 0
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

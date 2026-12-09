@@ -1,0 +1,35 @@
+id: CTX-SAMP-005
+title: Non-probability studies report participation rate, not response rate
+domain: A_context_methodology
+category: disclosure_wording
+rule_class: recommended_practice
+principle: For sample.design other than probability, disclosure uses 'participation rate'; a spec field
+  `response_rate` raises a WARNING and is relabelled in output.
+rationale: 'AAPOR task force: response rates are defined for probability samples only.'
+applicability: Disclosure fields of non-probability studies.
+required_inputs:
+- spec.sample.design
+- spec.disclosure
+expected_behavior: Validation warns on `response_rate` for non-probability designs; renderer prints 'Participation
+  rate'.
+exceptions: []
+failure_conditions:
+- '''response rate'' printed for a non-probability design'
+severity: WARNING
+example: 'Panel study with response_rate: 0.12 -> WARNING; Method sheet shows ''Participation rate: 12%''.'
+sources:
+- METH-01
+evidence_type: industry_convention
+implements:
+- METH-R12
+related_rules:
+- CTX-SAMP-001
+- RPT-METH-001
+automation:
+  mode: python_deterministic
+  check: nonprob_response_rate_wording
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

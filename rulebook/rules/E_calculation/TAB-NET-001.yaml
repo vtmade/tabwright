@@ -1,0 +1,38 @@
+id: TAB-NET-001
+title: Nets count each respondent at most once
+domain: E_calculation
+category: nets
+rule_class: mandatory_methodological
+principle: 'A net is ''any of'' its member codes: each respondent counts at most once. For MR nets, net
+  count <= sum of member counts and >= max member count. Net codes are explicit in the spec.'
+rationale: Summing member percentages double counts multi-coders (set union).
+applicability: Every net row.
+required_inputs:
+- net code list
+- member masks
+expected_behavior: Compute net from the union mask.
+exceptions: []
+failure_conditions:
+- net count > sum of members
+- net count < max member
+- net computed as sum of member %
+severity: ERROR
+example: Brand A 40%, Brand B 30%, 10% chose both -> NET A or B = 60%.
+sources:
+- DP-05
+evidence_type: statistical_principle
+implements:
+- DP-R07
+related_rules:
+- TAB-BASE-004
+- RPT-NET-001
+- STAT-MC-002
+automation:
+  mode: python_deterministic
+  check: net_union_bounds
+  overridable: false
+python_function: tabwright.tab.engine.tabulate
+test_cases:
+- tests/test_tab_engine.py::test_multi_dichotomy
+version: '1.0'
+review_status: draft

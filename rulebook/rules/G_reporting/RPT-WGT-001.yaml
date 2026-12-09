@@ -1,0 +1,37 @@
+id: RPT-WGT-001
+title: Weighted runs include a Weighting sheet and diagnostics
+domain: G_reporting
+category: disclosure
+rule_class: recommended_practice
+principle: When data are weighted, a Weighting sheet compares weighted and unweighted profiles and the
+  Method sheet prints weight min, max, mean, SD and Kish efficiency.
+rationale: Disclosure codes require the weighting method and its effect.
+applicability: Weighted runs.
+required_inputs:
+- weights
+- DATA-WGT-002 diagnostics
+- target variables
+expected_behavior: Render sheet from diagnostics Results.
+exceptions: []
+failure_conditions:
+- weighted run without Weighting sheet or diagnostics
+severity: WARNING
+example: 'Weighting sheet: age x gender unweighted vs weighted %, efficiency 74%.'
+sources:
+- REP-01
+- REP-03
+- REP-06
+evidence_type: industry_convention
+implements:
+- REP-R22
+related_rules:
+- DATA-WGT-002
+- RPT-METH-001
+automation:
+  mode: python_deterministic
+  check: weighting_sheet_present
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

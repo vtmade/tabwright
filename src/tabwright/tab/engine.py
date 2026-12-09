@@ -838,8 +838,17 @@ def _funnel(ctx: Context, table: Table) -> TableResult:
 def _numeric_shell(ctx: Context, table: Table) -> TableResult:
     """Numeric tables carry no percentage rows; statistics rows are added by the stats layer."""
     vals = _var(ctx, table.variable, table)
-    base = _table_filter(ctx, table) & vals.notna()
-    return _result(ctx, table, base, [], [], [], ["DP-R01"])
+    vm = _meta(ctx, table.variable or "")
+    excluded = [norm_code(c) for c in table.exclude_codes]
+    eligible = _table_filter(ctx, table) & ~(vals.isin(excluded) & vals.notna())
+    d = table.base.definition
+    if d in (BaseDefinition.TOTAL, BaseDefinition.ASKED):
+        base = eligible
+    elif d == BaseDefinition.ANSWERING:
+        base = eligible & vals.notna()
+    else:  # VALID: declared-missing codes (e.g. -1 Refused) leave the base
+        base = eligible & vals.notna() & ~_declared_missing(vm, vals)
+    return _result(ctx, table, base, [], [], [], ["DP-R01", "DP-R05"])
 
 
 def _grid_shell(ctx: Context, table: Table) -> TableResult:

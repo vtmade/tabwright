@@ -1,0 +1,44 @@
+id: CTX-SAMP-002
+title: No margin-of-error wording for non-probability samples
+domain: A_context_methodology
+category: sample_design
+rule_class: mandatory_methodological
+principle: When sample.design is not `probability`, no rendered output contains 'margin of error', 'margin
+  of sampling error' or 'MOE'; the non-probability precision statement is printed instead.
+rationale: 'AAPOR: the margin of sampling error applies only to probability samples; using the phrase
+  for opt-in samples misstates precision.'
+applicability: All runs whose sample.design is not probability; all output channels (Excel, JSON, CLI
+  text).
+required_inputs:
+- spec.sample.design
+- all rendered text of the run
+expected_behavior: Renderers never emit MOE wording for non-probability designs. A post-run scan of every
+  text cell, footnote and message checks the banned strings (case-insensitive, word-bounded). A client
+  override must be recorded in the manifest and is reported.
+exceptions:
+- Recorded client override (manifest `overrides`), which itself is printed on the Method sheet.
+failure_conditions:
+- banned phrase found in any output for a non-probability design
+severity: ERROR
+example: 'Opt-in panel study: Method sheet says ''Measures of sampling precision such as a margin of error
+  are not provided because the sample is non-probability''.'
+sources:
+- METH-01
+- METH-03
+- METH-04
+- REP-02
+evidence_type: statistical_principle
+implements:
+- METH-R02
+- REP-R23
+related_rules:
+- CTX-SAMP-001
+- CTX-SAMP-003
+automation:
+  mode: post_qa_check
+  check: no_moe_wording_nonprob
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

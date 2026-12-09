@@ -1,0 +1,36 @@
+id: QA-PRIV-002
+title: Outputs go to the project folder; plugin data holds no respondent data
+domain: H_quality
+category: privacy
+rule_class: mandatory_data_integrity
+principle: Outputs, specs and logs are written to the user's project directory (e.g. ./tabwright/), never
+  to the plugin root; the plugin data folder holds only the venv and caches, no respondent data.
+rationale: Plugin folders are shared caches that the user does not manage or back up.
+applicability: All file writes by the engine.
+required_inputs:
+- output dir
+- CLAUDE_PLUGIN_ROOT
+- CLAUDE_PLUGIN_DATA
+expected_behavior: Resolve output dir under the project; refuse writes elsewhere.
+exceptions: []
+failure_conditions:
+- file written under plugin root
+- respondent data under plugin data
+severity: ERROR
+example: Run writes ./tabwright/out/T_tables_v1.xlsx only.
+sources:
+- PLUG-01
+evidence_type: software_practice
+implements:
+- PLUG-R24
+related_rules:
+- DATA-RAW-001
+- QA-PRIV-001
+automation:
+  mode: python_deterministic
+  check: output_location
+  overridable: false
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

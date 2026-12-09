@@ -1,0 +1,37 @@
+id: STAT-MC-002
+title: Nets and duplicate rows are tested outside the correction family
+domain: F_statistics
+category: multiplicity
+rule_class: configurable_preference
+principle: Nets and duplicate rows are tested but kept out of the correction family by default (ruling
+  K9).
+rationale: Nets are functions of their members; including them double counts the family (Q practice).
+applicability: Tables with nets and tests.
+required_inputs:
+- row types
+- family settings
+expected_behavior: Exclude net/duplicate rows from family membership; still letter them using raw or own-family
+  p.
+exceptions:
+- 'spec setting nets_in_family: true.'
+failure_conditions:
+- net included in a family by default
+severity: INFO
+example: NET Satisfied tested; its p not in the BH family of member rows.
+sources:
+- DP-01
+- DP-04
+evidence_type: software_practice
+implements:
+- DP-R18
+related_rules:
+- STAT-MC-001
+- TAB-NET-001
+automation:
+  mode: python_deterministic
+  check: nets_outside_family
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: draft

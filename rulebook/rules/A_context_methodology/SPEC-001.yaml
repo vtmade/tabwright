@@ -1,0 +1,39 @@
+id: SPEC-001
+title: Spec must be schema-valid before anything runs
+domain: A_context_methodology
+category: spec_validation
+rule_class: expert_judgment
+principle: A tabulation spec that does not validate against the spec schema (unknown keys, wrong types,
+  missing required fields) is rejected; nothing is profiled into tables or computed from it.
+rationale: Every downstream rule assumes declared fields exist with known meaning. Silent acceptance of
+  unknown keys hides typos that change bases or filters.
+applicability: Every spec passed to validate-spec, run or qa.
+required_inputs:
+- tabulation spec (JSON/YAML)
+- spec JSON Schema generated from tabwright.spec.models
+expected_behavior: Validate the spec with the pydantic models in strict mode (extra keys forbidden). Return
+  all errors with spec paths. Any error blocks the run.
+exceptions: []
+failure_conditions:
+- spec has an unknown key
+- required field missing
+- field has wrong type or enum value
+severity: BLOCKER
+example: 'A spec with `bases: {definiton: valid}` (typo) fails with ''tables[3].base: extra field definiton''.'
+sources: []
+evidence_type: expert_judgment
+implements: []
+related_rules:
+- DATA-EXPR-001
+- CTX-SAMP-001
+- TAB-BASE-001
+automation:
+  mode: python_deterministic
+  check: spec_schema_valid
+  overridable: false
+python_function: null
+test_cases:
+- tests/test_spec.py::test_minimal_valid
+- tests/test_spec.py::test_unknown_key_rejected
+version: '1.0'
+review_status: needs_review

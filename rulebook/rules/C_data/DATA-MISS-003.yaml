@@ -1,0 +1,47 @@
+id: DATA-MISS-003
+title: Undeclared sentinel values are flagged, never recoded
+domain: C_data
+category: missing
+rule_class: recommended_practice
+principle: Unlabelled numeric values equal to common sentinels (-99, -9, -1 when the variable is otherwise
+  non-negative, 98, 99, 999, 9999) in a variable with no missing spec raise REVIEW with counts. They are
+  never recoded automatically.
+rationale: Undeclared missing codes wreck means; auto-recoding would hide a researcher decision.
+applicability: Numeric variables without a missing spec.
+required_inputs:
+- variable values
+- value labels
+- missing spec
+expected_behavior: Count sentinel occurrences; report; leave data untouched.
+exceptions: []
+failure_conditions:
+- sentinel recoded automatically
+- sentinel present and not reported
+severity: REVIEW
+example: Age contains 999 x 4 with no missing spec -> REVIEW.
+sources:
+- QDATA-09
+- QDATA-11
+evidence_type: expert_judgment
+implements:
+- QDATA-R05
+related_rules:
+- DATA-MISS-001
+- TAB-DESC-001
+automation:
+  mode: python_deterministic
+  check: sentinel_values
+  overridable: true
+  params:
+    sentinels:
+    - -99
+    - -9
+    - -1
+    - 98
+    - 99
+    - 999
+    - 9999
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

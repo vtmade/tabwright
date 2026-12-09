@@ -1,0 +1,40 @@
+id: TAB-MR-002
+title: 'Dichotomy MR base: any member answered, not ''count anyone'''
+domain: E_calculation
+category: multi_response
+rule_class: configurable_preference
+principle: For dichotomy MR sets, the default respondent base (answering/valid) is respondents with at
+  least one member in state valid (counted or declared not-selected), intersected with the routing filter.
+  All-blank respondents are not_asked, not 'selected none'. total/asked bases include everyone in the
+  filter with a 'Not answered' row (ruling K19).
+rationale: SPSS's convention counts anyone; Qualtrics leaves unseen options blank. Treating blanks as
+  'none' deflates percentages.
+applicability: Dichotomy MR tables.
+required_inputs:
+- member states
+- base definition
+- filter
+expected_behavior: Compute base per definition; add 'Not answered' row for total/asked.
+exceptions:
+- base.definition total/asked as configured.
+failure_conditions:
+- all-blank respondents counted as selecting none under answering/valid base
+severity: ERROR
+example: '100 in filter, 8 all blank: answering base 92; total base 100 with ''Not answered 8''.'
+sources:
+- QDATA-02
+- QDATA-09
+evidence_type: expert_judgment
+implements:
+- QDATA-R08
+related_rules:
+- TAB-MR-001
+- QST-MR-005
+automation:
+  mode: python_deterministic
+  check: mr_dichotomy_base
+  overridable: true
+python_function: null
+test_cases: []
+version: '1.0'
+review_status: needs_review

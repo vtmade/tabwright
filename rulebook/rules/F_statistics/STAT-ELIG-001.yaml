@@ -1,0 +1,50 @@
+id: STAT-ELIG-001
+title: Tests are skipped on ineligible cells and marked 'not tested'
+domain: F_statistics
+category: eligibility
+rule_class: configurable_preference
+principle: 'A pairwise test is not run (cell marked with the profile''s no-test symbol, reason recorded,
+  never shown as ''not significant'') when: either base is zero; p0 is 0 or 1; either column''s unweighted
+  n is below min_test_base (default 30); or e is below min_test_effective_base (default 30). Thresholds
+  are profile values (ruling K10).'
+rationale: Tests on tiny or degenerate bases are unstable or undefined; 'not tested' must not read as
+  'no difference'.
+applicability: Every pairwise test.
+required_inputs:
+- unweighted n, e, p0 per pair
+- profile thresholds
+expected_behavior: Check eligibility first; record reason code; renderer shows symbol and footer legend.
+exceptions: []
+failure_conditions:
+- test run below threshold
+- skipped test reported as not significant
+- reason not recorded
+severity: INFO
+example: 'Column 18-24 n=22 -> no letters, ''*'' with legend ''base below 30: not tested''.'
+sources:
+- DP-03
+- DP-07
+- REP-08
+- REP-09
+- STAT-07
+- STAT-13
+evidence_type: expert_judgment
+implements:
+- DP-R15
+- REP-R26
+- STAT-R18
+related_rules:
+- RPT-LOW-001
+- STAT-PROP-001
+automation:
+  mode: python_deterministic
+  check: test_eligibility
+  overridable: true
+  params:
+    min_test_base: 30
+    min_test_effective_base: 30
+python_function: null
+test_cases:
+- tests/test_sigtest.py::test_eligibility
+version: '1.0'
+review_status: needs_review
