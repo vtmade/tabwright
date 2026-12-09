@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "engine": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/skills/tabwright/scripts/tw",
+      "args": ["mcp"],
+      "env": {
+        "TABWRIGHT_WORKDIR": "${CLAUDE_PROJECT_DIR}",
+        "TABWRIGHT_NO_NETWORK": "1"
+      },
+      "timeout": 900000
+    }
+  }
+}

@@ -5,7 +5,7 @@ tabwright validate-spec SPEC [--draft]
 tabwright approve SPEC --by NAME [--date YYYY-MM-DD] [--drafted-by ...] [--reference TEXT]
 tabwright run SPEC --out DIR [--profile default] [--timestamp ISO]
 tabwright qa OUT_DIR
-tabwright schema
+tabwright schema [--out FILE]
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
 from tabwright import __version__, netguard, service
@@ -62,7 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     q = sub.add_parser("qa", help="check a finished run's outputs")
     q.add_argument("out_dir")
 
-    sub.add_parser("schema", help="print the tabulation spec JSON Schema")
+    sc = sub.add_parser("schema", help="print (or write) the tabulation spec JSON Schema")
+    sc.add_argument("--out", help="write the schema to this file and print its path")
 
     a = p.parse_args(argv)
     if a.cmd == "inspect":
@@ -77,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
         code, payload = service.qa_outputs(a.out_dir)
     else:
         code, payload = service.spec_schema()
+        if a.out:
+            service.write_json(a.out, payload)
+            payload = {"status": "ok", "schema": str(Path(a.out).resolve())}
     _print(payload)
     return code
 

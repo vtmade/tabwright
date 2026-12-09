@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from tabwright import __version__
+from tabwright.approval import content_hash
 from tabwright.expr import parse, referenced_vars
 from tabwright.io.readers import Dataset, load
 from tabwright.paths import rulebook_sha256
@@ -122,7 +123,8 @@ def run(
     manifest = {
         "tabwright_version": __version__,
         "spec_version": spec.spec_version,
-        "spec_sha256": spec_hash(spec),
+        "spec_sha256": spec_hash(spec),  # whole file, approval block included
+        "spec_content_sha256": content_hash(spec),  # what the approval is bound to
         "data_path": ds.meta.source_path,
         "data_sha256": ds.meta.sha256,
         "codebook_sha256": ds.meta.codebook_sha256,

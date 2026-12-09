@@ -6,7 +6,6 @@ the current directory. Run with `tabwright-mcp`."""
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Any, Literal
@@ -95,9 +94,8 @@ def qa_outputs(out_dir: str) -> dict[str, Any]:
 def spec_schema(out: str) -> dict[str, Any]:
     """Write the tabulation spec JSON Schema to a file and return its path."""
     target = Path(_p(out) or out)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(service.spec_schema()[1], indent=2), encoding="utf-8")
-    return {"status": "ok", "schema": str(target)}
+    service.write_json(target, service.spec_schema()[1])
+    return {"status": "ok", "schema": str(target.resolve())}
 
 
 def main() -> None:

@@ -55,7 +55,8 @@ FLAT_COLUMNS = [
 ]  # same columns as the extract-crosstabs / flatten-crosstab skills
 
 
-def _write_json(path: Path, obj: Any) -> None:
+def write_json(path: str | Path, obj: Any) -> None:
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
 
@@ -101,7 +102,7 @@ def inspect_data(
     code = 1 if blocking(prof.findings) else 0
     if out is None:
         return code, full
-    _write_json(Path(out), full)
+    write_json(Path(out), full)
     variables = [
         {
             "name": v.name,
@@ -206,7 +207,7 @@ def run_spec(
     )
     write_flat(out, od / "flat.csv")
     xlsx = render_workbook(out, od / f"{spec.project.id}_tables.xlsx", prof)
-    _write_json(od / "workbook.json", {"file": xlsx.name, "sheets": table_sheet_names(out, prof)})
+    write_json(od / "workbook.json", {"file": xlsx.name, "sheets": table_sheet_names(out, prof)})
     summary = _findings(out.findings)
     summary.pop("findings")
     return 0, {

@@ -1,0 +1,14 @@
+{
+  "name": "tabwright-local",
+  "owner": {
+    "name": "Vinay Thakur"
+  },
+  "plugins": [
+    {
+      "name": "tabwright",
+      "source": "./plugin",
+      "description": "Market research data tables: Claude plans, a deterministic Python engine computes"
+    }
+  ],
+  "description": "Local development marketplace for the tabwright plugin"
+}

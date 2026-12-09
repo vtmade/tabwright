@@ -1,0 +1,54 @@
+#!/bin/sh
+# tabwright launcher. Runs the engine pinned for this plugin version; never anything else.
+#
+#   tw [--data-dir DIR] <inspect|validate-spec|approve|run|qa|schema|--version> ...
+#   tw [--data-dir DIR] mcp            (stdio MCP server)
+#
+# Release mode (default): engine wheel + uv.lock in <plugin>/runtime, installed once with
+#   `uv sync --frozen` into DIR/venv-<version>-<hash> (DIR = --data-dir, $TABWRIGHT_DATA_DIR, or
+#   ~/.cache/tabwright). The plugin folder is never written to.
+# Dev mode: TABWRIGHT_DEV=1 and the plugin sits inside the tabwright repo -> run the repo engine.
+set -eu
+
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(CDPATH= cd -- "$HERE/../../.." && pwd)   # plugin root
+
+DATA="${TABWRIGHT_DATA_DIR:-${HOME}/.cache/tabwright}"
+if [ "${1:-}" = "--data-dir" ]; then
+  [ $# -ge 2 ] || { echo '{"status":"error","error":"--data-dir needs a value"}'; exit 2; }
+  DATA="$2"; shift 2
+fi
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo '{"status":"error","error":"uv is not installed. Install it from https://docs.astral.sh/uv/getting-started/installation/ and try again. tabwright will not compute tables any other way."}'
+  exit 2
+fi
+
+ENTRY=tabwright
+if [ "${1:-}" = "mcp" ]; then ENTRY=tabwright-mcp; shift; fi
+
+export TABWRIGHT_NO_NETWORK=1
+
+if [ "${TABWRIGHT_DEV:-}" = "1" ] && grep -q '^name = "tabwright"' "$ROOT/../pyproject.toml" 2>/dev/null; then
+  exec uv run --quiet --frozen --project "$ROOT/.." "$ENTRY" "$@"
+fi
+
+RUNTIME="$ROOT/runtime"
+if [ ! -f "$RUNTIME/uv.lock" ]; then
+  echo '{"status":"error","error":"plugin runtime missing (runtime/uv.lock). Reinstall the plugin, or set TABWRIGHT_DEV=1 inside the tabwright repo."}'
+  exit 2
+fi
+VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$RUNTIME/pyproject.toml" | head -n 1)
+# key the environment on the exact runtime (lock + wheel bytes), so a rebuilt wheel is reinstalled
+if command -v shasum >/dev/null 2>&1; then HASH="shasum -a 256"; else HASH=sha256sum; fi
+KEY=$(cat "$RUNTIME/uv.lock" "$RUNTIME"/wheels/*.whl | $HASH | cut -c1-12)
+export UV_PROJECT_ENVIRONMENT="$DATA/venv-$VERSION-$KEY"
+mkdir -p "$DATA"
+if [ ! -x "$UV_PROJECT_ENVIRONMENT/bin/$ENTRY" ]; then
+  # first run only: install the locked dependencies (the one step that uses the network)
+  TABWRIGHT_NO_NETWORK=0 uv sync --quiet --frozen --no-dev --project "$RUNTIME" >&2 || {
+    echo '{"status":"error","error":"could not install the tabwright runtime (first run needs PyPI access)."}'
+    exit 2
+  }
+fi
+exec "$UV_PROJECT_ENVIRONMENT/bin/$ENTRY" "$@"
