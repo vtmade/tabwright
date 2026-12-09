@@ -22,17 +22,30 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - [x] 1 Focused research — 94 sources logged (54 full, 25 partial, 15 metadata-only), 160 requirements, 24 conflicts settled. Weak spot: no textbook accessible; formulas checked numerically instead.
 - [ ] 2 Rulebook v1
 - [ ] 3 Spec, expression language, rule engine
-- [ ] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI)
+- [x] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI) — first full pass done; rule IDs still requirement IDs until Stage 2 mapping
 - [ ] 5 Benchmarks and QA (alongside 4)
 - [ ] 6 Plugin
 - [ ] 7 Docs and release report
 
 ## Done ahead of stage order
-- expr/ (restricted language), io/ (readers), profile/, stats/basic.py, spec/models.py, tab/engine.py (counts, bases, %, nets, MR, NPS, funnel) — 79 tests.
+- expr/, io/, profile/, stats/basic.py, spec/models.py, tab/engine.py (counts, bases, %, nets, MR, NPS, funnel).
+- stats/sigtest.py (z pooled/unpooled, overlap S-form, part-whole, Welch/pooled t, NPS z) verified against E2-E8; stats/descriptive.py.
+- tab/statsrows.py, tab/sig.py (letters, BH per row within group, low-base flags); rules/checks.py (named pre-run checks); pipeline.py (run + audit manifest; census → tests off; non-probability disclosure; unapproved spec blocked).
+- excel/ (profile loader + XlsxWriter renderer), cli.py (inspect, validate-spec, run, schema), flat.csv export in extract-crosstabs columns.
+- examples/demo_brand: synthetic 1,200-respondent brand study, spec, end-to-end run. Visual check via LibreOffice → HTML → Playwright at 1440px.
+- Rerun determinism: results.json and the .xlsx are byte-identical across runs.
+
+## Fixed after the visual check (2026-12-09)
+- Columns built from the table's own variable (e.g. "Alpha users" on the brands-used table) were being letter-tested; now not tested, with a footnote.
+- Numeric tables ignored base definition (Refused -1 stayed in the valid base); fixed and tested.
+- NPS showed "-0" for small negative scores; now one decimal.
+- Table-level findings (e.g. funnel leak ERROR) now print under the table, not only on Notes.
 
 ## Next
-- stats/descriptive.py (mean, SD, SE, median per STAT-R12) and stats/sigtest.py (STAT-R03..R19) using worked examples E1-E10 from research/statistical_methods_review.md.
-- Stage 2 rulebook (rulebook-architect agent) in parallel.
+- Integrate rulebook agent output (Stage 2): remap requirement IDs to rule IDs in Findings / rules_applied / pytest marks; generate rulebook.md + traceability matrix; rule engine loads YAML and binds checks (Stage 3).
+- Integrate red-team benchmarks (Stage 5): compare.py, report.md, release gates.
+- Plugin (Stage 6), docs (Stage 7).
+- Renderer gaps: "Sum of %" row on multi-response tables (profile option), stub indentation not visible in LibreOffice HTML (check in Excel).
 
 ## Open issues
 - R oracle needs R; plan: install via a user-space route (e.g. micromamba r-base + r-survey) in Stage 5, ask the user if that fails.

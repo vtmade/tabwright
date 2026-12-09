@@ -2,17 +2,18 @@
 
 Usage:
     uv run python rulebook/tools/validate_rules.py           # validate only
-    uv run python rulebook/tools/validate_rules.py --build   # also regenerate rulebook/build/requirement_to_rule.csv
+    uv run python rulebook/tools/validate_rules.py --build  # writes build/requirement_to_rule.csv
 
 Checks:
 - every rulebook/rules/**/*.yaml loads and validates against rulebook/schema/rule.schema.json;
 - rule IDs are unique and each file name equals its rule ID; the folder equals the domain;
-- every source ID exists in research/source_register.csv and is not metadata-only (access_status full/partial);
+- every source ID exists in research/source_register.csv and is not metadata-only
+  (access_status full or partial);
 - every related_rules ID exists;
 - mandatory_* rules are not overridable; python_deterministic / post_qa_check rules name a check;
 - rules without sources are expert_judgment with review_status needs_review;
-- every requirement ID in the research files is implemented by a rule or listed in build/unmapped_requirements.md,
-  and every implemented ID exists in the research files.
+- every requirement ID in the research files is implemented by a rule or listed in
+  build/unmapped_requirements.md, and every implemented ID exists in the research files.
 Prints counts by domain, class and severity. Exit code 1 on any error.
 """
 
@@ -104,7 +105,10 @@ def main(argv: list[str]) -> int:
             if status is None:
                 errors.append(f"{rid}: source {s} not in source_register.csv")
             elif status not in ("full", "partial"):
-                errors.append(f"{rid}: source {s} has access_status {status!r} (metadata-only cannot support a rule)")
+                errors.append(
+                    f"{rid}: source {s} has access_status {status!r} "
+                    "(metadata-only cannot support a rule)"
+                )
         for rel_id in r.get("related_rules", []):
             if rel_id not in rules:
                 errors.append(f"{rid}: related rule {rel_id} does not exist")
@@ -132,7 +136,9 @@ def main(argv: list[str]) -> int:
     for q in sorted(implemented & unmapped):
         errors.append(f"requirement {q} is implemented but also listed as unmapped")
 
-    checks = Counter(r["automation"]["check"] for r in rules.values() if r.get("automation", {}).get("check"))
+    checks = Counter(
+        r["automation"]["check"] for r in rules.values() if r.get("automation", {}).get("check")
+    )
     for c, n in checks.items():
         if n > 1:
             errors.append(f"check {c} is used by {n} rules (expected one owner)")
