@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from pathlib import Path
 from typing import Any
 
 from tabwright import __version__, netguard, service
@@ -80,8 +79,13 @@ def main(argv: list[str] | None = None) -> int:
     else:
         code, payload = service.spec_schema()
         if a.out:
-            service.write_json(a.out, payload)
-            payload = {"status": "ok", "schema": str(Path(a.out).resolve())}
+            try:
+                target = service.output_path(a.out)
+            except service.OutputLocationError as e:
+                _print({"status": "error", "error": str(e)})
+                return 2
+            service.write_json(target, payload)
+            payload = {"status": "ok", "schema": str(target)}
     _print(payload)
     return code
 

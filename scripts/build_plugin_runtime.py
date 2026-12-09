@@ -48,7 +48,7 @@ def main() -> None:
         shutil.rmtree(RUNTIME)
     wheels = RUNTIME / "wheels"
     wheels.mkdir(parents=True)
-    subprocess.run(["uv", "build", "--wheel", "--out-dir", str(wheels), str(ROOT)], check=True)
+    subprocess.run(["uv", "build", "--wheel", "--out-dir", str(wheels), str(ROOT)], check=True)  # noqa: S603,S607 - fixed args, dev tool
     whl = sorted(wheels.glob(f"tabwright-{v}-*.whl"))
     if len(whl) != 1:
         sys.exit(f"expected one wheel for {v}, got {[w.name for w in whl]}")
@@ -70,7 +70,7 @@ package = false
 tabwright = {{ path = "wheels/{whl[0].name}" }}
 """
     )
-    subprocess.run(["uv", "lock", "--project", str(RUNTIME)], check=True)
+    subprocess.run(["uv", "lock", "--project", str(RUNTIME)], check=True)  # noqa: S603,S607 - fixed args, dev tool
     print(f"runtime built: {RUNTIME} (tabwright {v}, {whl[0].name})")
 
 

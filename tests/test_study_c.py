@@ -80,6 +80,17 @@ def test_every_expected_check_is_classified() -> None:
     assert {f["check"] for f in EXPECTED["findings"]} == set(MAP) | set(NOT_HERE)
 
 
+@pytest.mark.rules(
+    "QST-MR-001",
+    "QST-SCALE-001",
+    "TAB-MR-003",
+    "QST-MR-005",
+    "DATA-MISS-003",
+    "QST-ROUTE-001",
+    "DATA-ID-001",
+    "DATA-WGT-001",
+    "QST-MAP-001",
+)
 @pytest.mark.parametrize("item", EXPECTED["findings"], ids=lambda f: f["check"])
 def test_reported(item: dict, findings: list[Finding]) -> None:
     if item["check"] in NOT_HERE:

@@ -4,6 +4,7 @@ import pathlib
 import re
 
 import numpy as np
+import pytest
 import yaml
 
 from tabwright.io.meta import _norm
@@ -41,6 +42,7 @@ def test_no_requirement_ids_left_in_source() -> None:
     assert not hits, hits
 
 
+@pytest.mark.rules("DATA-CODE-002")
 def test_one_code_normalisation() -> None:
     """DATA-CODE-002: meta._norm and tab.engine.norm_code agree."""
     for v in [1, 1.0, "1", np.int64(3), True, " 2", "DK", "1.5", np.float32(2.5)]:

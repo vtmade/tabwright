@@ -87,6 +87,7 @@ def test_agents_are_read_only() -> None:
         assert fm["name"] == p.stem
 
 
+@pytest.mark.rules("QA-SEC-003")
 def test_untrusted_content_marker() -> None:
     assert MARKER in (SKILL / "SKILL.md").read_text()
     for name in ("questionnaire.md", "mapping.md"):

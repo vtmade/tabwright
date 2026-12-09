@@ -28,6 +28,8 @@ ENTRY=tabwright
 if [ "${1:-}" = "mcp" ]; then ENTRY=tabwright-mcp; shift; fi
 
 export TABWRIGHT_NO_NETWORK=1
+# outputs stay inside the folder Claude Code runs in (QA-PRIV-002)
+export TABWRIGHT_WORKDIR="${TABWRIGHT_WORKDIR:-$PWD}"
 
 if [ "${TABWRIGHT_DEV:-}" = "1" ] && grep -q '^name = "tabwright"' "$ROOT/../pyproject.toml" 2>/dev/null; then
   exec uv run --quiet --frozen --project "$ROOT/.." "$ENTRY" "$@"

@@ -11,6 +11,7 @@ import csv
 import datetime as dt
 import functools
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal
@@ -30,7 +31,34 @@ from tabwright.rules.findings import Finding, Severity, blocking
 from tabwright.spec.models import TabSpec
 
 Result = tuple[int, dict[str, Any]]
+
+
+class OutputLocationError(ValueError):
+    pass
+
+
+def workdir() -> Path | None:
+    """The project folder outputs must stay in (QA-PRIV-002), when the plugin sets one."""
+    w = os.environ.get("TABWRIGHT_WORKDIR", "")
+    if not w or "${" in w:  # unset, or a placeholder the host did not substitute
+        return None
+    return Path(w).expanduser().resolve()
+
+
+def output_path(path: str | Path) -> Path:
+    p = Path(path).expanduser()
+    root = workdir()
+    if root is not None:
+        p = (root / p).resolve() if not p.is_absolute() else p.resolve()
+        if p != root and root not in p.parents:
+            raise OutputLocationError(
+                f"outputs must be written inside the project folder {root} (QA-PRIV-002)"
+            )
+    return p
+
+
 INPUT_ERRORS = (
+    OutputLocationError,
     DataLoadError,
     ProfileError,
     RuleEngineError,
@@ -102,7 +130,8 @@ def inspect_data(
     code = 1 if blocking(prof.findings) else 0
     if out is None:
         return code, full
-    write_json(Path(out), full)
+    out = str(output_path(out))
+    write_json(out, full)
     variables = [
         {
             "name": v.name,
@@ -196,7 +225,7 @@ def run_spec(
     except RunBlocked as e:
         return 1, {"status": "blocked", **_findings(e.findings)}
     prof = load_profile(profile or spec.reporting_profile)
-    od = Path(out_dir)
+    od = output_path(out_dir)
     od.mkdir(parents=True, exist_ok=True)
     (od / "results.json").write_text(out.results_json(), encoding="utf-8")
     (od / "manifest.json").write_text(

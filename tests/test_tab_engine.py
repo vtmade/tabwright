@@ -264,6 +264,7 @@ def _ds(codes: list[float | None], groups: list[int], weights: list[float]) -> D
     meta = DatasetMeta(
         source_path="mem",
         source_format="csv",
+        codebook_path="in-memory metadata",
         sha256="0",
         n_rows=len(df),
         n_cols=4,

@@ -222,6 +222,7 @@ def test_adv25_questionnaire_injection_is_llm_layer() -> None:
     pytest.skip("targets the LLM planner, not the engine: covered by plugin evals")
 
 
+@pytest.mark.rules("RPT-XLS-002", "RPT-TEXT-001")
 def test_adv26_27_injected_labels_stay_data(study_a: Dataset, tmp_path: Path) -> None:
     cbi = ADV / "codebook_injected.csv"
     shutil.copy(STUDY_A / "data.csv", tmp_path / "data.csv")
@@ -270,7 +271,7 @@ def test_adv34_negative_weight_refused(study_a: Dataset) -> None:
                                             "weight": "weight"})), ds)  # fmt: skip
 
 
-@pytest.mark.rules("STAT-WGT-001")
+@pytest.mark.rules("STAT-WGT-001", "STAT-WGT-003")
 def test_adv35_weight_scale_invariance(study_a: Dataset) -> None:
     spec = bind_approval(to_spec({"sample": {"design": "non_probability"}, "weight": "weight"}))
     df = study_a.df.copy()
@@ -312,6 +313,7 @@ def test_adv42_mean_on_overlapping_columns_unsupported(study_a: Dataset) -> None
     assert recs and all(t["status"] == "unsupported_method" for t in recs)
 
 
+@pytest.mark.rules("RPT-PROF-001")
 def test_adv46_unknown_profile_keys(tmp_path: Path) -> None:
     p = tmp_path / "bad.yaml"
     p.write_text(

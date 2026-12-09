@@ -85,6 +85,7 @@ def test_approve_run_qa_end_to_end(demo: Path) -> None:
     assert q["raw_data"] == "unchanged"
 
 
+@pytest.mark.rules("RPT-REND-001", "QA-ENG-001")
 def test_qa_catches_a_tampered_number(demo: Path) -> None:
     spec = str(demo / "spec.json")
     service.approve_spec(spec, "Demo Researcher", "2026-12-09")
@@ -100,6 +101,7 @@ def test_qa_catches_a_tampered_number(demo: Path) -> None:
     assert code == 1 and any(p["rule_id"] == "RPT-REND-001" for p in q["problems"])
 
 
+@pytest.mark.rules("DATA-RAW-001")
 def test_qa_catches_changed_raw_data(demo: Path) -> None:
     spec = str(demo / "spec.json")
     service.approve_spec(spec, "Demo Researcher", "2026-12-09")

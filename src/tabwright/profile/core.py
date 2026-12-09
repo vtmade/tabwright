@@ -160,6 +160,7 @@ def profile_dataset(
 
     if id_variable is not None:
         findings.extend(_check_ids(df, id_variable))
+    findings.extend(_packed_mr_findings(ds))
     findings.extend(_mr_findings(ds, ids))
     findings.extend(_codebook_findings(meta))
 
@@ -335,6 +336,34 @@ def _mr_findings(ds: Dataset, ids: pd.Series) -> list[Finding]:
                 details={"member": member},
             )
         )
+    return out
+
+
+PACKED = re.compile(r"^\s*\d+(\s*[;,|]\s*\d+)+\s*$")
+
+
+def _packed_mr_findings(ds: Dataset) -> list[Finding]:
+    """Packed multi-response columns ("1;3;5") are detected; v0.1 does not expand them
+    (QST-MR-004): tabulating them as single codes would be wrong."""
+    out: list[Finding] = []
+    for vm in ds.meta.variables:
+        if vm.storage != StorageType.STRING:
+            continue
+        s = ds.df[vm.name].dropna().astype(str)
+        s = s[s.str.strip() != ""]
+        if len(s) and float(s.str.match(PACKED).mean()) >= 0.2:
+            out.append(
+                Finding(
+                    rule_id="QST-MR-004",
+                    severity=Severity.ERROR,
+                    target=vm.name,
+                    message=(
+                        f"{vm.name} looks like a packed multi-response column (e.g. '1;3'). "
+                        "tabwright v0.1 does not expand packed columns: split it into one 0/1 "
+                        "column per option before tabulating."
+                    ),
+                )
+            )
     return out
 
 

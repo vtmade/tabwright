@@ -104,6 +104,16 @@ def table_sheet_names(out: RunOutput, prof: dict[str, Any]) -> dict[str, str]:
     return {r.table_id: sheet_name(i + 1, pattern) for i, r in enumerate(out.results)}
 
 
+def _drafting(sp: Any) -> str:
+    who = sp.spec_approval.drafted_by if sp.spec_approval else "llm"
+    return {
+        "human": "The tabulation specification was written by a person. ",
+        "llm": "An AI assistant drafted the tabulation specification. ",
+        "llm_reviewed_by_human": "An AI assistant drafted the tabulation specification and a "
+        "person reviewed it. ",
+    }[who]
+
+
 def render_workbook(out: RunOutput, path: str | Path, prof: dict[str, Any]) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -247,8 +257,8 @@ def _method(ws: Worksheet, out: RunOutput, prof: dict[str, Any], f: _Fmt) -> Non
         ),
         (
             "AI use",
-            "An AI assistant drafted the tabulation specification; every figure was computed by deterministic "
-            "Python (tabwright). "
+            _drafting(sp)
+            + "Every figure was computed by deterministic Python (tabwright), not by the AI. "
             + (
                 f"Specification approved by {sp.spec_approval.approved_by} on {sp.spec_approval.date}."
                 if sp.spec_approval

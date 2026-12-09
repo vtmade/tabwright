@@ -25,6 +25,7 @@ def big() -> Dataset:
     df = pd.DataFrame({"rid": range(n), "region": region, "Q": q, "S": score, "w": w})
     meta = DatasetMeta(
         source_path="mem", source_format="csv", sha256="x", n_rows=n, n_cols=5,
+        codebook_path="in-memory metadata",
         variables=(
             VariableMeta(name="rid"), VariableMeta(name="region"),
             VariableMeta(name="Q", value_labels={1.0: "Yes", 2.0: "No"}),

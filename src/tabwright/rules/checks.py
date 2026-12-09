@@ -607,6 +607,139 @@ def scale_declarations_complete(c: CheckContext) -> list[Finding]:
     return out
 
 
+# --------------------------------------------------------------------------- structure checks
+
+
+def _label_map(c: CheckContext, var: str) -> dict[object, str] | None:
+    try:
+        vm = c.ds.meta.var(var)
+    except KeyError:
+        return None
+    return {norm_code(k): str(v).strip().lower() for k, v in vm.value_labels.items()}
+
+
+@check("grid_codeframe_consistent", "QST-GRID-001")
+def grid_codeframe_consistent(c: CheckContext) -> list[Finding]:
+    """Grid items must share one codeframe (same codes, same labels, same direction)."""
+    out: list[Finding] = []
+    for t in c.spec.tables:
+        if t.kind != TableKind.GRID or len(t.variables) < 2:
+            continue
+        maps = {v: _label_map(c, v) for v in t.variables}
+        known = {v: m for v, m in maps.items() if m is not None}
+        if not known:
+            continue
+        ref_var, ref = next(iter(known.items()))
+        differ = [v for v, m in known.items() if m != ref]
+        if differ:
+            out.append(
+                _f(
+                    "QST-GRID-001",
+                    Severity.ERROR,
+                    f"{t.id}: grid items {differ} do not share the codeframe of {ref_var}; "
+                    "a common top box would mean different things per row",
+                    t.id,
+                    items=differ,
+                )
+            )
+    return out
+
+
+@check("mr_category_homogeneity", "QST-MR-002")
+def mr_category_homogeneity(c: CheckContext) -> list[Finding]:
+    """Slots of a category-layout MR set must share one label map."""
+    out: list[Finding] = []
+    sets: list[tuple[str, list[str]]] = [
+        (m.name, list(m.variables)) for m in c.spec.mr_sets if m.kind == "category"
+    ]
+    sets += [(m.name, list(m.variables)) for m in c.ds.meta.mr_sets if m.kind == "category"]
+    seen: set[str] = set()
+    for name, members in sets:
+        if name in seen:
+            continue
+        seen.add(name)
+        maps = {v: m for v in members if (m := _label_map(c, v))}
+        if len({tuple(sorted(m.items(), key=str)) for m in maps.values()}) > 1:
+            out.append(
+                _f(
+                    "QST-MR-002",
+                    Severity.ERROR,
+                    f"MR set {name}: slots carry different value labels; codes would be merged "
+                    "across different meanings",
+                    name,
+                )
+            )
+    return out
+
+
+@check("codebook_present", "DATA-CB-001")
+def codebook_present(c: CheckContext) -> list[Finding]:
+    m = c.ds.meta
+    if m.source_format in ("csv", "xlsx") and m.codebook_path is None:
+        return [
+            _f(
+                "DATA-CB-001",
+                Severity.BLOCKER,
+                "CSV and Excel data carry no labels or missing-value codes: give a codebook "
+                "(data.codebook) before tabulating",
+                "data.codebook",
+            )
+        ]
+    return []
+
+
+def _shared(a: pd.Series, b: pd.Series) -> float:
+    small = min(int(a.sum()), int(b.sum()))
+    return 0.0 if small == 0 else int((a & b).sum()) / small
+
+
+def _independent_overlaps(c: CheckContext) -> list[tuple[str, str, str, float]]:
+    """(group, col a, col b, share) for column pairs that share respondents while the spec asks
+    for overlap 'independent'."""
+    sig = c.spec.significance
+    if not sig.enabled or sig.overlap != "independent":
+        return []
+    out = []
+    for g in c.spec.banner.groups:
+        try:
+            masks = [(col.id, to_mask(parse(col.filter), c.ds.df).mask) for col in g.columns]
+        except (ExpressionError, KeyError):
+            continue
+        for i, (ia, ma) in enumerate(masks):
+            for ib, mb in masks[i + 1 :]:
+                share = _shared(ma, mb)
+                if share > 0:
+                    out.append((g.id, ia, ib, share))
+    return out
+
+
+def _overlap_finding(rule: str, g: str, a: str, b: str, share: float) -> Finding:
+    return _f(
+        rule,
+        Severity.BLOCKER,
+        f"banner {g}: columns {a} and {b} share {share:.0%} of their respondents; overlap "
+        "'independent' would test paired data as independent samples. Use overlap 'dependent'.",
+        f"banner.{g}",
+        share=share,
+    )
+
+
+@check("paired_test_not_independent", "STAT-PAIR-001")
+def paired_test_not_independent(c: CheckContext) -> list[Finding]:
+    """Columns holding mostly the same respondents are paired data, never independent."""
+    if c.spec.project.methodology == "concept_test":
+        return []  # concept_dependent_tests applies the stricter rule
+    return [_overlap_finding("STAT-PAIR-001", *x) for x in _independent_overlaps(c) if x[3] >= 0.5]
+
+
+@check("concept_dependent_tests", "MOD-CON-003")
+def concept_dependent_tests(c: CheckContext) -> list[Finding]:
+    """Concept tests: any within-respondent comparison is dependent."""
+    if c.spec.project.methodology != "concept_test":
+        return []
+    return [_overlap_finding("MOD-CON-003", *x) for x in _independent_overlaps(c)]
+
+
 def run_checks(spec: TabSpec, ds: Dataset, for_run: bool = True) -> list[Finding]:
     ctx = CheckContext(spec=spec, ds=ds, for_run=for_run)
     out: list[Finding] = []
