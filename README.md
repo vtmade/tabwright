@@ -30,7 +30,7 @@ questionnaire + data + brief
 | `rulebook/` | the Research Intelligence Rulebook: one YAML file per rule, schema, profiles, generated catalog and traceability |
 | `plugin/` | the Claude Code plugin: skill, step modules, rulebook extracts, read-only agents, launcher, bundled runtime |
 | `research/` | the desk research: 94 sources, literature and methods reviews, conflicts and how each was settled |
-| `benchmarks/` | hand-computed synthetic studies, hostile-ingest study, 49 adversarial specs, R oracle script |
+| `benchmarks/` | hand-computed synthetic studies, hostile-ingest study, 49 adversarial specs, ADV-25 plugin run |
 | `examples/demo_brand/` | a synthetic brand study with brief, questionnaire, data and an approved spec |
 | `docs/` | install, architecture, method statement, validated vs planned, release report |
 

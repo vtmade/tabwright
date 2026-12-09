@@ -76,5 +76,4 @@ describes listing refused elements on the Method sheet; v0.1 refuses the whole s
 | Conjoint, MaxDiff, TURF, segmentation, pricing (Van Westendorp, Gabor-Granger) | no such table kind; spec refused |
 | Row percentages | not offered (column % only) |
 | Cowork | untested |
-| R `survey` cross-check | script written, not run (R not installed) |
 | Public-dataset benchmark | not built |

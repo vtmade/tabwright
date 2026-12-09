@@ -4,8 +4,7 @@ domain: F_statistics
 category: audit
 rule_class: mandatory_data_integrity
 principle: Each test result stores p1, p2, W, S, e, overlap S_AB, p0, statistic, distribution, df, raw
-  p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked by the
-  R oracle.
+  p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked independently.
 rationale: Letters without inputs cannot be audited or reproduced.
 applicability: Every significance test.
 required_inputs:

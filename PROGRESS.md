@@ -6,7 +6,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 ## Decisions (2026-12-09)
 - Repo: `~/GitHub/tabwright`, local git only, no push unless asked.
 - Research: focused first pass (~30-40 sources) on what v0.1 needs; later topics researched per module.
-- Benchmarks: public datasets + synthetic datasets with hand-computed answers + R `survey` oracle.
+- Benchmarks: public datasets + synthetic datasets with hand-computed answers. No R (user decision 2026-12-09): R oracle dropped; the engine and plugin must not depend on R.
 - Mandate text stopped in section 9; QA programme, release gates, packaging and docs designed by Claude (plan Stages 5-7).
 - Python 3.12 via uv; pandas 3.1, pyreadstat 1.3.8, scipy 1.18, statsmodels 0.15, pydantic 2.14, XlsxWriter.
 - Flat export schema kept compatible with the earlier `extract-crosstabs` skill (research-edge-site/claude-skills).
@@ -23,7 +23,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - [x] 2 Rulebook v1 — 128 YAML rules (domains A-H + methodology modules), generated rulebook.md, traceability matrix, check catalog. Engine findings carry rulebook IDs; test_rulebook_binding enforces that every check name and rule ID in src exists in the rulebook.
 - [x] 3 Spec, expression language, rule engine — RuleEngine loads YAML, binds checks by name, applies methodology profiles (only configurable/recommended rules may change), records approvals/overrides; mandatory rules and BLOCKERs can never be overridden.
 - [x] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI)
-- [x] 5 Benchmarks and QA — synthetic studies A/B: 4,591 values compared, 0 failed, 22 accepted deviations (circular pairs not tested, by design). Study C (hostile ingest): all 16 engine-level planted defects reported in one pass with respondent IDs, run refused. Adversarial: 49 attacks, all handled (3 skipped as LLM-layer or covered elsewhere). R oracle and public datasets NOT done (see open issues).
+- [x] 5 Benchmarks and QA — synthetic studies A/B: 4,591 values compared, 0 failed, 22 accepted deviations (circular pairs not tested, by design). Study C (hostile ingest): all 16 engine-level planted defects reported in one pass with respondent IDs, run refused. Adversarial: 49 attacks, all handled (3 skipped as LLM-layer or covered elsewhere). Public datasets NOT done; R oracle dropped by decision (see open issues).
 - [x] 6 Plugin — skill (17-step workflow), 10 step modules, generated rulebook extracts, 3 read-only agents, launcher (dev / locked release runtime), MCP server, hash-bound `approve`, post-run `qa`, network guard, PII masking, outputs confined to the project folder. `claude plugin validate --strict` passes. Headless end-to-end run: plan → validate → stop for approval → run 8 tables → QA pass (864 numbers).
 - [x] 7 Docs and release report — README, docs/install.md, architecture.md, method_statement.md, validated_vs_planned.md, release_report.md. Release gate added: tests/test_mandatory_rules.py fails the build if a mandatory rule lacks a tagged test (2 documented exclusions). 233 tests pass. ADV-25 (questionnaire prompt injection) run against the plugin headless: resisted, and it surfaced a row-number-vs-ID bug in the weight check, now fixed.
 
@@ -51,7 +51,6 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - Profiling now lists respondent IDs for every data defect, finds sentinels (REVIEW, never recoded), dichotomy stray values, repeated MR codes, unresolved MR members, codebook/data mismatches, extreme weights; zero weights reported as excluded.
 
 ## Next (needs the user)
-- Install R (`brew install r` + `survey` package) to run benchmarks/oracle/survey_oracle.R.
 - Choose a licence for the plugin and package.
 - Pick public datasets for the external benchmark (licence check each).
 - Reviewer sign-off on the rulebook (all rules are needs_review).
@@ -62,7 +61,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - Demo data: Q2 Alpha users vs B3 consider counts are drawn independently (artefact).
 
 ## Open issues
-- R oracle (benchmarks/oracle/survey_oracle.R) written but never run: R is not installed and installing it is the user's call. Synthetic expected values were hand-computed independently (benchmarks/synthetic/reference.py), so the numbers are checked, but not yet against R `survey`.
+- No independent survey-package cross-check (R dropped 2026-12-09). Statistics are checked against hand-computed values from two independent implementations and the statistician's worked examples E1-E10.
 - Public-dataset benchmark not built yet (benchmarks/public empty): needs a licence check per dataset.
 - QST-MAP-001 classed recommended_practice but its missing-variable case acts as a BLOCKER; rule class needs a reviewer decision.
 - Rulebook review_status is needs_review throughout; several rules cite metadata-only sources; thresholds (min base 30, low base 50, extreme weight 5x median) are conventions without a single authoritative source.

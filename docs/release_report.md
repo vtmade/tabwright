@@ -1,8 +1,9 @@
 # Release report: tabwright 0.1.0
 
 Date: 2026-12-09. Status: **internal release candidate**. The engine meets its own release gates
-on synthetic benchmarks. Two planned external checks have not been run yet (R `survey` oracle,
-public datasets), and no rule has had a reviewer's sign-off.
+on synthetic benchmarks. The public-dataset benchmark has not been built, and no rule has had a
+reviewer's sign-off. R is not used (project decision): the planned R `survey` cross-check was
+dropped.
 
 ## What was built
 
@@ -57,8 +58,9 @@ does not apply to an Excel workbook. Excel itself was not used for the check.
 
 ## Open issues
 
-1. **R oracle not run.** `benchmarks/oracle/survey_oracle.R` is written, but R is not installed.
-   Statistics are checked against hand-computed values, not yet against R `survey`.
+1. **No survey-package cross-check.** R is not used, by decision, so the planned R `survey`
+   comparison was dropped. Statistics are checked against two independent hand implementations
+   and ten worked examples. They are not checked against an established survey package.
 2. **No public-dataset benchmark.** Each candidate dataset (Pew, GSS, ESS) needs a licence check.
 3. **Rule review.** Every rule is `needs_review`. Some cite metadata-only sources. The thresholds
    (minimum base 30, low-base flag 50, column markers 100/30, extreme weight 5x median) are

@@ -9,8 +9,9 @@ The LLM interprets, plans and orchestrates. Python computes every number. Nothin
 - `research/` — evidence register and research synthesis (Stage 1).
 - `rulebook/rules/<domain>/<RULE-ID>.yaml` — one rule per file; `rulebook/build/` is generated, never hand-edited.
 - `src/tabwright/` — the engine. Must run with no LLM.
-- `benchmarks/` — owned by the independent QA role. Expected values are written from the rulebook and hand calculation or the R oracle, never by reading engine code.
+- `benchmarks/` — owned by the independent QA role. Expected values are written from the rulebook and hand calculation, never by reading engine code.
 - `plugin/` — the Claude plugin (skills, agents, commands, MCP wrapper).
+- No R anywhere: the engine, plugin and benchmarks are Python only (decision 2026-12-09).
 
 ## Engineering rules
 - Python 3.12 via `uv`. Run `uv run pytest`, `uv run ruff check`, `uv run mypy src`.

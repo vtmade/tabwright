@@ -17,7 +17,6 @@ benchmarks/
     ATTACKS.md, index.json, specs/ADV-nn.json, make_attacks.py, questionnaire_injected.md, codebook_injected.csv
   oracle/
     stat_examples.py         statistician's worked examples (read-only for QA)
-    survey_oracle.R, compare_r_oracle.py, R_README.md   R `survey` oracle (written, not yet run: no R)
   public/                    (empty: public datasets come later)
 ```
 

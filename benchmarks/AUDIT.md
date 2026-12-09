@@ -48,7 +48,7 @@ STAT notes that Kish is exact only when weights are uncorrelated with the outcom
 
 That is acceptable for v0.1. Conditions:
 - The footnote must say "effective base (Kish)", per STAT-R23.
-- The weighting diagnostics (STAT-R25) should show deff_w. Once R is available, the R oracle should report `deff(…, "replace")` beside n/e, so users can see when Kish is optimistic.
+- The weighting diagnostics (STAT-R25) should show deff_w beside n/e, so users can see when Kish is optimistic. (Project decision 2026-12-09: no R; any cross-check must be Python.)
 - Trimming or capping is never automatic. Study A's two extreme-weight respondents (14.0 and 9.5, both male, 18–34) cut the male column's e from 508.9 to 412.4 (n = 585). Kish handles that correctly; the engine must not "help".
 
 ### C3. K10: effective-base suppression is invisible (challenge)
@@ -82,7 +82,7 @@ Also:
 
 ### C6. K7: the weighted variance formula is tabwright's own (mild challenge)
 
-s² = [Σw(x−m)²/W]·e/(e−1) is marked expert_judgment. Q's Quantum formula and WinCross (unweighted SD/√e) differ. The research example E6 shows SE_Kish = 0.717 vs SE_linearisation = 0.601 (19% apart) at n = 8. At realistic n the difference is small. But no external tool will reproduce tabwright's weighted mean SEs or Welch p-values, so the "benchmark against SPSS/Q/WinCross" plan cannot validate weighted mean tests. Only the R re-coding (`survey_oracle.R`, `sd_kish`/`se_kish`) checks the arithmetic. Recommend: say in the methods sheet that the weighted mean-test variance is tabwright-specific, and add the WinCross variant early as a compat mode so at least one external comparison exists. Guard e ≤ 1 (e/(e−1) undefined or negative). My reference returns `sd = se = null` there.
+s² = [Σw(x−m)²/W]·e/(e−1) is marked expert_judgment. Q's Quantum formula and WinCross (unweighted SD/√e) differ. The research example E6 shows SE_Kish = 0.717 vs SE_linearisation = 0.601 (19% apart) at n = 8. At realistic n the difference is small. But no external tool will reproduce tabwright's weighted mean SEs or Welch p-values, so the "benchmark against SPSS/Q/WinCross" plan cannot validate weighted mean tests. Only the independent Python re-codings (`benchmarks/synthetic/reference.py`, `crosscheck.py`) check the arithmetic. Recommend: say in the methods sheet that the weighted mean-test variance is tabwright-specific, and add the WinCross variant early as a compat mode so at least one external comparison exists. Guard e ≤ 1 (e/(e−1) undefined or negative). My reference returns `sd = se = null` there.
 
 ### C7. K11: which columns get letters (accept with conditions)
 

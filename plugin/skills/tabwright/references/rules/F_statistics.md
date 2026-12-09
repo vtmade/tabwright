@@ -4,7 +4,7 @@ Generated from rulebook/rules; do not edit.
 
 ## STAT-AUD-001 Every test result stores its inputs and raw and adjusted p
 - class: mandatory_data_integrity; severity: ERROR; engine enforces; cannot be overridden
-- principle: Each test result stores p1, p2, W, S, e, overlap S_AB, p0, statistic, distribution, df, raw p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked by the R oracle.
+- principle: Each test result stores p1, p2, W, S, e, overlap S_AB, p0, statistic, distribution, df, raw p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked independently.
 - do: Write a TestRecord per comparison into the Result and JSON export.
 
 ## STAT-CHI-001 Weighted chi-square returns unsupported_method

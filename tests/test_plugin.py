@@ -28,7 +28,8 @@ def frontmatter(p: Path) -> dict:
 
 
 def text_files() -> list[Path]:
-    return [p for p in PLUGIN.rglob("*") if p.is_file() and p.suffix in {".md", ".json", ""}
+    return [p for p in PLUGIN.rglob("*") if p.is_file() and p.name != ".DS_Store"
+            and p.suffix in {".md", ".json", ""}
             and "runtime" not in p.parts]  # fmt: skip
 
 
@@ -127,3 +128,25 @@ def test_rule_extracts_are_current(tmp_path: Path) -> None:
                    check=True, capture_output=True)  # fmt: skip
     after = {p.name: p.read_text() for p in out.glob("*.md")}
     assert before == after, "run scripts/build_skill_references.py"
+
+
+def test_no_r_dependency() -> None:
+    """Project decision 2026-12-09: engine, plugin and benchmarks must not need R."""
+    pattern = re.compile(r"\bRscript\b|\brpy2\b|\.R\b|svydesign|install\.packages")
+    roots = [ROOT / "src", ROOT / "plugin", ROOT / "benchmarks", ROOT / "pyproject.toml"]
+    hits = []
+    for root in roots:
+        files = (
+            [root]
+            if root.is_file()
+            else [p for p in root.rglob("*") if p.is_file() and p.name != ".DS_Store"]
+        )
+        for f in files:
+            if f.suffix.lower() == ".r":
+                hits.append(str(f))
+            elif (
+                f.suffix in {".py", ".md", ".json", ".toml", ".sh", ""} and "runtime" not in f.parts
+            ):
+                if pattern.search(f.read_text(errors="ignore")):
+                    hits.append(str(f))
+    assert not hits, f"R references found: {hits}"

@@ -1084,7 +1084,7 @@ R("STAT-ELIG-001", "Tests are skipped on ineligible cells and marked 'not tested
   params={"min_test_base": 30, "min_test_effective_base": 30}, evidence="expert_judgment")
 
 R("STAT-AUD-001", "Every test result stores its inputs and raw and adjusted p", F, "audit", MD, "ERROR",
-  "Each test result stores p1, p2, W, S, e, overlap S_AB, p0, statistic, distribution, df, raw p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked by the R oracle.",
+  "Each test result stores p1, p2, W, S, e, overlap S_AB, p0, statistic, distribution, df, raw p, adjusted p and method flags, so any letter can be re-derived at another alpha and checked independently.",
   "Letters without inputs cannot be audited or reproduced.",
   "Every significance test.",
   ["test computation"],
