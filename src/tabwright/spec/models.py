@@ -163,6 +163,11 @@ class TableBase(_Strict):
     def _asked_needs_filter(self) -> TableBase:
         if self.definition == BaseDefinition.ASKED and self.filter is None:
             raise ValueError("base 'asked' needs a filter describing who was asked")
+        if self.definition == BaseDefinition.TOTAL and self.filter is not None:
+            raise ValueError(
+                "base 'total' means everyone in the universe and takes no filter; "
+                "use 'asked' (or 'answering'/'valid') with the filter"
+            )
         return self
 
 

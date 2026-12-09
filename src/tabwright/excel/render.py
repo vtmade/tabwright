@@ -428,7 +428,7 @@ def _table_sheet(
             c.not_tested_reason
             for rw in r.rows
             for c in rw.cells.values()
-            if c.not_tested_reason.startswith("banner defined")
+            if c.not_tested_reason.startswith("column defined")
         }
     )
     foot += [f"Not tested: {s}." for s in suppressed]

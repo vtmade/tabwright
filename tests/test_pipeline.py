@@ -125,7 +125,7 @@ def test_banner_defined_by_table_variable_not_tested() -> None:
     out = run(TabSpec.model_validate(s), big())
     yes = next(r for r in out.results[0].rows if r.label == "Yes")
     assert yes.cells["qy"].sig_letters == "" and not yes.cells["qy"].tested
-    assert "banner defined" in yes.cells["qy"].not_tested_reason
+    assert "column defined" in yes.cells["qy"].not_tested_reason
     # the numeric table on S is unaffected by the Q group
     mean = out.results[1].rows[0]
     assert mean.cells["qy"].tested

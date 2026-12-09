@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from importlib import metadata
 from pathlib import Path
@@ -16,9 +17,9 @@ from tabwright.io.readers import Dataset, load
 from tabwright.paths import rulebook_sha256
 from tabwright.rules.engine import RuleEngine, load_rule_profile
 from tabwright.rules.findings import Finding, Severity, blocking
-from tabwright.spec.models import Table, TabSpec
+from tabwright.spec.models import Table, TableKind, TabSpec
 from tabwright.tab.engine import Context, TabulationError, prepare, tabulate
-from tabwright.tab.results import TableResult
+from tabwright.tab.results import Row, TableResult
 from tabwright.tab.sig import apply_significance
 from tabwright.tab.statsrows import add_statistics
 
@@ -103,7 +104,7 @@ def run(
             continue
         r = add_statistics(ctx, table, r)
         if table.significance:
-            r = apply_significance(ctx, sig, r, skip_groups=self_defined_groups(spec, table, ctx))
+            r = apply_significance(ctx, sig, r, circular=circular_rule(spec, table, ctx))
         if spec.project.sample_design == "non_probability" and sig.enabled and table.significance:
             r = r.model_copy(
                 update={
@@ -162,22 +163,31 @@ def table_variables(table: Table, ctx: Context) -> set[str]:
     return out
 
 
-def self_defined_groups(spec: TabSpec, table: Table, ctx: Context) -> dict[str, str]:
-    """Banner groups whose columns are defined by the table's own variable(s).
-
-    Testing such columns against each other is circular (e.g. Brand A users are 100% Brand A
-    users), so those comparisons are not tested (DP practice; see AUDIT tautology case).
+def circular_rule(
+    spec: TabSpec, table: Table, ctx: Context
+) -> Callable[[Row, str, str], str | None]:
+    """A pair is circular when either column is defined by a variable the row itself measures
+    (e.g. 'Brand X buyers' on the 'bought Brand X' row is 100% by construction). Such pairs are
+    not tested; other pairs in the same group still are (TAB/STAT practice; AUDIT tautology).
     """
+    col_vars = {
+        col.id: referenced_vars(parse(col.filter)) for g in spec.banner.groups for col in g.columns
+    }
     tvars = table_variables(table, ctx)
-    out: dict[str, str] = {}
-    for g in spec.banner.groups:
-        gvars: set[str] = set()
-        for col in g.columns:
-            gvars |= referenced_vars(parse(col.filter))
-        shared = sorted(gvars & tvars)
+
+    def row_vars(row: Row) -> set[str]:
+        if table.kind == TableKind.MULTI:
+            return {c for c in row.codes if isinstance(c, str)} or tvars
+        return tvars
+
+    def check(row: Row, a: str, b: str) -> str | None:
+        rv = row_vars(row)
+        shared = sorted((col_vars.get(a, set()) | col_vars.get(b, set())) & rv)
         if shared:
-            out[g.id] = f"banner defined by the table's own variable(s) {', '.join(shared)}"
-    return out
+            return f"column defined by the row's own variable(s) {', '.join(shared)}"
+        return None
+
+    return check
 
 
 def _blocked(table: Any, msg: str, f: Finding) -> TableResult:

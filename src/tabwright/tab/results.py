@@ -72,6 +72,7 @@ class Row(BaseModel):
     codes: list[Any] = Field(default_factory=list)
     indent: int = 0
     in_test_family: bool = True
+    testable: bool = True  # False for DK/refused rows and 'Not answered': shown, never tested
     cells: dict[str, Cell]  # column id -> cell
 
 
@@ -91,4 +92,5 @@ class TableResult(BaseModel):
     notes: list[str] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     rules_applied: list[str] = Field(default_factory=list)
+    tests: list[dict[str, Any]] = Field(default_factory=list)  # one record per pairwise test
     status: str = "ok"  # ok | unsupported_method | blocked

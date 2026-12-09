@@ -44,6 +44,9 @@ class TestResult:
     estimate_b: float = math.nan
     reason: str = ""
     inputs: dict[str, float] = field(default_factory=dict)
+    # stable code for why a pair was not tested: zero_base, below_min_base,
+    # below_min_effective_base, p0_degenerate, zero_variance, overlap_unsupported
+    code: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -64,8 +67,31 @@ def _sums(w: FloatArray, m: BoolArray) -> tuple[float, float, int]:
     return float(ww.sum()), float((ww * ww).sum()), int(m.sum())
 
 
-def _not_tested(method: str, reason: str, **inputs: float) -> TestResult:
-    return TestResult(status="not_tested", method=method, reason=reason, inputs=inputs)
+ZERO_BRACKET = 1e-12  # identical/near-identical columns: treat the difference variance as zero
+
+
+def _not_tested(method: str, code: str, reason: str, **inputs: float) -> TestResult:
+    return TestResult(status="not_tested", method=method, reason=reason, inputs=inputs, code=code)
+
+
+def _ineligible(
+    method: str, na: int, nb: int, ea: float, eb: float, elig: Eligibility, **inputs: float
+) -> TestResult | None:
+    """Eligibility in a fixed order: zero base, unweighted minimum, effective minimum."""
+    if na == 0 or nb == 0:
+        return _not_tested(method, "zero_base", "zero base", **inputs)
+    if min(na, nb) < elig.min_base:
+        return _not_tested(
+            method, "below_min_base", f"unweighted base below {elig.min_base}", **inputs
+        )
+    if min(ea, eb) < elig.min_effective_base:
+        return _not_tested(
+            method,
+            "below_min_effective_base",
+            f"effective base below {elig.min_effective_base:g}",
+            **inputs,
+        )
+    return None
 
 
 # --------------------------------------------------------------------------- proportions
@@ -104,7 +130,7 @@ def proportion_test(
     if overlap == "independent":
         sab = 0.0
     if wa == 0 or wb == 0:
-        return _not_tested(method, "zero base", n_a=na, n_b=nb)
+        return _not_tested(method, "zero_base", "zero base", n_a=na, n_b=nb)
     ea, eb = wa * wa / sa, wb * wb / sb
     pa = float((w * y)[a].sum()) / wa
     pb = float((w * y)[b].sum()) / wb
@@ -112,18 +138,21 @@ def proportion_test(
         "n_a": na, "n_b": nb, "n_ab": nab, "W_a": wa, "W_b": wb, "S_a": sa, "S_b": sb,
         "S_ab": sab, "e_a": ea, "e_b": eb, "p_a": pa, "p_b": pb,
     }  # fmt: skip
-    if min(na, nb) < eligibility.min_base:
-        return _not_tested(method, f"unweighted base below {eligibility.min_base}", **inputs)
-    if min(ea, eb) < eligibility.min_effective_base:
-        return _not_tested(
-            method, f"effective base below {eligibility.min_effective_base:g}", **inputs
-        )
+    bad = _ineligible(method, na, nb, ea, eb, eligibility, **inputs)
+    if bad is not None:
+        return bad
     p0 = (wa * pa + wb * pb) / (wa + wb)
     inputs["p0"] = p0
     if p0 <= 0.0 or p0 >= 1.0:
-        return _not_tested(method, "proportion is 0% or 100% in both columns", **inputs)
+        return _not_tested(
+            method, "p0_degenerate", "proportion is 0% or 100% in both columns", **inputs
+        )
 
     k = sa / wa**2 + sb / wb**2 - 2.0 * sab / (wa * wb)  # = 1/e_a + 1/e_b with no overlap
+    if k <= ZERO_BRACKET:
+        return _not_tested(
+            method, "zero_variance", "columns (almost) identical: zero variance", **inputs
+        )
     if variance == "pooled":
         var = p0 * (1 - p0) * k
     elif sab == 0.0:
@@ -132,7 +161,7 @@ def proportion_test(
         var = _linearised_var_diff(y.astype(float), w, a, b, pa, pb)
     inputs["var_diff"] = var
     if var <= 0:
-        return _not_tested(method, "zero variance of the difference", **inputs)
+        return _not_tested(method, "zero_variance", "zero variance of the difference", **inputs)
     diff = pa - pb
     if yates:
         diff = math.copysign(max(abs(diff) - 0.5 * (1 / ea + 1 / eb), 0.0), diff)
@@ -246,29 +275,27 @@ def mean_test(
                 "columns share respondents; overlap-adjusted mean test not implemented "
                 "(STAT-OVL-003)"
             ),
+            code="overlap_unsupported",
         )
     ma, mb = weighted_moments(x[a], w[a]), weighted_moments(x[b], w[b])
     inputs = {
         "n_a": ma.n, "n_b": mb.n, "e_a": ma.e, "e_b": mb.e, "mean_a": ma.mean,
         "mean_b": mb.mean, "var_a": ma.var, "var_b": mb.var,
     }  # fmt: skip
-    if min(ma.n, mb.n) < eligibility.min_base:
-        return _not_tested(name, f"unweighted base below {eligibility.min_base}", **inputs)
-    if min(ma.e, mb.e) < eligibility.min_effective_base:
-        return _not_tested(
-            name, f"effective base below {eligibility.min_effective_base:g}", **inputs
-        )
+    bad = _ineligible(name, ma.n, mb.n, ma.e, mb.e, eligibility, **inputs)
+    if bad is not None:
+        return bad
     va, vb = ma.var / ma.e, mb.var / mb.e
     if method == "welch":
         se2 = va + vb
         if se2 <= 0:
-            return _not_tested(name, "zero variance in both columns", **inputs)
+            return _not_tested(name, "zero_variance", "zero variance in both columns", **inputs)
         df = se2**2 / (va**2 / (ma.e - 1) + vb**2 / (mb.e - 1))
     else:
         sp2 = ((ma.e - 1) * ma.var + (mb.e - 1) * mb.var) / (ma.e + mb.e - 2)
         se2 = sp2 * (1 / ma.e + 1 / mb.e)
         if se2 <= 0:
-            return _not_tested(name, "zero variance in both columns", **inputs)
+            return _not_tested(name, "zero_variance", "zero variance in both columns", **inputs)
         df = ma.e + mb.e - 2
     t = (ma.mean - mb.mean) / math.sqrt(se2)
     return TestResult(
@@ -315,17 +342,17 @@ def nps_test(
             status="unsupported_method",
             method="nps_z",
             reason="columns share respondents; overlap-adjusted NPS test not implemented",
+            code="overlap_unsupported",
         )
     na, va, _, ea = nps_components(score[a], w[a])
     nb, vb, _, eb = nps_components(score[b], w[b])
     inputs = {"nps_a": na, "nps_b": nb, "var_a": va, "var_b": vb, "e_a": ea, "e_b": eb,
               "n_a": int(a.sum()), "n_b": int(b.sum())}  # fmt: skip
-    if min(int(a.sum()), int(b.sum())) < eligibility.min_base:
-        return _not_tested("nps_z", f"unweighted base below {eligibility.min_base}", **inputs)
-    if min(ea, eb) < eligibility.min_effective_base:
-        return _not_tested("nps_z", "effective base below minimum", **inputs)
+    bad = _ineligible("nps_z", int(a.sum()), int(b.sum()), ea, eb, eligibility, **inputs)
+    if bad is not None:
+        return bad
     if va + vb <= 0:
-        return _not_tested("nps_z", "zero variance", **inputs)
+        return _not_tested("nps_z", "zero_variance", "zero variance", **inputs)
     z = (na - nb) / math.sqrt(va + vb)
     return TestResult(
         status="tested",

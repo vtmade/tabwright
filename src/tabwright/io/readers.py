@@ -210,6 +210,15 @@ def _parse_codes(text: str) -> dict[float | str, str]:
     return out
 
 
+CODEBOOK_MEASURE = {
+    "single": Measure.NOMINAL,
+    "multi": Measure.NOMINAL,
+    "scale": Measure.ORDINAL,
+    "nps": Measure.ORDINAL,
+    "numeric": Measure.SCALE,
+}
+
+
 def apply_codebook(ds: Dataset, path: Path) -> Dataset:
     """Overlay a codebook CSV (extract-crosstabs format) onto dataset metadata.
 
@@ -247,10 +256,17 @@ def apply_codebook(ds: Dataset, path: Path) -> Dataset:
                 f"{name}: codebook base condition {cond!r} recorded but not executed; "
                 "restate it as a JSON expression in the spec"
             )
+        miss = _parse_codes(r.get("missing_codes", "") or "")  # e.g. 99=dont_know;98=refused
+        labels = dict(codes or old.value_labels)
+        for k, v in miss.items():
+            labels.setdefault(k, v.replace("_", " ").capitalize())
+        qtype = (r.get("question_type") or "").strip().lower()
         new = old.model_copy(
             update={
                 "label": (r.get("label") or "").strip() or old.label,
-                "value_labels": codes or old.value_labels,
+                "value_labels": labels,
+                "missing_values": tuple(sorted({*old.missing_values, *miss}, key=str)),
+                "measure": CODEBOOK_MEASURE.get(qtype, old.measure),
                 "notes": "; ".join(notes),
             }
         )

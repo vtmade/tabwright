@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 from tabwright.expr import evaluate, parse, to_mask
-from tabwright.io.meta import MRSet, VariableMeta
+from tabwright.io.meta import Measure, MRSet, VariableMeta
 from tabwright.io.readers import Dataset
 from tabwright.rules.findings import Finding, Severity
 from tabwright.spec.models import (
@@ -154,20 +154,27 @@ def prepare(ds: Dataset, spec: TabSpec) -> Context:
         w = pd.to_numeric(work[wname], errors="coerce")
         if (w < 0).any():
             raise TabulationError(f"Weight variable {wname!r} has negative values (DATA-WGT-001)")
-        n_bad = int(w.isna().sum())
-        if n_bad:
+        bad = w.isna() | (w <= 0)
+        if bool(bad.any()):
             findings.append(
                 Finding(
                     rule_id="DATA-WGT-001",
-                    severity=Severity.ERROR,
+                    severity=Severity.WARNING,
                     target=wname,
-                    message=f"{n_bad} respondent(s) have a missing weight; given weight 0",
+                    message=(
+                        f"{int(bad.sum())} respondent(s) with a zero or missing weight are "
+                        "excluded from every base, weighted and unweighted"
+                    ),
+                    details={"zero": int((w == 0).sum()), "missing": int(w.isna().sum())},
                 )
             )
+            log.append({"op": "exclude_invalid_weight", "name": wname, "excluded": int(bad.sum())})
         weights = w.fillna(0.0).astype(float)
+        weight_ok = ~bad
         weighted = True
     else:
         weights = pd.Series(1.0, index=work.index)
+        weight_ok = pd.Series(True, index=work.index)
         weighted = False
 
     # universe
@@ -197,6 +204,7 @@ def prepare(ds: Dataset, spec: TabSpec) -> Context:
             )
     else:
         universe = pd.Series(True, index=work.index)
+    universe = universe & weight_ok
 
     # banner
     columns: list[ColumnInfo] = []
@@ -280,6 +288,29 @@ def pct_cell(ctx: Context, sel: pd.Series, base: pd.Series) -> Cell:
         base_unweighted=int(base.sum()),
         base_weighted=bw,
     )
+
+
+def _fmt_code(c: object) -> str:
+    return str(int(c)) if isinstance(c, float) and c.is_integer() else str(c)
+
+
+def in_codeframe(vm: VariableMeta, vals: pd.Series) -> pd.Series:
+    """True where a non-blank value belongs to the variable's codeframe (DATA-CODE-001).
+
+    Codeframe = labelled codes + declared-missing codes. For ordinal/scale variables labelled only
+    at some points (e.g. 0 and 10 of a 0-10 scale) integers between the lowest and highest
+    labelled substantive codes also belong. Variables with no labels have no codeframe to check.
+    """
+    if not vm.value_labels:
+        return vals.notna()
+    labelled = [norm_code(k) for k in vm.value_labels]
+    ok = vals.isin(labelled) | _declared_missing(vm, vals)
+    if vm.measure in (Measure.ORDINAL, Measure.SCALE):
+        nums = [c for c in labelled if isinstance(c, float) and not vm.is_declared_missing(c)]
+        if nums:
+            v = pd.to_numeric(vals, errors="coerce")
+            ok = ok | ((v >= min(nums)) & (v <= max(nums)) & (v == v.round()))
+    return ok & vals.notna()
 
 
 def _row(
@@ -396,15 +427,41 @@ def _single(ctx: Context, table: Table) -> TableResult:
     blank = vals.isna()
     declared = _declared_missing(vm, vals)
     is_excluded = vals.isin(list(excluded)) & ~blank
+    off_frame = ~blank & ~in_codeframe(vm, vals) & ~is_excluded
 
     eligible = _table_filter(ctx, table) & ~is_excluded
     d = table.base.definition
     if d in (BaseDefinition.TOTAL, BaseDefinition.ASKED):
         base = eligible
     elif d == BaseDefinition.ANSWERING:
-        base = eligible & ~blank
+        base = eligible & ~blank & ~off_frame
     else:  # VALID
-        base = eligible & ~blank & ~declared
+        base = eligible & ~blank & ~declared & ~off_frame
+    n_off = int((eligible & off_frame).sum())
+    if n_off:
+        bad_codes = sorted(set(vals[eligible & off_frame].dropna().unique()), key=str)
+        where = (
+            "shown as an 'Out of codeframe' row"
+            if d
+            in (
+                BaseDefinition.TOTAL,
+                BaseDefinition.ASKED,
+            )
+            else "excluded from the base"
+        )
+        findings.append(
+            Finding(
+                rule_id="DATA-CODE-001",
+                severity=Severity.WARNING,
+                target=table.id,
+                message=(
+                    f"{table.id}: {n_off} respondent(s) have code(s) {bad_codes[:10]} outside the "
+                    f"codeframe of {table.variable}; {where}"
+                ),
+                details={"count": n_off, "codes": [str(c) for c in bad_codes[:50]]},
+            )
+        )
+        notes.append(f"{n_off} respondent(s) with codes outside the codeframe {where}.")
     if excluded:
         notes.append(f"Codes {sorted(excluded, key=str)} excluded from table and base")
 
@@ -419,20 +476,14 @@ def _single(ctx: Context, table: Table) -> TableResult:
             items = [(lbl, cs) for lbl, cs in items if not vm.is_declared_missing(cs[0])]
         items = [(lbl, cs) for lbl, cs in items if cs[0] not in excluded]
         items.sort(key=lambda it: (isinstance(it[1][0], str), it[1][0]))
-        observed = set(vals[base].dropna().unique())
-        labelled = {cs[0] for _, cs in items} | set(vm.value_labels)
-        stray = sorted(observed - labelled, key=str)
-        for code in stray:
-            items.append((f"[code {code}: no label]", [code]))
-        if stray:
-            findings.append(
-                Finding(
-                    rule_id="DATA-CODE-001",
-                    severity=Severity.WARNING,
-                    target=table.id,
-                    message=f"{table.id}: data codes {stray[:10]} have no label; shown as rows",
-                )
-            )
+        observed = set(vals[base & ~off_frame].dropna().unique())
+        labelled = {cs[0] for _, cs in items} | {norm_code(k) for k in vm.value_labels}
+        if d == BaseDefinition.VALID:
+            observed = {v for v in observed if not vm.is_declared_missing(v)}
+        interior = sorted(observed - labelled, key=str)  # unlabelled points inside a scale
+        for code in interior:
+            items.append((_fmt_code(code), [code]))
+        items.sort(key=lambda it: (isinstance(it[1][0], str), it[1][0]))
         if not items:
             raise TabulationError(
                 f"{table.id}: no value labels for {table.variable}; give explicit rows"
@@ -443,10 +494,12 @@ def _single(ctx: Context, table: Table) -> TableResult:
     for i, (label, codes) in enumerate(items):
         sel = vals.isin(codes)
         covered.update(codes)
-        response_rows.append(_row(ctx, f"r{i + 1}", label, RowType.RESPONSE, sel, bases, codes))
+        dk = all(vm.is_declared_missing(c) for c in codes)  # DK/refused: shown, not tested
+        r = _row(ctx, f"r{i + 1}", label, RowType.RESPONSE, sel, bases, codes, in_family=not dk)
+        response_rows.append(r.model_copy(update={"testable": not dk}) if dk else r)
 
     if table.rows is not None:
-        observed = set(vals[base].dropna().unique())
+        observed = set(vals[base & ~off_frame].dropna().unique())
         drop = set(excluded)
         if d == BaseDefinition.VALID:
             drop |= {v for v in observed if vm.is_declared_missing(v)}
@@ -475,6 +528,18 @@ def _single(ctx: Context, table: Table) -> TableResult:
                 "Not answered",
                 RowType.NOT_ANSWERED,
                 blank,
+                bases,
+                in_family=False,
+            )
+        )
+    if d in (BaseDefinition.TOTAL, BaseDefinition.ASKED) and n_off:
+        rows.append(
+            _row(
+                ctx,
+                "off_frame",
+                "Out of codeframe",
+                RowType.NOT_ANSWERED,
+                off_frame,
                 bases,
                 in_family=False,
             )

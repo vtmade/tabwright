@@ -9,7 +9,9 @@ confidence levels uppercase marks the stricter level (K11).
 from __future__ import annotations
 
 import itertools
+import math
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -54,10 +56,10 @@ def apply_significance(
     ctx: Context,
     sig: Significance,
     result: TableResult,
-    skip_groups: dict[str, str] | None = None,
+    circular: Callable[[Row, str, str], str | None] | None = None,
 ) -> TableResult:
-    """skip_groups: banner group id -> reason; those pairs are recorded as not tested."""
-    skip = skip_groups or {}
+    """circular(row, col_a, col_b) -> reason when a column is defined by the row's own variable;
+    such pairs are recorded as not tested (code 'circular')."""
     if not sig.enabled:
         return result
     elig = Eligibility(min_base=sig.min_base, min_effective_base=float(sig.min_base))
@@ -74,15 +76,16 @@ def apply_significance(
         rd = ctx.row_data.get((result.table_id, row.id))
         if rd is None or row.value_type not in TESTABLE_VALUE_TYPES:
             continue
-        if row.row_type == RowType.NOT_ANSWERED:
+        if row.row_type == RowType.NOT_ANSWERED or not row.testable:
             continue
         if row.value_type == "mean" and row.id != "stat_mean":
             continue
         for gid, cols in groups.items():
             for a, b in itertools.combinations(cols, 2):
+                why = circular(row, a, b) if circular else None
                 res = (
-                    TestResult(status="not_tested", method="none", reason=skip[gid])
-                    if gid in skip
+                    TestResult(status="not_tested", method="none", reason=why, code="circular")
+                    if why
                     else _test(rd, w, a, b, sig, elig)
                 )
                 pairs.append(_Pair(row.id, gid, a, b, res, row.in_test_family))
@@ -192,6 +195,7 @@ def _decorate(
         update={
             "rows": [_flag_low(r, sig.low_base_flag) for r in new_rows],
             "notes": notes,
+            "tests": [_record(p) for p in pairs],
             "rules_applied": sorted(
                 set(result.rules_applied)
                 | {
@@ -220,6 +224,37 @@ def _letter(q: float, levels: list[float], letter: str) -> str:
 
 def _letter_key(s: str) -> tuple[int, str]:
     return (len(s), s.upper())
+
+
+def _num(v: object) -> float | int | None:
+    if isinstance(v, bool) or v is None:
+        return None if v is None else int(v)
+    if isinstance(v, int | float):
+        f = float(v)
+        return None if math.isnan(f) or math.isinf(f) else v
+    return None
+
+
+def _record(p: _Pair) -> dict[str, object]:
+    """One pairwise comparison, kept in the result for audit and benchmark comparison."""
+    r = p.result
+    return {
+        "row": p.row_id,
+        "group": p.group,
+        "col_a": p.a,
+        "col_b": p.b,
+        "status": r.status,
+        "code": r.code,
+        "reason": r.reason,
+        "method": r.method,
+        "statistic": _num(r.statistic),
+        "df": _num(r.df),
+        "p_raw": _num(r.pvalue),
+        "p_adj": _num(p.p_adj),
+        "estimate_a": _num(r.estimate_a),
+        "estimate_b": _num(r.estimate_b),
+        "inputs": {k: _num(v) for k, v in r.inputs.items()},
+    }
 
 
 def _flag_low(row: Row, threshold: int) -> Row:
