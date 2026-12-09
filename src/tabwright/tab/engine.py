@@ -89,6 +89,15 @@ def _values(s: pd.Series) -> pd.Series:
     return out.mask(blank)
 
 
+@dataclass(frozen=True)
+class RowData:
+    """Respondent-level inputs behind a row, kept so tests run on respondents, not cells."""
+
+    kind: str  # "proportion" | "mean" | "nps"
+    values: pd.Series  # bool selection (proportion) or numeric values (mean, nps)
+    bases: dict[str, pd.Series]  # column id -> bool mask of the respondents in that cell's base
+
+
 @dataclass
 class Context:
     df: pd.DataFrame  # working frame: raw columns plus derived variables (raw df untouched)
@@ -101,6 +110,8 @@ class Context:
     mr_sets: dict[str, MRSet]
     findings: list[Finding] = field(default_factory=list)
     transform_log: list[dict[str, Any]] = field(default_factory=list)
+    current_table: str = ""
+    row_data: dict[tuple[str, str], RowData] = field(default_factory=dict)
 
 
 # ----------------------------------------------------------------------- context
@@ -282,6 +293,7 @@ def _row(
     indent: int = 0,
     in_family: bool = True,
 ) -> Row:
+    ctx.row_data[(ctx.current_table, rid)] = RowData("proportion", sel, bases)
     return Row(
         id=rid,
         label=label,
@@ -298,6 +310,7 @@ def _row(
 
 
 def tabulate(ctx: Context, table: Table) -> TableResult:
+    ctx.current_table = table.id
     if table.kind == TableKind.SINGLE:
         return _single(ctx, table)
     if table.kind == TableKind.MULTI:
@@ -722,6 +735,7 @@ def _nps(ctx: Context, table: Table) -> TableResult:
         _row(ctx, "passives", "Passives (7-8)", RowType.RESPONSE, pas, bases, [7, 8]),
         _row(ctx, "detractors", "Detractors (0-6)", RowType.RESPONSE, det, bases, list(range(7))),
     ]
+    ctx.row_data[(table.id, "nps")] = RowData("nps", score, bases)
     cells = {}
     for cid in bases:
         p, dd = rows[0].cells[cid].value, rows[2].cells[cid].value
