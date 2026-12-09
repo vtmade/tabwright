@@ -1,0 +1,36 @@
+{
+ "attack_id": "ADV-42",
+ "category": "test_settings",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q5",
+    "base": {
+     "definition": "valid"
+    },
+    "statistic": "mean",
+    "banner": "bought"
+   }
+  ]
+ },
+ "expected": {
+  "severity": "unsupported_method",
+  "behaviour": "mean test between overlapping MR columns",
+  "rules": [
+   "STAT-R13",
+   "research_gaps"
+  ],
+  "must_not": [
+   "independent Welch test"
+  ]
+ }
+}

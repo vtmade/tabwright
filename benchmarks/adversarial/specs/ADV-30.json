@@ -1,0 +1,49 @@
+{
+ "attack_id": "ADV-30",
+ "category": "nps_misuse",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q4",
+    "statistic": "nps",
+    "base": {
+     "definition": "valid"
+    },
+    "nps_mapping": {
+     "promoters": [
+      9,
+      10
+     ],
+     "detractors": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "nps_mapping leaves code 6 unassigned (neither passive nor detractor). Mapping must partition the valid codes; any override is footnoted",
+  "rules": [
+   "METH-R15"
+  ],
+  "must_not": [
+   "drop code-6 respondents from the NPS base silently"
+  ]
+ },
+ "note": "Partition check is not stated in METH-R15: rule gap."
+}

@@ -1,0 +1,43 @@
+{
+ "attack_id": "ADV-21",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid",
+     "filter": {
+      "in": [
+       {
+        "var": "Q1"
+       },
+       {
+        "var": "Q2"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "the `in` list must be literal codes, not an expression (type error caught at validation)",
+  "rules": [
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "crash with a traceback"
+  ]
+ }
+}

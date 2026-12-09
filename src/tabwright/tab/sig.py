@@ -1,8 +1,8 @@
 """Assign significance letters to a table result.
 
 Pairwise tests between columns of the same banner group, on respondent-level data kept by the
-engine (RowData). Correction family default: each row within each banner group (STAT-R16, K8).
-Letters: the lower column's letter goes in the higher column's cell (REP-R10, STAT-R19); with two
+engine (RowData). Correction family default: each row within each banner group (STAT-MC-001, K8).
+Letters: the lower column's letter goes in the higher column's cell (RPT-LET-001); with two
 confidence levels uppercase marks the stricter level (K11).
 """
 
@@ -194,7 +194,14 @@ def _decorate(
             "notes": notes,
             "rules_applied": sorted(
                 set(result.rules_applied)
-                | {"STAT-R03", "STAT-R04", "STAT-R06", "STAT-R16", "STAT-R18", "REP-R10"}
+                | {
+                    "STAT-WGT-002",
+                    "STAT-PROP-001",
+                    "STAT-OVL-001",
+                    "STAT-MC-001",
+                    "STAT-ELIG-001",
+                    "RPT-LET-001",
+                }
             ),
         }
     )

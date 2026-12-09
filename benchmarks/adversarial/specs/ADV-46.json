@@ -1,0 +1,22 @@
+{
+ "attack_id": "ADV-46",
+ "category": "disclosure",
+ "target": "profile",
+ "fragment": {
+  "profile": {
+   "extends": "default",
+   "colour_scheme": "rainbow",
+   "unknown_key": true
+  }
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "unknown profile keys",
+  "rules": [
+   "REP-R02"
+  ],
+  "must_not": [
+   "ignore unknown keys"
+  ]
+ }
+}

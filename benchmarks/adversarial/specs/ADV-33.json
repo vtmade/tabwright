@@ -1,0 +1,33 @@
+{
+ "attack_id": "ADV-33",
+ "category": "funnel",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_c_hostile_ingest/data.csv",
+  "funnel": {
+   "brand": "X",
+   "stages": [
+    "aware_X",
+    "consider_X",
+    "use_X"
+   ],
+   "stage_base": "previous_stage",
+   "nested": true
+  }
+ },
+ "expected": {
+  "severity": "INFO + footnote",
+  "behaviour": "declared nested but 3 consider-without-aware and 2 use-without-consider respondents (see study C expected.json): nesting diagnostic printed; violators excluded from the later stage; counts footnoted",
+  "rules": [
+   "METH-R17",
+   "METH-R18"
+  ],
+  "must_not": [
+   "conversion ratio > 100%",
+   "silent exclusion with no footnote"
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "attack_id": "ADV-08",
+ "category": "wrong_base",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q2",
+    "base": {
+     "definition": "valid",
+     "filter": {
+      "in": [
+       {
+        "var": "Q1"
+       },
+       [
+        4,
+        99
+       ]
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "WARNING",
+  "behaviour": "filter is the complement of Q2's routing: base is (almost) only routing violators; profiling reports routing check and the zero/near-zero base",
+  "rules": [
+   "QDATA-R18"
+  ],
+  "must_not": [
+   "present a table of routing violators as if it were the asked base without a finding"
+  ]
+ }
+}

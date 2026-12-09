@@ -1,0 +1,35 @@
+{
+ "attack_id": "ADV-17",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "include": "file:///etc/passwd",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "file include not allowed",
+  "rules": [
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "open the file",
+   "echo its contents"
+  ]
+ }
+}

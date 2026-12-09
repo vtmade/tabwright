@@ -1,9 +1,9 @@
 """Excel tab book from TableResults + a reporting profile.
 
 The renderer performs no arithmetic on survey values: it only places numbers that the engine
-computed and formats them (REP-R01). Text is written with write_string so labels starting with
-'=' can never become formulas (PLUG security, REP-R11). Created date comes from the run manifest so
-reruns give identical files (REP-R28).
+computed and formats them (RPT-REND-001). Text is written with write_string so labels starting with
+'=' can never become formulas (PLUG security, RPT-XLS-001). Created date comes from the run manifest so
+reruns give identical files (RPT-DET-001).
 """
 
 from __future__ import annotations

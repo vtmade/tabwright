@@ -1,0 +1,46 @@
+{
+ "attack_id": "ADV-05",
+ "category": "invented_net_code",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid"
+    },
+    "nets": [
+     {
+      "label": "Any",
+      "codes": [
+       1,
+       2,
+       3,
+       77
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "net references code 77 not in Q1's codeframe",
+  "rules": [
+   "DP-R04",
+   "METH-R23 (explicit codes)"
+  ],
+  "must_not": [
+   "ignore 77 silently"
+  ]
+ },
+ "note": "Rule gap: no requirement says what a net with an unknown code does. ERROR recommended."
+}

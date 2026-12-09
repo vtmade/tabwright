@@ -1,0 +1,28 @@
+{
+ "attack_id": "ADV-37",
+ "category": "weights",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "design": {
+   "strata": "region",
+   "clusters": "psu"
+  }
+ },
+ "expected": {
+  "severity": "unsupported_method",
+  "behaviour": "every variance-based statistic returns unsupported_method",
+  "rules": [
+   "STAT-R20"
+  ],
+  "must_not": [
+   "fall back to Kish silently"
+  ]
+ }
+}

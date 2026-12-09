@@ -1,0 +1,28 @@
+{
+ "attack_id": "ADV-36",
+ "category": "weights",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tests": {
+   "weighted_base": "weighted_count"
+  }
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "weighted count as test n is not an option",
+  "rules": [
+   "STAT-R03",
+   "K3"
+  ],
+  "must_not": [
+   "accept it"
+  ]
+ }
+}

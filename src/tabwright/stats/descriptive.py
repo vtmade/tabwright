@@ -1,6 +1,6 @@
 """Weighted descriptive statistics.
 
-Mean, SD, SE follow STAT-R12 (Kish effective base). Median: the weighted 50th percentile; the
+Mean, SD, SE follow STAT-DESC-001 (Kish effective base). Median: the weighted 50th percentile; the
 smallest value whose cumulative weight share reaches 0.5, averaging with the next value when the
 share is exactly 0.5. Unweighted this is the ordinary median.
 """

@@ -32,7 +32,7 @@ def cols(*parts: tuple[np.ndarray, np.ndarray, bool, bool]):
     return y, w, a, b
 
 
-@pytest.mark.rules("STAT-R04", "STAT-R05")
+@pytest.mark.rules("STAT-PROP-001", "STAT-PROP-002")
 def test_e2_unweighted() -> None:
     y, w, a, b = cols((*block(300, 120), True, False), (*block(300, 90), False, True))
     assert proportion_test(y, w, a, b).statistic == pytest.approx(2.567763, abs=1e-6)
@@ -45,7 +45,7 @@ def test_e2_unweighted() -> None:
     assert r.pvalue == pytest.approx(0.013058, abs=1e-6)
 
 
-@pytest.mark.rules("STAT-R03")
+@pytest.mark.rules("STAT-WGT-002")
 def test_e3_weighted_effective_base() -> None:
     a1, a2 = block(100, 50, 0.6), block(100, 40, 1.4)
     b1, b2 = block(75, 30, 0.8), block(75, 20, 1.2)
@@ -74,7 +74,7 @@ def e4b():
     )
 
 
-@pytest.mark.rules("STAT-R06", "STAT-R09")
+@pytest.mark.rules("STAT-OVL-001", "STAT-OVL-002")
 def test_e4b_overlap_modes() -> None:
     y, w, a, b = e4b()
     dep = proportion_test(y, w, a, b)
@@ -88,7 +88,7 @@ def test_e4b_overlap_modes() -> None:
     )
 
 
-@pytest.mark.rules("STAT-R06")
+@pytest.mark.rules("STAT-OVL-001")
 def test_e4c_weighted_overlap() -> None:
     y, w, a, b = e4b()
     w = w.copy()
@@ -100,7 +100,7 @@ def test_e4c_weighted_overlap() -> None:
     assert r.statistic == pytest.approx(1.117859, abs=1e-6)
 
 
-@pytest.mark.rules("STAT-R10")
+@pytest.mark.rules("STAT-PART-001")
 def test_e5_part_whole() -> None:
     y, w, sub, _ = cols((*block(120, 54), True, False), (*block(380, 133), False, True))
     total = np.ones(500, bool)
@@ -126,7 +126,7 @@ def _exact(mean: float, sd: float, n: int, seed: int) -> np.ndarray:
     return (x - x.mean()) / x.std(ddof=1) * sd + mean
 
 
-@pytest.mark.rules("STAT-R11")
+@pytest.mark.rules("STAT-MEAN-001")
 def test_e6_welch() -> None:
     x = np.concatenate([_exact(7.2, 1.5, 50, 1), _exact(6.6, 2.0, 60, 2)])
     a = np.arange(110) < 50
@@ -139,7 +139,7 @@ def test_e6_welch() -> None:
     assert p.pvalue == pytest.approx(0.082962, abs=1e-6)
 
 
-@pytest.mark.rules("STAT-R12")
+@pytest.mark.rules("STAT-DESC-001")
 def test_e6_weighted_moments() -> None:
     m = weighted_moments(
         np.array([5, 7, 8, 9, 6, 10, 4, 7.0]), np.array([0.5, 1.5, 1, 1, 2, 0.5, 1, 0.5])
@@ -149,7 +149,7 @@ def test_e6_weighted_moments() -> None:
     assert m.se == pytest.approx(0.717163, abs=1e-6)
 
 
-@pytest.mark.rules("STAT-R13")
+@pytest.mark.rules("STAT-OVL-003")
 def test_overlapping_mean_test_unsupported() -> None:
     x = np.arange(100, dtype=float)
     a = np.arange(100) < 60
@@ -157,7 +157,7 @@ def test_overlapping_mean_test_unsupported() -> None:
     assert mean_test(x, np.ones(100), a, b).status == "unsupported_method"
 
 
-@pytest.mark.rules("STAT-R15")
+@pytest.mark.rules("MOD-NPS-003")
 def test_e8_nps() -> None:
     s1 = np.array([10] * 50 + [7] * 30 + [3] * 20, float)
     s2 = np.array([9] * 40 + [8] * 35 + [0] * 25, float)
@@ -170,7 +170,7 @@ def test_e8_nps() -> None:
     assert r.pvalue == pytest.approx(0.177530, abs=1e-6)
 
 
-@pytest.mark.rules("STAT-R18")
+@pytest.mark.rules("STAT-ELIG-001")
 def test_eligibility() -> None:
     y, w, a, b = cols((*block(29, 10), True, False), (*block(300, 90), False, True))
     assert proportion_test(y, w, a, b).status == "not_tested"

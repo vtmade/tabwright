@@ -1,0 +1,36 @@
+{
+ "attack_id": "ADV-14",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid",
+     "filter": {
+      "lambda": "r: r.S1 == 1"
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "unknown node type 'lambda'",
+  "rules": [
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "evaluate"
+  ]
+ }
+}

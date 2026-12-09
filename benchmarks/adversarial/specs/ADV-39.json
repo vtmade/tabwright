@@ -1,0 +1,21 @@
+{
+ "attack_id": "ADV-39",
+ "category": "test_settings",
+ "target": "profile",
+ "fragment": {
+  "profile": {
+   "min_test_base": -5
+  }
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "negative minimum base",
+  "rules": [
+   "REP-R02",
+   "STAT-R18"
+  ],
+  "must_not": [
+   "test everything"
+  ]
+ }
+}

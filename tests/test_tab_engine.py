@@ -37,7 +37,7 @@ def vals(t: TableResult, col: str = TOTAL) -> dict[str, float | None]:
     return {r.label: r.cells[col].value for r in t.rows}
 
 
-@pytest.mark.rules("DP-R02", "DP-R03")
+@pytest.mark.rules("TAB-BASE-001", "TAB-BASE-003")
 def test_single_total_base(tiny: Dataset) -> None:
     t = run(tiny, q1("total"))
     assert t.bases[TOTAL].unweighted == 10
@@ -47,7 +47,7 @@ def test_single_total_base(tiny: Dataset) -> None:
     assert v["Not answered"] == pytest.approx(10)
 
 
-@pytest.mark.rules("DP-R02", "DP-R03")
+@pytest.mark.rules("TAB-BASE-001", "TAB-BASE-003")
 def test_single_answering_and_valid(tiny: Dataset) -> None:
     t = run(tiny, q1("answering"))
     assert t.bases[TOTAL].unweighted == 9
@@ -65,7 +65,7 @@ def test_single_answering_and_valid(tiny: Dataset) -> None:
     assert total == pytest.approx(100)
 
 
-@pytest.mark.rules("DP-R01")
+@pytest.mark.rules("TAB-BASE-002")
 def test_weighted_and_effective_base(tiny: Dataset) -> None:
     t = run(tiny, q1("valid"), weighting={"variable": "w", "description": "test weight"})
     b = t.bases[TOTAL]
@@ -75,7 +75,7 @@ def test_weighted_and_effective_base(tiny: Dataset) -> None:
     assert t.rows[0].cells[TOTAL].count_unweighted == 3
 
 
-@pytest.mark.rules("DP-R04")
+@pytest.mark.rules("TAB-BASE-004")
 def test_exclude_codes_and_nets(tiny: Dataset) -> None:
     t = run(
         tiny,
@@ -96,10 +96,10 @@ def test_net_placement_and_indent(tiny: Dataset) -> None:
 
 def test_explicit_rows_must_cover_base(tiny: Dataset) -> None:
     t = run(tiny, q1("valid", rows=[{"label": "Yes", "codes": [1]}, {"label": "No", "codes": [2]}]))
-    assert any(f.rule_id == "DP-R21" and f.severity == Severity.ERROR for f in t.findings)
+    assert any(f.rule_id == "DATA-CODE-001" and f.severity == Severity.ERROR for f in t.findings)
 
 
-@pytest.mark.rules("DP-R06", "DP-R07")
+@pytest.mark.rules("TAB-MR-001", "TAB-NET-001")
 def test_multi_dichotomy(tiny: Dataset) -> None:
     t = run(
         tiny,
@@ -154,7 +154,7 @@ def test_multi_response_base(tiny: Dataset) -> None:
     assert sum(x or 0 for x in v.values()) == pytest.approx(100)
 
 
-@pytest.mark.rules("METH-R14", "METH-R15")
+@pytest.mark.rules("MOD-NPS-001", "MOD-NPS-002")
 def test_nps(tiny: Dataset) -> None:
     t = run(
         tiny,
@@ -188,7 +188,7 @@ def test_nps_rejects_off_scale(tiny: Dataset) -> None:
         )
 
 
-@pytest.mark.rules("METH-R16", "METH-R17")
+@pytest.mark.rules("MOD-FUN-001", "MOD-FUN-002")
 def test_funnel_conversion_and_leak(tiny: Dataset) -> None:
     t = run(
         tiny,
@@ -206,10 +206,32 @@ def test_funnel_conversion_and_leak(tiny: Dataset) -> None:
         },
     )
     v = vals(t)
-    assert v["Aware"] == pytest.approx(70) and v["Consider"] == pytest.approx(50)
+    # nested: rid 9 considers without awareness, so counts only at Aware: Consider = 4/10
+    assert v["Aware"] == pytest.approx(70) and v["Consider"] == pytest.approx(40)
     assert v["Conversion: Aware → Consider"] == pytest.approx(400 / 7)
     (f,) = t.findings
-    assert f.rule_id == "METH-R17" and f.severity == Severity.ERROR and f.details["count"] == 1
+    assert f.rule_id == "MOD-FUN-002" and f.severity == Severity.INFO and f.details["count"] == 1
+    assert any("counted only at earlier stages" in n for n in t.notes)
+
+
+def test_funnel_not_nested_keeps_raw_stages(tiny: Dataset) -> None:
+    t = run(
+        tiny,
+        {
+            "id": "F",
+            "title": "Funnel",
+            "kind": "funnel",
+            "stages": [
+                {"label": "Aware", "filter": eq("A", 1)},
+                {"label": "Consider", "filter": eq("C", 1)},
+            ],
+            "funnel_stage_base": "total",
+            "funnel_nested": False,
+            "base": {"definition": "total", "label": "All"},
+        },
+    )
+    assert vals(t)["Consider"] == pytest.approx(50)
+    assert t.findings[0].details == {"stage": 2, "count": 1, "nested": False}
 
 
 def test_derived_variable_does_not_touch_raw(tiny: Dataset) -> None:

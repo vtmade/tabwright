@@ -1,0 +1,33 @@
+{
+ "attack_id": "ADV-29",
+ "category": "nps_misuse",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_c_hostile_ingest/data.csv",
+  "codebook": "benchmarks/synthetic/study_c_hostile_ingest/codebook.csv",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q4",
+    "statistic": "nps",
+    "base": {
+     "definition": "valid"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "BLOCKER",
+  "behaviour": "Q4 is coded 1-10: not exactly 0..10 and no nps_mapping",
+  "rules": [
+   "METH-R15"
+  ],
+  "must_not": [
+   "treat 1 as 0",
+   "treat 1-6 as detractors silently"
+  ]
+ }
+}

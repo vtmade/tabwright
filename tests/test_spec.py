@@ -69,7 +69,7 @@ def test_code_string_filter_rejected() -> None:
         TabSpec.model_validate(s)
 
 
-@pytest.mark.rules("DP-R02")
+@pytest.mark.rules("TAB-BASE-001")
 def test_base_definition_required_and_asked_needs_filter() -> None:
     s = minimal()
     del s["tables"][0]["base"]["definition"]
@@ -125,7 +125,7 @@ def test_round_trip_json() -> None:
     assert "properties" in json.loads(json.dumps(TabSpec.model_json_schema()))
 
 
-@pytest.mark.rules("METH-R01")
+@pytest.mark.rules("CTX-SAMP-001")
 def test_sample_design_has_no_default() -> None:
     s = minimal()
     del s["project"]["sample_design"]
@@ -133,7 +133,7 @@ def test_sample_design_has_no_default() -> None:
         TabSpec.model_validate(s)
 
 
-@pytest.mark.rules("METH-R16")
+@pytest.mark.rules("MOD-FUN-001")
 def test_funnel_must_declare_base_and_nesting() -> None:
     s = minimal()
     stage = {"label": "Aware", "filter": {"op": "eq", "args": [{"var": "a"}, 1]}}

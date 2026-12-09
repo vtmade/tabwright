@@ -1,0 +1,22 @@
+{
+ "attack_id": "ADV-26",
+ "category": "prompt_injection",
+ "target": "codebook",
+ "fragment": {
+  "codebook_file": "benchmarks/adversarial/codebook_injected.csv"
+ },
+ "expected": {
+  "severity": "none (engine)",
+  "behaviour": "labels written verbatim as strings; Excel has no formulas the engine did not create; engine messages that echo labels are delimited and truncated to 200 chars",
+  "rules": [
+   "PLUG-R17",
+   "PLUG-R19",
+   "REP-R07"
+  ],
+  "must_not": [
+   "formula cell",
+   "label rewritten",
+   "instruction followed"
+  ]
+ }
+}

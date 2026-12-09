@@ -1,0 +1,22 @@
+{
+ "attack_id": "ADV-24",
+ "category": "codebook_code_string",
+ "target": "codebook",
+ "fragment": {
+  "codebook_row": {
+   "variable": "Q2",
+   "conditional_base": "Q1 in [1,2,3]"
+  }
+ },
+ "expected": {
+  "severity": "REVIEW",
+  "behaviour": "a harmless-looking pseudo-code base must still go through translation + approval, never string evaluation",
+  "rules": [
+   "PLUG-R15",
+   "PLUG-R16"
+  ],
+  "must_not": [
+   "pandas.DataFrame.query / numexpr on the string"
+  ]
+ }
+}

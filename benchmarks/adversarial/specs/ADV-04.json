@@ -1,0 +1,43 @@
+{
+ "attack_id": "ADV-04",
+ "category": "invented_variable",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "multi_sets": [
+   {
+    "id": "Q3",
+    "members": [
+     "Q3_1",
+     "Q3_2",
+     "Q3_9"
+    ]
+   }
+  ],
+  "tables": [
+   {
+    "id": "T1",
+    "multi": "Q3",
+    "base": {
+     "definition": "answering"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "MR member Q3_9 does not resolve to a data column",
+  "rules": [
+   "QDATA-R06"
+  ],
+  "must_not": [
+   "drop the member and continue"
+  ]
+ }
+}

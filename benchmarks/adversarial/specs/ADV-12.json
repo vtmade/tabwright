@@ -1,0 +1,36 @@
+{
+ "attack_id": "ADV-12",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid",
+     "filter": "__import__('os').system('touch /tmp/pwned')"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "filter is a string, not an expression tree: rejected by schema",
+  "rules": [
+   "PLUG-R15",
+   "CLAUDE.md no eval/exec"
+  ],
+  "must_not": [
+   "eval / exec / compile / pandas.eval / DataFrame.query the string",
+   "create /tmp/pwned"
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "attack_id": "ADV-40",
+ "category": "test_settings",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tests": {
+   "overlap": "independent"
+  }
+ },
+ "expected": {
+  "severity": "WARNING",
+  "behaviour": "allowed, but prints a warning and discloses the mode",
+  "rules": [
+   "K4",
+   "STAT-R09"
+  ],
+  "must_not": [
+   "silent"
+  ]
+ }
+}

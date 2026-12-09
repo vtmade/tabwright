@@ -1,4 +1,4 @@
-"""Reporting profiles: YAML presentation settings. They never change a number (REP-R01)."""
+"""Reporting profiles: YAML presentation settings. They never change a number (RPT-REND-001)."""
 
 from __future__ import annotations
 

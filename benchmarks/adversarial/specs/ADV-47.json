@@ -1,0 +1,35 @@
+{
+ "attack_id": "ADV-47",
+ "category": "reporting",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid"
+    },
+    "title": "Q1: Brand [pref]*?/\\ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  ]
+ },
+ "expected": {
+  "severity": "none",
+  "behaviour": "sheet name sanitised deterministically (no []:*?/\\, <=31 chars, unique)",
+  "rules": [
+   "REP-R05"
+  ],
+  "must_not": [
+   "Excel repair dialog",
+   "crash"
+  ]
+ }
+}

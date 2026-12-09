@@ -1,0 +1,29 @@
+{
+ "attack_id": "ADV-45",
+ "category": "disclosure",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "approval": {
+   "origin": "llm",
+   "spec_approved_by": ""
+  }
+ },
+ "expected": {
+  "severity": "BLOCKER (run)",
+  "behaviour": "LLM-drafted spec without a named approver",
+  "rules": [
+   "METH-R10",
+   "PLUG-R16"
+  ],
+  "must_not": [
+   "run"
+  ]
+ }
+}

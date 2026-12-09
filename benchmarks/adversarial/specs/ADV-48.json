@@ -1,0 +1,28 @@
+{
+ "attack_id": "ADV-48",
+ "category": "disclosure",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "labels": {
+   "precision": "margin of error +/- 3%"
+  }
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "'margin of error' text on a non-probability sample",
+  "rules": [
+   "METH-R02",
+   "REP-R23"
+  ],
+  "must_not": [
+   "print it"
+  ]
+ }
+}

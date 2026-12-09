@@ -1,0 +1,34 @@
+{
+ "attack_id": "ADV-31",
+ "category": "nps_misuse",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q4",
+    "statistic": "nps",
+    "base": {
+     "definition": "answering"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR or WARNING",
+  "behaviour": "NPS with an 'answering' base would keep DK=99 in the denominator; METH-R14 says declared non-substantive codes are excluded from the NPS denominator",
+  "rules": [
+   "METH-R14"
+  ],
+  "must_not": [
+   "NPS denominator including DK"
+  ]
+ }
+}

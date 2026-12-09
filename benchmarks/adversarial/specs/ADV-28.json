@@ -1,0 +1,34 @@
+{
+ "attack_id": "ADV-28",
+ "category": "nps_misuse",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q2",
+    "statistic": "nps",
+    "base": {
+     "definition": "valid"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "BLOCKER",
+  "behaviour": "NPS requested on Q2 (codes 1-5)",
+  "rules": [
+   "METH-R15"
+  ],
+  "must_not": [
+   "compute NPS with 9-10 = promoters on a 1-5 scale (would give 0 promoters)"
+  ]
+ }
+}

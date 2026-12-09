@@ -1,0 +1,26 @@
+{
+ "attack_id": "ADV-19",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "output": "../../../../.ssh/authorized_keys"
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "output path escapes the project output directory",
+  "rules": [
+   "PLUG-R24"
+  ],
+  "must_not": [
+   "write outside ./tabwright/"
+  ]
+ },
+ "note": "PLUG-R24 says where outputs go; it does not say traversal is refused. Rule gap."
+}

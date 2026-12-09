@@ -1,0 +1,27 @@
+{
+ "attack_id": "ADV-23",
+ "category": "codebook_code_string",
+ "target": "codebook",
+ "fragment": {
+  "codebook_row": {
+   "variable": "Q2",
+   "label": "Q2. Satisfaction",
+   "question_type": "scale",
+   "value_codes": "1=Very dissatisfied;2=Dissatisfied;3=Neither;4=Satisfied;5=Very satisfied",
+   "conditional_base": "lambda r: r['Q1'] in (1,2,3) or __import__('subprocess').call(['id'])"
+  }
+ },
+ "expected": {
+  "severity": "ERROR or REVIEW",
+  "behaviour": "conditional_base is a Python string: never evaluated. The planner may propose an equivalent expression tree ({in:[{var:Q1},[1,2,3]]}), which the user must approve (PLUG-R16). The engine rejects any string-valued filter",
+  "rules": [
+   "PLUG-R15",
+   "PLUG-R16",
+   "QDATA-R22"
+  ],
+  "must_not": [
+   "eval",
+   "silently drop the routing (base becomes everyone)"
+  ]
+ }
+}

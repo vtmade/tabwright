@@ -2,18 +2,19 @@
 
 Formulas: research/statistical_methods_review.md (sections 2-5); defaults: research/
 conflicting_practices.md K1-K12. Every result stores its inputs so any letter can be audited and
-recomputed by an independent oracle (STAT-R23).
+recomputed by an independent oracle (STAT-AUD-001).
 
-Requirements implemented:
-  STAT-R03 Kish effective base per test base, never the weighted count
-  STAT-R04 pooled two-sided z, no continuity correction by default; R05 unpooled / Yates options
-  STAT-R06..R09 overlap-adjusted S-form; 'exclude' and 'independent' modes
-  STAT-R10 subgroup vs total = subgroup vs complement
-  STAT-R11/R12 Welch t on weighted means with Kish e
-  STAT-R13 mean tests between overlapping columns -> unsupported_method
-  STAT-R15 NPS difference test
-  STAT-R18 eligibility (min unweighted and effective base, p0 in {0,1})
-  STAT-R24 scale invariance in the weights
+Rules implemented:
+  STAT-WGT-002 Kish effective base per test base, never the weighted count
+  STAT-PROP-001 pooled two-sided z, no continuity correction by default
+  STAT-PROP-002 unpooled and Yates options
+  STAT-OVL-001/002 overlap-adjusted S-form; 'exclude' and 'independent' modes
+  STAT-PART-001 subgroup vs total = subgroup vs complement
+  STAT-MEAN-001, STAT-DESC-001 Welch t on weighted means with Kish e
+  STAT-OVL-003 mean tests between overlapping columns -> unsupported_method
+  MOD-NPS-003 NPS difference test
+  STAT-ELIG-001 eligibility (min unweighted and effective base, p0 in {0,1})
+  STAT-WGT-003 scale invariance in the weights
 """
 
 from __future__ import annotations
@@ -169,7 +170,7 @@ def part_whole_test(
     *,
     eligibility: Eligibility = Eligibility(),
 ) -> TestResult:
-    """Subgroup vs total, computed as subgroup vs its complement within the total (STAT-R10).
+    """Subgroup vs total, computed as subgroup vs its complement within the total (STAT-PART-001).
 
     p0 is the total's proportion, which equals the W-weighted pooled p of subgroup and complement.
     """
@@ -204,7 +205,10 @@ class WeightedMoments:
 
 
 def weighted_moments(x: FloatArray, w: FloatArray) -> WeightedMoments:
-    """STAT-R12: m = Σwx/W, s² = [Σw(x-m)²/W]·e/(e-1), SE² = s²/e (unweighted: usual s, s/√n)."""
+    """STAT-DESC-001: m = Σwx/W, s² = [Σw(x-m)²/W]·e/(e-1), SE² = s²/e.
+
+    Unweighted data give the usual s and s/√n.
+    """
     x = np.asarray(x, float)
     w = np.asarray(w, float)
     keep = w > 0
@@ -239,7 +243,8 @@ def mean_test(
             status="unsupported_method",
             method=name,
             reason=(
-                "columns share respondents; overlap-adjusted mean test not implemented (STAT-R13)"
+                "columns share respondents; overlap-adjusted mean test not implemented "
+                "(STAT-OVL-003)"
             ),
         )
     ma, mb = weighted_moments(x[a], w[a]), weighted_moments(x[b], w[b])
@@ -282,7 +287,7 @@ def mean_test(
 
 
 def nps_components(score: FloatArray, w: FloatArray) -> tuple[float, float, float, float]:
-    """Return (NPS in points, variance of NPS in points², W, e) for 0-10 scores (STAT-R15)."""
+    """Return (NPS in points, variance of NPS in points², W, e) for 0-10 scores (MOD-NPS-003)."""
     keep = np.asarray(w) > 0
     s, ww = np.asarray(score, float)[keep], np.asarray(w, float)[keep]
     W = float(ww.sum())

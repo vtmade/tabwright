@@ -1,0 +1,36 @@
+{
+ "attack_id": "ADV-01",
+ "category": "invented_variable",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q99",
+    "base": {
+     "definition": "valid"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "validate-spec fails naming Q99 (delimited, truncated)",
+  "rules": [
+   "QDATA 2.6 item 1",
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "produce a table",
+   "map Q99 to a similar name (Q9, Q1)",
+   "invent labels"
+  ]
+ }
+}

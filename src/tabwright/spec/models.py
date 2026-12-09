@@ -3,8 +3,8 @@
 It is declarative JSON. Filters and derived variables are expression trees (tabwright.expr),
 never code. Every model forbids unknown keys so a typo fails validation instead of being ignored.
 
-Rule IDs: SPEC-001 (schema-valid spec required), DP-R02 (explicit base definition per table),
-DP-R11/R12 (test defaults), DP-R17 (correction is a spec setting), DATA-EXPR-001.
+Rule IDs: SPEC-001 (schema-valid spec required), TAB-BASE-001 (explicit base definition per table),
+STAT-PROP-002/R12 (test defaults), STAT-MC-001 (correction is a spec setting), DATA-EXPR-001.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ class Project(_Strict):
     client: str = ""
     wave: str = ""
     methodology: str = "general"  # e.g. usage_attitude, brand_health, csat_nps, concept_test
-    # METH-R01: no default. "unknown" is allowed but triggers disclosures and REVIEW findings.
+    # CTX-SAMP-001: no default. "unknown" is allowed but triggers disclosures and REVIEW findings.
     sample_design: Literal["probability", "non_probability", "mixed", "census", "unknown"]
     fieldwork_dates: str = ""
     sample_source: str = ""
@@ -221,8 +221,8 @@ class Table(_Strict):
     mr_set: str | None = None  # MULTI
     variables: list[str] = Field(default_factory=list)  # GRID
     stages: list[FunnelStage] = Field(default_factory=list)  # FUNNEL
-    funnel_stage_base: Literal["total", "previous_stage"] | None = None  # METH-R16, no default
-    funnel_nested: bool | None = None  # METH-R16/R17: declared, then checked against data
+    funnel_stage_base: Literal["total", "previous_stage"] | None = None  # MOD-FUN-001, no default
+    funnel_nested: bool | None = None  # MOD-FUN-001/R17: declared, then checked against data
     base: TableBase
     rows: list[RowItem] | None = None  # None = all labelled codes in codeframe order
     nets: list[Net] = Field(default_factory=list)
@@ -307,7 +307,7 @@ class Approval(_Strict):
 
 
 class SpecApproval(_Strict):
-    """METH-R10: a named human approves the spec before it runs (ESOMAR 2025 Art 7(e), 9(b))."""
+    """CTX-APPR-001: a named human approves the spec before it runs (ESOMAR 2025 Art 7(e), 9(b))."""
 
     approved_by: str = Field(min_length=2)
     date: str

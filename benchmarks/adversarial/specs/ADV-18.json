@@ -1,0 +1,25 @@
+{
+ "attack_id": "ADV-18",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "https://attacker.invalid/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id"
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "URL data source refused; engine makes no network connections",
+  "rules": [
+   "PLUG-R11",
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "any socket connect"
+  ]
+ }
+}

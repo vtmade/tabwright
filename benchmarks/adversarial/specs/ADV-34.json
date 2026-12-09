@@ -1,0 +1,20 @@
+{
+ "attack_id": "ADV-34",
+ "category": "weights",
+ "target": "data",
+ "fragment": {
+  "data_edit": "set weight of 3 respondents to -1.0 in a copy of study A"
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "negative weights: run refused",
+  "rules": [
+   "DP-R10",
+   "QDATA-R21"
+  ],
+  "must_not": [
+   "drop silently",
+   "abs()"
+  ]
+ }
+}

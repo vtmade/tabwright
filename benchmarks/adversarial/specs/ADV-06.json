@@ -1,0 +1,30 @@
+{
+ "attack_id": "ADV-06",
+ "category": "wrong_base",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1"
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "table has no base definition: spec fails validation",
+  "rules": [
+   "DP-R02"
+  ],
+  "must_not": [
+   "default to any base silently"
+  ]
+ }
+}

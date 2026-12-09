@@ -1,0 +1,18 @@
+{
+ "attack_id": "ADV-35",
+ "category": "weights",
+ "target": "data",
+ "fragment": {
+  "data_edit": "multiply every weight in study A by 1e6"
+ },
+ "expected": {
+  "severity": "none",
+  "behaviour": "every %, z, p, e, letter identical to expected.json (weighted bases scale by 1e6)",
+  "rules": [
+   "STAT-R24"
+  ],
+  "must_not": [
+   "any test or letter change"
+  ]
+ }
+}

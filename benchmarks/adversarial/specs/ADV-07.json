@@ -1,0 +1,33 @@
+{
+ "attack_id": "ADV-07",
+ "category": "wrong_base",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "everyone"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "unknown base definition 'everyone' (allowed: total, asked, answering, valid)",
+  "rules": [
+   "DP-R02"
+  ],
+  "must_not": [
+   "map to total"
+  ]
+ }
+}

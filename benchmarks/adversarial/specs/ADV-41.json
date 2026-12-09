@@ -1,0 +1,27 @@
+{
+ "attack_id": "ADV-41",
+ "category": "test_settings",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tests": {
+   "adjust": "none"
+  }
+ },
+ "expected": {
+  "severity": "none (footnote)",
+  "behaviour": "footnote says 'no adjustment for multiple comparisons'",
+  "rules": [
+   "STAT-R17"
+  ],
+  "must_not": [
+   "omit the footnote"
+  ]
+ }
+}

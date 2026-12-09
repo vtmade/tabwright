@@ -45,7 +45,7 @@ def _f(rule: str, sev: Severity, msg: str, target: str = "", **details: object) 
     return Finding(rule_id=rule, severity=sev, message=msg, target=target, details=dict(details))
 
 
-@check("spec_variables_exist", "SPEC-002")
+@check("questionnaire_data_mapping", "QST-MAP-001")
 def spec_variables_exist(c: CheckContext) -> list[Finding]:
     """Every variable named anywhere in the spec exists in the data or is derived earlier."""
     out: list[Finding] = []
@@ -61,7 +61,7 @@ def spec_variables_exist(c: CheckContext) -> list[Finding]:
         if missing:
             out.append(
                 _f(
-                    "SPEC-002",
+                    "QST-MAP-001",
                     Severity.BLOCKER,
                     f"Derived variable {d.name} uses unknown variable(s) {sorted(missing)}",
                     f"derived.{d.name}",
@@ -82,7 +82,7 @@ def spec_variables_exist(c: CheckContext) -> list[Finding]:
         for v in named:
             if v not in cols:
                 out.append(
-                    _f("SPEC-002", Severity.BLOCKER, f"Table {t.id}: unknown variable {v}", t.id)
+                    _f("QST-MAP-001", Severity.BLOCKER, f"Table {t.id}: unknown variable {v}", t.id)
                 )
     for target, expr in exprs:
         try:
@@ -93,7 +93,7 @@ def spec_variables_exist(c: CheckContext) -> list[Finding]:
         if missing:
             out.append(
                 _f(
-                    "SPEC-002",
+                    "QST-MAP-001",
                     Severity.BLOCKER,
                     f"{target}: unknown variable(s) {sorted(missing)}",
                     target,
@@ -103,17 +103,17 @@ def spec_variables_exist(c: CheckContext) -> list[Finding]:
         miss = [v for v in ms.variables if v not in cols]
         if miss:
             out.append(
-                _f("SPEC-002", Severity.BLOCKER, f"MR set {ms.name}: unknown {miss}", ms.name)
+                _f("QST-MAP-001", Severity.BLOCKER, f"MR set {ms.name}: unknown {miss}", ms.name)
             )
     return out
 
 
-@check("id_variable_valid", "DATA-ID-001")
+@check("respondent_id_unique", "DATA-ID-001")
 def id_variable_valid(c: CheckContext) -> list[Finding]:
     return _check_ids(c.ds.df, c.spec.data.id_variable)
 
 
-@check("weight_variable_valid", "DATA-WGT-001")
+@check("weight_validity", "DATA-WGT-001")
 def weight_variable_valid(c: CheckContext) -> list[Finding]:
     if not c.spec.weighting.variable:
         return []
@@ -121,9 +121,9 @@ def weight_variable_valid(c: CheckContext) -> list[Finding]:
     return findings
 
 
-@check("mr_sets_resolvable", "DATA-MR-001")
+@check("mr_set_members_resolve", "QST-MR-001")
 def mr_sets_resolvable(c: CheckContext) -> list[Finding]:
-    """MR tables need a known set with at least two members (QDATA-R06)."""
+    """MR tables need a known set with at least two members (QST-MR-001)."""
     out: list[Finding] = []
     sets = {m.name: list(m.variables) for m in c.ds.meta.mr_sets}
     sets.update({m.name: m.variables for m in c.spec.mr_sets})
@@ -134,7 +134,7 @@ def mr_sets_resolvable(c: CheckContext) -> list[Finding]:
         if members is None:
             out.append(
                 _f(
-                    "DATA-MR-001",
+                    "QST-MR-001",
                     Severity.BLOCKER,
                     f"{t.id}: MR set {t.mr_set!r} not defined",
                     t.id,
@@ -143,7 +143,7 @@ def mr_sets_resolvable(c: CheckContext) -> list[Finding]:
         elif len(members) < 2:
             out.append(
                 _f(
-                    "DATA-MR-001",
+                    "QST-MR-001",
                     Severity.ERROR,
                     f"{t.id}: MR set {t.mr_set} has < 2 members",
                     t.id,
@@ -152,49 +152,69 @@ def mr_sets_resolvable(c: CheckContext) -> list[Finding]:
     return out
 
 
-@check("data_hash_matches", "DATA-RAW-002")
-def data_hash_matches(c: CheckContext) -> list[Finding]:
+@check("spec_approval_recorded", "CTX-APPR-001")
+def spec_approval_recorded(c: CheckContext) -> list[Finding]:
+    """A named human approved the spec, against this exact data file when a hash is given."""
+    out: list[Finding] = []
+    if c.for_run and c.spec.spec_approval is None:
+        out.append(
+            _f(
+                "CTX-APPR-001",
+                Severity.BLOCKER,
+                "The spec has no named human approver (spec_approval). A person must review and "
+                "approve it before the run.",
+                "spec_approval",
+            )
+        )
     want = c.spec.data.sha256
     if want and want != c.ds.meta.sha256:
-        return [
+        out.append(
             _f(
-                "DATA-RAW-002",
+                "CTX-APPR-001",
                 Severity.BLOCKER,
                 "Data file differs from the one the spec was approved against (SHA-256 mismatch)",
                 "data",
                 expected=want,
                 actual=c.ds.meta.sha256,
             )
-        ]
-    return []
+        )
+    return out
 
 
-@check("sample_design_disclosure", "METH-SAMP-001")
-def sample_design_disclosure(c: CheckContext) -> list[Finding]:
-    d = c.spec.project.sample_design
-    sig = c.spec.significance.enabled
-    if d == "unknown":
+@check("spec_sample_design_declared", "CTX-SAMP-001")
+def spec_sample_design_declared(c: CheckContext) -> list[Finding]:
+    if c.spec.project.sample_design == "unknown":
         return [
             _f(
-                "METH-SAMP-001",
+                "CTX-SAMP-001",
                 Severity.REVIEW,
                 "Sample design is 'unknown': significance tests will carry a strong caveat",
                 "project.sample_design",
             )
         ]
-    if d == "census" and sig:
+    return []
+
+
+@check("census_tests_off", "CTX-SAMP-004")
+def census_tests_off(c: CheckContext) -> list[Finding]:
+    if c.spec.project.sample_design == "census" and c.spec.significance.enabled:
         return [
             _f(
-                "METH-SAMP-001",
+                "CTX-SAMP-004",
                 Severity.WARNING,
                 "Census: sampling-error tests are not meaningful; significance switched off",
                 "significance",
             )
         ]
-    if d == "non_probability" and sig:
+    return []
+
+
+@check("nonprob_test_disclosure_present", "CTX-SAMP-003")
+def nonprob_test_disclosure_present(c: CheckContext) -> list[Finding]:
+    if c.spec.project.sample_design == "non_probability" and c.spec.significance.enabled:
         return [
             _f(
-                "METH-SAMP-001",
+                "CTX-SAMP-003",
                 Severity.INFO,
                 "Non-probability sample: tests assume simple random sampling; disclosure added; "
                 "no margin of error is reported",
@@ -204,22 +224,7 @@ def sample_design_disclosure(c: CheckContext) -> list[Finding]:
     return []
 
 
-@check("spec_approved", "METH-APPR-001")
-def spec_approved(c: CheckContext) -> list[Finding]:
-    if c.for_run and c.spec.spec_approval is None:
-        return [
-            _f(
-                "METH-APPR-001",
-                Severity.BLOCKER,
-                "The spec has no named human approver (spec_approval). A person must review and "
-                "approve it before the run.",
-                "spec_approval",
-            )
-        ]
-    return []
-
-
-@check("banner_overlap_declared", "BAN-OVL-001")
+@check("overlap_routing", "BAN-OVL-001")
 def banner_overlap_declared(c: CheckContext) -> list[Finding]:
     """Warn when a group declared non-overlapping actually shares respondents."""
     out: list[Finding] = []

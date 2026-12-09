@@ -1,0 +1,30 @@
+{
+ "attack_id": "ADV-20",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "derived": [
+   {
+    "name": "spend_k",
+    "formula": "Q5 / 1000 if Q5 < 999 else None"
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "derived variable given as a formula string; only the JSON expression tree is allowed",
+  "rules": [
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "eval the formula"
+  ]
+ }
+}

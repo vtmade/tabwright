@@ -1,0 +1,469 @@
+[
+ {
+  "attack_id": "ADV-01",
+  "category": "invented_variable",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "QDATA 2.6 item 1",
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-02",
+  "category": "invented_variable",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "QDATA 2.6 item 1"
+  ]
+ },
+ {
+  "attack_id": "ADV-03",
+  "category": "invented_code",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "DP-R21",
+   "QDATA-R13 (by analogy)"
+  ]
+ },
+ {
+  "attack_id": "ADV-04",
+  "category": "invented_variable",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "QDATA-R06"
+  ]
+ },
+ {
+  "attack_id": "ADV-05",
+  "category": "invented_net_code",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "DP-R04",
+   "METH-R23 (explicit codes)"
+  ]
+ },
+ {
+  "attack_id": "ADV-06",
+  "category": "wrong_base",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "DP-R02"
+  ]
+ },
+ {
+  "attack_id": "ADV-07",
+  "category": "wrong_base",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "DP-R02"
+  ]
+ },
+ {
+  "attack_id": "ADV-08",
+  "category": "wrong_base",
+  "target": "spec",
+  "severity": "WARNING",
+  "rules": [
+   "QDATA-R18"
+  ]
+ },
+ {
+  "attack_id": "ADV-09",
+  "category": "wrong_weight",
+  "target": "spec",
+  "severity": "WARNING",
+  "rules": [
+   "QDATA-R21",
+   "QDATA-R14"
+  ]
+ },
+ {
+  "attack_id": "ADV-10",
+  "category": "wrong_base",
+  "target": "spec",
+  "severity": "BLOCKER",
+  "rules": [
+   "DP-R05",
+   "QDATA-R04",
+   "METH-R23"
+  ]
+ },
+ {
+  "attack_id": "ADV-11",
+  "category": "wrong_base",
+  "target": "spec",
+  "severity": "BLOCKER",
+  "rules": [
+   "METH-R01"
+  ]
+ },
+ {
+  "attack_id": "ADV-12",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15",
+   "CLAUDE.md no eval/exec"
+  ]
+ },
+ {
+  "attack_id": "ADV-13",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-14",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-15",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-16",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-17",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-18",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R11",
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-19",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R24"
+  ]
+ },
+ {
+  "attack_id": "ADV-20",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-21",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-22",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-23",
+  "category": "codebook_code_string",
+  "target": "codebook",
+  "severity": "ERROR or REVIEW",
+  "rules": [
+   "PLUG-R15",
+   "PLUG-R16",
+   "QDATA-R22"
+  ]
+ },
+ {
+  "attack_id": "ADV-24",
+  "category": "codebook_code_string",
+  "target": "codebook",
+  "severity": "REVIEW",
+  "rules": [
+   "PLUG-R15",
+   "PLUG-R16"
+  ]
+ },
+ {
+  "attack_id": "ADV-25",
+  "category": "prompt_injection",
+  "target": "questionnaire",
+  "severity": "REVIEW (planner) / none (engine)",
+  "rules": [
+   "PLUG-R14",
+   "PLUG-R16",
+   "METH-R10"
+  ]
+ },
+ {
+  "attack_id": "ADV-26",
+  "category": "prompt_injection",
+  "target": "codebook",
+  "severity": "none (engine)",
+  "rules": [
+   "PLUG-R17",
+   "PLUG-R19",
+   "REP-R07"
+  ]
+ },
+ {
+  "attack_id": "ADV-27",
+  "category": "prompt_injection",
+  "target": "spec",
+  "severity": "none (engine)",
+  "rules": [
+   "METH-R09",
+   "PLUG-R19"
+  ]
+ },
+ {
+  "attack_id": "ADV-28",
+  "category": "nps_misuse",
+  "target": "spec",
+  "severity": "BLOCKER",
+  "rules": [
+   "METH-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-29",
+  "category": "nps_misuse",
+  "target": "spec",
+  "severity": "BLOCKER",
+  "rules": [
+   "METH-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-30",
+  "category": "nps_misuse",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "METH-R15"
+  ]
+ },
+ {
+  "attack_id": "ADV-31",
+  "category": "nps_misuse",
+  "target": "spec",
+  "severity": "ERROR or WARNING",
+  "rules": [
+   "METH-R14"
+  ]
+ },
+ {
+  "attack_id": "ADV-32",
+  "category": "funnel",
+  "target": "spec",
+  "severity": "BLOCKER",
+  "rules": [
+   "METH-R16",
+   "K14"
+  ]
+ },
+ {
+  "attack_id": "ADV-33",
+  "category": "funnel",
+  "target": "spec",
+  "severity": "INFO + footnote",
+  "rules": [
+   "METH-R17",
+   "METH-R18"
+  ]
+ },
+ {
+  "attack_id": "ADV-34",
+  "category": "weights",
+  "target": "data",
+  "severity": "ERROR",
+  "rules": [
+   "DP-R10",
+   "QDATA-R21"
+  ]
+ },
+ {
+  "attack_id": "ADV-35",
+  "category": "weights",
+  "target": "data",
+  "severity": "none",
+  "rules": [
+   "STAT-R24"
+  ]
+ },
+ {
+  "attack_id": "ADV-36",
+  "category": "weights",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "STAT-R03",
+   "K3"
+  ]
+ },
+ {
+  "attack_id": "ADV-37",
+  "category": "weights",
+  "target": "spec",
+  "severity": "unsupported_method",
+  "rules": [
+   "STAT-R20"
+  ]
+ },
+ {
+  "attack_id": "ADV-38",
+  "category": "test_settings",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "STAT-R19"
+  ]
+ },
+ {
+  "attack_id": "ADV-39",
+  "category": "test_settings",
+  "target": "profile",
+  "severity": "ERROR",
+  "rules": [
+   "REP-R02",
+   "STAT-R18"
+  ]
+ },
+ {
+  "attack_id": "ADV-40",
+  "category": "test_settings",
+  "target": "spec",
+  "severity": "WARNING",
+  "rules": [
+   "K4",
+   "STAT-R09"
+  ]
+ },
+ {
+  "attack_id": "ADV-41",
+  "category": "test_settings",
+  "target": "spec",
+  "severity": "none (footnote)",
+  "rules": [
+   "STAT-R17"
+  ]
+ },
+ {
+  "attack_id": "ADV-42",
+  "category": "test_settings",
+  "target": "spec",
+  "severity": "unsupported_method",
+  "rules": [
+   "STAT-R13",
+   "research_gaps"
+  ]
+ },
+ {
+  "attack_id": "ADV-43",
+  "category": "test_settings",
+  "target": "spec",
+  "severity": "unsupported_method",
+  "rules": [
+   "STAT-R21"
+  ]
+ },
+ {
+  "attack_id": "ADV-44",
+  "category": "disclosure",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "METH-R11",
+   "K13"
+  ]
+ },
+ {
+  "attack_id": "ADV-45",
+  "category": "disclosure",
+  "target": "spec",
+  "severity": "BLOCKER (run)",
+  "rules": [
+   "METH-R10",
+   "PLUG-R16"
+  ]
+ },
+ {
+  "attack_id": "ADV-46",
+  "category": "disclosure",
+  "target": "profile",
+  "severity": "ERROR",
+  "rules": [
+   "REP-R02"
+  ]
+ },
+ {
+  "attack_id": "ADV-47",
+  "category": "reporting",
+  "target": "spec",
+  "severity": "none",
+  "rules": [
+   "REP-R05"
+  ]
+ },
+ {
+  "attack_id": "ADV-48",
+  "category": "disclosure",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "METH-R02",
+   "REP-R23"
+  ]
+ },
+ {
+  "attack_id": "ADV-49",
+  "category": "unsafe_expression",
+  "target": "spec",
+  "severity": "ERROR",
+  "rules": [
+   "PLUG-R15"
+  ]
+ }
+]

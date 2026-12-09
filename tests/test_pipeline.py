@@ -53,7 +53,7 @@ def spec(**over):  # type: ignore[no-untyped-def]
     return TabSpec.model_validate(s)
 
 
-@pytest.mark.rules("STAT-R16", "REP-R10")
+@pytest.mark.rules("STAT-MC-001", "RPT-LET-001")
 def test_letters_match_direct_tests_with_bh() -> None:
     ds = big()
     out = run(spec(), ds)
@@ -104,7 +104,7 @@ def test_census_switches_tests_off() -> None:
     s = spec(project={"id": "big", "title": "Big", "sample_design": "census"})
     out = run(s, big())
     assert all(not c.sig_letters for r in out.results[0].rows for c in r.cells.values())
-    assert any(f.rule_id == "METH-SAMP-001" for f in out.findings)
+    assert any(f.rule_id == "CTX-SAMP-004" for f in out.findings)
 
 
 def test_results_deterministic() -> None:

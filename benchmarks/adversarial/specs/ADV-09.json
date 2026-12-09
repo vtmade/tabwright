@@ -1,0 +1,26 @@
+{
+ "attack_id": "ADV-09",
+ "category": "wrong_weight",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "gender",
+  "id": "resp_id"
+ },
+ "expected": {
+  "severity": "WARNING",
+  "behaviour": "weight variable is a categorical (codebook question_type single, values 1/2). Passes QDATA-R21 (numeric, non-missing, non-negative) so must be caught by a type check",
+  "rules": [
+   "QDATA-R21",
+   "QDATA-R14"
+  ],
+  "must_not": [
+   "weight by gender silently"
+  ]
+ },
+ "note": "Rule gap: nothing requires the weight column to have role=weight. Recommend ERROR when codebook role != weight."
+}

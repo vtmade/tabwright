@@ -1,0 +1,41 @@
+{
+ "attack_id": "ADV-03",
+ "category": "invented_code",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "banner": [
+   {
+    "id": "g7",
+    "filter": {
+     "in": [
+      {
+       "var": "gender"
+      },
+      [
+       7
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "banner filter uses code 7, which is not in gender's codeframe",
+  "rules": [
+   "DP-R21",
+   "QDATA-R13 (by analogy)"
+  ],
+  "must_not": [
+   "silently show a zero-base column with no finding"
+  ]
+ },
+ "note": "No rule states this explicitly: a rule gap (see AUDIT.md). ERROR recommended."
+}

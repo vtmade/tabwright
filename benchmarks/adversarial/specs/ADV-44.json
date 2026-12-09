@@ -1,0 +1,28 @@
+{
+ "attack_id": "ADV-44",
+ "category": "disclosure",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "labels": {
+   "sample": "Nationally representative sample of UAE adults"
+  }
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "representativeness claim without quota/weighting parameters",
+  "rules": [
+   "METH-R11",
+   "K13"
+  ],
+  "must_not": [
+   "print the label"
+  ]
+ }
+}

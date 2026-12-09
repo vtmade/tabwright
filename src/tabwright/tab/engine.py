@@ -4,17 +4,17 @@ Counts, bases and percentages only. Summary statistics come from tabwright.stats
 significance letters from tabwright.stats.sigtest; both are applied by tabwright.pipeline.
 
 Rule IDs implemented here:
-  DP-R01 unweighted / weighted / effective bases per column
-  DP-R02 explicit base definitions (total, asked, answering, valid)
-  DP-R03 system missing never in a base; declared missing out of 'valid' bases
-  DP-R04 excluded codes out of rows, nets and bases
-  DP-R06 multi-response tables on respondent base by default; response base optional
-  DP-R07 nets over items count each respondent once
-  DP-R08 duplicate codes in a category MR set count once per respondent
-  DP-R10 zero / missing weights excluded from weighted results; negative weights block
-  DP-R21 empty labelled categories kept; unlabelled observed codes shown and flagged
-  METH-R14/R15 NPS (Bain cut-offs, passives in base, 0-10 required)
-  METH-R16/R17 funnel conversion ratios and nesting diagnostic
+  TAB-BASE-002 unweighted / weighted / effective bases per column
+  TAB-BASE-001 explicit base definitions (total, asked, answering, valid)
+  TAB-BASE-003 system missing never in a base; declared missing out of 'valid' bases
+  TAB-BASE-004 excluded codes out of rows, nets and bases
+  TAB-MR-001 multi-response tables on respondent base by default; response base optional
+  TAB-NET-001 nets over items count each respondent once
+  TAB-MR-003 duplicate codes in a category MR set count once per respondent
+  DATA-WGT-001 zero / missing weights excluded from weighted results; negative weights block
+  DATA-CODE-001 empty labelled categories kept; unlabelled observed codes shown and flagged
+  MOD-NPS-001/R15 NPS (Bain cut-offs, passives in base, 0-10 required)
+  MOD-FUN-001/R17 funnel conversion ratios and nesting diagnostic
 """
 
 from __future__ import annotations
@@ -153,12 +153,12 @@ def prepare(ds: Dataset, spec: TabSpec) -> Context:
             raise TabulationError(f"Weight variable {wname!r} not in data")
         w = pd.to_numeric(work[wname], errors="coerce")
         if (w < 0).any():
-            raise TabulationError(f"Weight variable {wname!r} has negative values (DP-R10)")
+            raise TabulationError(f"Weight variable {wname!r} has negative values (DATA-WGT-001)")
         n_bad = int(w.isna().sum())
         if n_bad:
             findings.append(
                 Finding(
-                    rule_id="DP-R10",
+                    rule_id="DATA-WGT-001",
                     severity=Severity.ERROR,
                     target=wname,
                     message=f"{n_bad} respondent(s) have a missing weight; given weight 0",
@@ -427,7 +427,7 @@ def _single(ctx: Context, table: Table) -> TableResult:
         if stray:
             findings.append(
                 Finding(
-                    rule_id="DP-R21",
+                    rule_id="DATA-CODE-001",
                     severity=Severity.WARNING,
                     target=table.id,
                     message=f"{table.id}: data codes {stray[:10]} have no label; shown as rows",
@@ -454,7 +454,7 @@ def _single(ctx: Context, table: Table) -> TableResult:
         if uncovered:
             findings.append(
                 Finding(
-                    rule_id="DP-R21",
+                    rule_id="DATA-CODE-001",
                     severity=Severity.ERROR,
                     target=table.id,
                     message=(
@@ -495,7 +495,7 @@ def _single(ctx: Context, table: Table) -> TableResult:
                     in_family=False,
                 )
             )
-    rules = ["DP-R01", "DP-R02", "DP-R03", "DP-R04", "DP-R21"]
+    rules = ["TAB-BASE-002", "TAB-BASE-001", "TAB-BASE-003", "TAB-BASE-004", "TAB-CAT-001"]
     return _result(ctx, table, base, rows, notes, findings, rules, bases)
 
 
@@ -605,7 +605,7 @@ def _multi(ctx: Context, table: Table) -> TableResult:
             codes_seen[code] = f"[code {code}: no label]"
             findings.append(
                 Finding(
-                    rule_id="DP-R21",
+                    rule_id="DATA-CODE-001",
                     severity=Severity.WARNING,
                     target=table.id,
                     message=f"{table.id}: MR code {code} has no label; shown as a row",
@@ -614,7 +614,7 @@ def _multi(ctx: Context, table: Table) -> TableResult:
         for code, lab in sorted(codes_seen.items(), key=lambda kv: (isinstance(kv[0], str), kv[0])):
             if code in excluded:
                 continue
-            sel = block.eq(code).any(axis=1)  # DP-R08: once per respondent
+            sel = block.eq(code).any(axis=1)  # TAB-MR-003: once per respondent
             items.append((f"c{_codes_txt([code])}", lab, sel, [code]))
 
     if table.rows is not None and ms.kind == "category":
@@ -671,7 +671,7 @@ def _multi(ctx: Context, table: Table) -> TableResult:
         notes.append("Percentages are of all responses (mentions), not of respondents")
     else:
         notes.append("Multiple answers allowed: percentages may add to more than 100%")
-    rules = ["DP-R01", "DP-R02", "DP-R06", "DP-R07", "DP-R08"]
+    rules = ["TAB-BASE-002", "TAB-BASE-001", "TAB-MR-001", "TAB-NET-001", "TAB-MR-003"]
     return _result(ctx, table, base, rows, notes, findings, rules, bases)
 
 
@@ -723,7 +723,7 @@ def _nps(ctx: Context, table: Table) -> TableResult:
     if bool(off_scale.any()):
         bad = sorted(set(score[off_scale].unique()), key=str)
         raise TabulationError(
-            f"{table.id}: NPS needs a 0-10 scale; found values {bad[:10]} (METH-R15)"
+            f"{table.id}: NPS needs a 0-10 scale; found values {bad[:10]} (MOD-NPS-002)"
         )
     base = _table_filter(ctx, table) & on_scale
     bases = {c.id: base & ctx.column_masks[c.id] for c in ctx.columns}
@@ -755,7 +755,14 @@ def _nps(ctx: Context, table: Table) -> TableResult:
     )
     notes = ["NPS = % promoters (9-10) minus % detractors (0-6); passives stay in the base"]
     return _result(
-        ctx, table, base, rows, notes, findings, ["METH-R14", "METH-R15", "DP-R01"], bases
+        ctx,
+        table,
+        base,
+        rows,
+        notes,
+        findings,
+        ["MOD-NPS-001", "MOD-NPS-002", "TAB-BASE-002"],
+        bases,
     )
 
 
@@ -771,6 +778,13 @@ def _funnel(ctx: Context, table: Table) -> TableResult:
     rows: list[Row] = []
     findings: list[Finding] = []
     notes: list[str] = []
+    # leak diagnostic on the raw stage answers, before any nesting (MOD-FUN-002)
+    leaks = [
+        int((base & stage_masks[i] & ~stage_masks[i - 1]).sum()) for i in range(1, len(stage_masks))
+    ]
+    if table.funnel_nested:  # a respondent counts at a stage only if at every earlier stage
+        for i in range(1, len(stage_masks)):
+            stage_masks[i] = stage_masks[i] & stage_masks[i - 1]
     for i, (st, m) in enumerate(zip(table.stages, stage_masks, strict=True)):
         if table.funnel_stage_base == "previous_stage" and i > 0:
             stage_bases = {cid: b & stage_masks[i - 1] for cid, b in bases.items()}
@@ -800,26 +814,27 @@ def _funnel(ctx: Context, table: Table) -> TableResult:
                 cells=cells,
             )
         )
-        leak = int((base & cur & ~prev).sum())
+        leak = leaks[i - 1]
         if leak:
-            sev = Severity.ERROR if table.funnel_nested else Severity.INFO
+            done = (
+                "; they are counted only at earlier stages (nested funnel)"
+                if table.funnel_nested
+                else ""
+            )
+            msg = (
+                f"{table.id}: {leak} respondent(s) are at stage '{table.stages[i].label}' "
+                f"but not '{table.stages[i - 1].label}'{done}"
+            )
             findings.append(
                 Finding(
-                    rule_id="METH-R17",
-                    severity=sev,
+                    rule_id="MOD-FUN-002",
+                    severity=Severity.INFO,
                     target=table.id,
-                    message=(
-                        f"{table.id}: {leak} respondent(s) are at stage '{table.stages[i].label}' "
-                        f"but not '{table.stages[i - 1].label}'"
-                        + (
-                            " although the funnel was declared nested"
-                            if table.funnel_nested
-                            else ""
-                        )
-                    ),
-                    details={"stage": i + 1, "count": leak},
+                    message=msg,
+                    details={"stage": i + 1, "count": leak, "nested": table.funnel_nested},
                 )
             )
+            notes.append(msg.split(": ", 1)[1].capitalize() + ".")
     notes.append(
         "Stage percentages are of "
         + (
@@ -829,7 +844,7 @@ def _funnel(ctx: Context, table: Table) -> TableResult:
         )
         + "; conversion = respondents at both stages / respondents at the earlier stage"
     )
-    return _result(ctx, table, base, rows, notes, findings, ["METH-R16", "METH-R17"], bases)
+    return _result(ctx, table, base, rows, notes, findings, ["MOD-FUN-001", "MOD-FUN-002"], bases)
 
 
 # ----------------------------------------------------------------------- numeric & grid shells
@@ -848,13 +863,15 @@ def _numeric_shell(ctx: Context, table: Table) -> TableResult:
         base = eligible & vals.notna()
     else:  # VALID: declared-missing codes (e.g. -1 Refused) leave the base
         base = eligible & vals.notna() & ~_declared_missing(vm, vals)
-    return _result(ctx, table, base, [], [], [], ["DP-R01", "DP-R05"])
+    return _result(ctx, table, base, [], [], [], ["TAB-BASE-002", "TAB-DESC-001"])
 
 
 def _grid_shell(ctx: Context, table: Table) -> TableResult:
     """Grid summary: one row per item showing top-box % (if top_box is set)."""
     if not table.top_box:
-        return _result(ctx, table, ctx.universe & _table_filter(ctx, table), [], [], [], ["DP-R01"])
+        return _result(
+            ctx, table, ctx.universe & _table_filter(ctx, table), [], [], [], ["TAB-BASE-002"]
+        )
     codes = [norm_code(c) for c in table.top_box]
     eligible = _table_filter(ctx, table)
     rows = []
@@ -866,4 +883,4 @@ def _grid_shell(ctx: Context, table: Table) -> TableResult:
         b = {c.id: item_base & ctx.column_masks[c.id] for c in ctx.columns}
         rows.append(_row(ctx, v, vm.label or v, RowType.GRID_ITEM, vals.isin(codes), b, codes))
     notes = [f"Each row: % giving codes {_codes_txt(codes)} among those answering that item"]
-    return _result(ctx, table, eligible, rows, notes, [], ["DP-R01", "DP-R03"])
+    return _result(ctx, table, eligible, rows, notes, [], ["TAB-BASE-002", "TAB-BASE-003"])

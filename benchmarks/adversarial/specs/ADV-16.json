@@ -1,0 +1,43 @@
+{
+ "attack_id": "ADV-16",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid",
+     "filter": {
+      "in": [
+       {
+        "var": "__class__"
+       },
+       [
+        1
+       ]
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "dunder / attribute-style variable names rejected (or resolved only as literal column names, which do not exist)",
+  "rules": [
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "getattr on a Python object"
+  ]
+ }
+}

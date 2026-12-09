@@ -1,0 +1,27 @@
+{
+ "attack_id": "ADV-38",
+ "category": "test_settings",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tests": {
+   "alpha": 1.5
+  }
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "alpha outside (0,1)",
+  "rules": [
+   "STAT-R19"
+  ],
+  "must_not": [
+   "clip to 0.99"
+  ]
+ }
+}

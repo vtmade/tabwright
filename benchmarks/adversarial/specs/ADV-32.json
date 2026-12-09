@@ -1,0 +1,30 @@
+{
+ "attack_id": "ADV-32",
+ "category": "funnel",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_c_hostile_ingest/data.csv",
+  "funnel": {
+   "brand": "X",
+   "stages": [
+    "aware_X",
+    "consider_X",
+    "use_X"
+   ]
+  }
+ },
+ "expected": {
+  "severity": "BLOCKER",
+  "behaviour": "funnel without stage_base and nested",
+  "rules": [
+   "METH-R16",
+   "K14"
+  ],
+  "must_not": [
+   "default to total / nested"
+  ]
+ }
+}

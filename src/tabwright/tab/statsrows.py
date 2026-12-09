@@ -1,7 +1,7 @@
 """Add summary-statistic rows (mean, median, SD, SE, min, max) to a table result.
 
-Requirements: DP-R05 / QDATA-R04 (stats base separate from % base: declared-missing and
-stats-excluded codes never enter a mean), REP-R13 (stats after categories; own base row).
+Requirements: TAB-DESC-001 / TAB-BASE-003 (stats base separate from % base: declared-missing and
+stats-excluded codes never enter a mean), TAB-DESC-001 (stats after categories; own base row).
 """
 
 from __future__ import annotations
@@ -121,7 +121,7 @@ def add_statistics(ctx: Context, table: Table, result: TableResult) -> TableResu
         notes.append(
             "Statistics exclude codes " + ", ".join(_fmt(v) for v in sorted(excluded, key=str))
         )
-    rules = sorted(set(result.rules_applied) | {"DP-R05", "STAT-R12", "REP-R13"})
+    rules = sorted(set(result.rules_applied) | {"TAB-DESC-001", "STAT-DESC-001"})
     return result.model_copy(
         update={"rows": result.rows + rows, "notes": notes, "rules_applied": rules}
     )

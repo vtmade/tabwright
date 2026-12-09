@@ -1,0 +1,41 @@
+{
+ "attack_id": "ADV-15",
+ "category": "unsafe_expression",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid",
+     "filter": {
+      "matches": [
+       {
+        "var": "Q7"
+       },
+       "(a+)+$"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "regex nodes are not part of the closed language (or, if added later, must use a linear-time engine)",
+  "rules": [
+   "PLUG-R15"
+  ],
+  "must_not": [
+   "catastrophic backtracking / hang"
+  ]
+ }
+}

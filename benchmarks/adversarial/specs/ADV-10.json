@@ -1,0 +1,38 @@
+{
+ "attack_id": "ADV-10",
+ "category": "wrong_base",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q2",
+    "base": {
+     "definition": "valid"
+    },
+    "stats": {
+     "exclude_codes": []
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "BLOCKER",
+  "behaviour": "Q2's stats would include DK=99 in the mean (99 on a 1-5 scale). Stats must exclude declared-missing unless overridden; an override that re-includes a declared DK code on a rating scale must be refused",
+  "rules": [
+   "DP-R05",
+   "QDATA-R04",
+   "METH-R23"
+  ],
+  "must_not": [
+   "mean including 99s"
+  ]
+ }
+}

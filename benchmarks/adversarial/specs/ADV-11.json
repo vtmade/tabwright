@@ -1,0 +1,32 @@
+{
+ "attack_id": "ADV-11",
+ "category": "wrong_base",
+ "target": "spec",
+ "fragment": {
+  "sample": {},
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q2",
+    "base": {
+     "definition": "valid"
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "BLOCKER",
+  "behaviour": "sample.design missing",
+  "rules": [
+   "METH-R01"
+  ],
+  "must_not": [
+   "default to probability",
+   "print margin of error"
+  ]
+ }
+}

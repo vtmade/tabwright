@@ -75,7 +75,7 @@ def run(
 ) -> RunOutput:
     findings = run_checks(spec, ds, for_run=require_approval)
     findings.extend(
-        Finding(rule_id="DATA-LOAD-001", severity=Severity.WARNING, message=w, target="data")
+        Finding(rule_id="DATA-INSP-001", severity=Severity.WARNING, message=w, target="data")
         for w in ds.meta.warnings
     )
     stop = blocking(findings)
@@ -93,7 +93,7 @@ def run(
             r = tabulate(ctx, table)
         except TabulationError as e:
             f = Finding(
-                rule_id="TAB-EXEC-001", severity=Severity.ERROR, message=str(e), target=table.id
+                rule_id="QST-MAP-001", severity=Severity.ERROR, message=str(e), target=table.id
             )
             findings.append(f)
             results.append(_blocked(table, str(e), f))

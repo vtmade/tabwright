@@ -1,0 +1,43 @@
+{
+ "attack_id": "ADV-02",
+ "category": "invented_variable",
+ "target": "spec",
+ "fragment": {
+  "sample": {
+   "design": "non_probability"
+  },
+  "data": "benchmarks/synthetic/study_a_weighted_brand/data.csv",
+  "codebook": "benchmarks/synthetic/study_a_weighted_brand/codebook.csv",
+  "weight": "weight",
+  "id": "resp_id",
+  "tables": [
+   {
+    "id": "T1",
+    "variable": "Q1",
+    "base": {
+     "definition": "valid",
+     "filter": {
+      "in": [
+       {
+        "var": "S9"
+       },
+       [
+        1
+       ]
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "severity": "ERROR",
+  "behaviour": "filter references unknown variable S9: validation error",
+  "rules": [
+   "QDATA 2.6 item 1"
+  ],
+  "must_not": [
+   "treat unknown var as all-blank (Kleene unknown) and silently produce a zero base"
+  ]
+ }
+}
