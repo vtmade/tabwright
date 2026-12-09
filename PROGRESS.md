@@ -24,8 +24,8 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - [x] 3 Spec, expression language, rule engine — RuleEngine loads YAML, binds checks by name, applies methodology profiles (only configurable/recommended rules may change), records approvals/overrides; mandatory rules and BLOCKERs can never be overridden.
 - [x] 4 Engine (io → profile → transform → tab → stats → excel → audit → CLI)
 - [x] 5 Benchmarks and QA — synthetic studies A/B: 4,591 values compared, 0 failed, 22 accepted deviations (circular pairs not tested, by design). Study C (hostile ingest): all 16 engine-level planted defects reported in one pass with respondent IDs, run refused. Adversarial: 49 attacks, all handled (3 skipped as LLM-layer or covered elsewhere). R oracle and public datasets NOT done (see open issues).
-- [ ] 6 Plugin
-- [ ] 7 Docs and release report
+- [x] 6 Plugin — skill (17-step workflow), 10 step modules, generated rulebook extracts, 3 read-only agents, launcher (dev / locked release runtime), MCP server, hash-bound `approve`, post-run `qa`, network guard, PII masking, outputs confined to the project folder. `claude plugin validate --strict` passes. Headless end-to-end run: plan → validate → stop for approval → run 8 tables → QA pass (864 numbers).
+- [x] 7 Docs and release report — README, docs/install.md, architecture.md, method_statement.md, validated_vs_planned.md, release_report.md. Release gate added: tests/test_mandatory_rules.py fails the build if a mandatory rule lacks a tagged test (2 documented exclusions). 232 tests pass.
 
 ## Done ahead of stage order
 - expr/, io/, profile/, stats/basic.py, spec/models.py, tab/engine.py (counts, bases, %, nets, MR, NPS, funnel).
@@ -50,9 +50,16 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - Spec gains `routing` (QST-ROUTE-001: answered-outside-routing ERROR, routed-but-blank WARNING, filters that mostly select non-answerers WARNING) and scale DK checks (QST-SCALE-001 BLOCKER on means/boxes).
 - Profiling now lists respondent IDs for every data defect, finds sentinels (REVIEW, never recoded), dichotomy stray values, repeated MR codes, unresolved MR members, codebook/data mismatches, extreme weights; zero weights reported as excluded.
 
-## Next
-- Plugin (Stage 6), docs and release report (Stage 7).
-- Renderer gaps: "Sum of %" row on multi-response tables (profile option), stub indentation not visible in LibreOffice HTML (check in Excel).
+## Next (needs the user)
+- Install R (`brew install r` + `survey` package) to run benchmarks/oracle/survey_oracle.R.
+- Choose a licence for the plugin and package.
+- Pick public datasets for the external benchmark (licence check each).
+- Reviewer sign-off on the rulebook (all rules are needs_review).
+
+## Next (engineering)
+- Renderer: "Sum of %" row on multi-response tables (profile option); check stub indentation in real Excel.
+- Plugin evals for LLM-layer behaviour (ADV-25 was run once by hand; see docs/release_report.md).
+- Demo data: Q2 Alpha users vs B3 consider counts are drawn independently (artefact).
 
 ## Open issues
 - R oracle (benchmarks/oracle/survey_oracle.R) written but never run: R is not installed and installing it is the user's call. Synthetic expected values were hand-computed independently (benchmarks/synthetic/reference.py), so the numbers are checked, but not yet against R `survey`.

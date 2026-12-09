@@ -478,6 +478,9 @@ def _label(rw: Row, prof: dict[str, Any]) -> str:
     return rw.label
 
 
+OWN_BASE_ROWS = (RowType.CONVERSION, RowType.GRID_ITEM)
+
+
 def _write_row(
     ws: Worksheet,
     row: int,
@@ -523,6 +526,15 @@ def _write_row(
             v = rw.cells[c.id].value
             if v is not None:
                 ws.write_number(row, c0 + k, v, fmt)
+        row += 1
+    # rows with their own base (funnel conversions, grid items): show a low base in the workbook,
+    # not only in results.json (MOD-FUN-003)
+    if rw.row_type in OWN_BASE_ROWS and any(rw.cells[c.id].low_base for c in cols):
+        _s(ws, row, 0, "Low base for this row", f.foot)
+        for k, c in enumerate(cols):
+            cell = rw.cells[c.id]
+            if cell.low_base:
+                _s(ws, row, c0 + k, f"* n={cell.base_unweighted}", f.marker)
         row += 1
     letters = [rw.cells[c.id].sig_letters for c in cols]
     if any(letters):

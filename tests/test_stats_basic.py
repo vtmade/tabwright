@@ -14,6 +14,8 @@ from tabwright.stats.basic import (
     weighting_efficiency,
     wilson_interval,
 )
+from tabwright.stats.descriptive import weighted_median
+from tabwright.tab.sig import _letter
 
 
 @pytest.mark.rules("STAT-WGT-001")
@@ -70,3 +72,37 @@ def test_adjust_matches_statsmodels(method: str, sm: str, ps: list[float]) -> No
 def test_adjust_ignores_nan() -> None:
     out = adjust_pvalues([0.01, float("nan"), 0.04], "bonferroni")
     assert out[0] == pytest.approx(0.02) and math.isnan(out[1]) and out[2] == pytest.approx(0.08)
+
+
+# ---------------------------------------------------------------- weighted median, two-level letters
+
+
+@pytest.mark.rules("STAT-DESC-001")
+@pytest.mark.parametrize(
+    ("x", "w", "expected"),
+    [
+        ([1, 2, 3], [1, 1, 1], 2.0),
+        ([1, 2, 3, 4], [1, 1, 1, 1], 2.5),  # share exactly 0.5 -> average
+        ([1, 2, 3], [1, 1, 4], 3.0),  # weight pulls the median up
+        ([1, 2, 3], [0, 0, 1], 3.0),  # zero weights ignored
+        ([5, 1], [1, 3], 1.0),  # unsorted input
+    ],
+)
+def test_weighted_median_values(x: list[float], w: list[float], expected: float) -> None:
+    assert weighted_median(np.array(x, float), np.array(w, float)) == expected
+
+
+@given(st.lists(st.integers(-50, 50), min_size=1, max_size=40))
+def test_weighted_median_equals_numpy_median_unweighted(xs: list[int]) -> None:
+    x = np.array(xs, float)
+    assert weighted_median(x, np.ones_like(x)) == pytest.approx(float(np.median(x)))
+
+
+@pytest.mark.rules("RPT-LET-001")
+def test_two_level_letters() -> None:
+    levels = [0.90, 0.95]
+    assert _letter(0.01, levels, "b") == "B"  # passes 95%: upper case
+    assert _letter(0.07, levels, "b") == "b"  # passes 90% only: lower case
+    assert _letter(0.20, levels, "b") == ""
+    assert _letter(0.01, [0.95], "b") == "B"
+    assert _letter(float("nan"), levels, "b") == ""

@@ -1,0 +1,75 @@
+# Release report: tabwright 0.1.0
+
+Date: 2026-12-09. Status: **internal release candidate**. The engine meets its own release gates
+on synthetic benchmarks. Two planned external checks have not been run yet (R `survey` oracle,
+public datasets), and no rule has had a reviewer's sign-off.
+
+## What was built
+
+| part | size |
+|---|---|
+| Desk research | 94 sources logged: 54 read in full, 25 in part, 15 metadata only (17 tier-1, 1 tier-2, 64 tier-3, 12 tier-4); 160 engineering requirements; 24 conflicting practices, each settled into a setting with a default |
+| Rulebook | 128 rules in YAML across 9 domains: 77 mandatory (40 methodological, 23 data integrity), 18 recommended, 14 configurable, 2 client convention, 31 expert judgment; generated catalogue and traceability matrix |
+| Engine | Python 3.12, about 6,400 lines; 21 registered pre-run checks; CLI and MCP server with the same six operations |
+| Tests | 232 passing, 5 skipped with stated reasons; ruff and mypy (strict) clean |
+| Plugin | skill, 10 step modules, rulebook extracts, 3 read-only agents, launcher with locked runtime; `claude plugin validate --strict` passes |
+
+## Release gates (from the plan)
+
+| gate | result |
+|---|---|
+| Benchmark cells match within tolerance | **Pass.** 4,591 values compared, 0 failed (counts exact, other values 1e-9). 22 accepted deviations, all one kind: pairs where a column is defined by the row's own variable are not tested by design, and the benchmark expected them tested. Listed one by one in `benchmarks/report.md`. |
+| Zero open BLOCKER/ERROR | **Pass** on the benchmark and demo runs; enforced by the run itself (any open BLOCKER/ERROR stops it). |
+| Every mandatory rule has an executable check and a test | **Pass, with 2 documented exclusions.** `tests/test_mandatory_rules.py` fails the build if any mandatory rule lacks a tagged test. Excluded: QA-BENCH-001 (applies to SPSS oracles, none in v0.1) and QST-MR-003 (approval of inferred MR sets happens in the LLM layer). |
+| Every reported number traceable | **Pass.** `tabwright qa` reconciles every number on every table sheet with `results.json` (864 numbers on the demo); each test record stores its inputs. |
+| Same input twice gives byte-identical results | **Pass** for `results.json` and the workbook (tested). |
+
+## Evidence
+
+**Benchmarks (`benchmarks/`).** Expected values for studies A (weighted brand study, 12 tables) and
+B (unweighted, overlapping banner, 4 tables) were written by the red-team role from the rulebook
+and research only, with two independent implementations that agree with each other. Study C
+(hostile ingest) plants 16 engine-level defects. All are reported in one pass with respondent
+IDs, and the run is refused.
+
+**Adversarial (`benchmarks/adversarial/`).** 49 attacks on spec validation, ingest and reporting:
+invented variables, wrong bases, code strings in filters, expression bombs, path traversal, URL
+data, output paths outside the project, formula injection in labels, specs without a named
+approver, negative weights, weighted counts used as test bases. All handled. Changing the spec or
+the data after approval is caught by `tests/test_service.py`. ADV-25
+(instructions hidden in a questionnaire) targets the LLM layer and was run against the plugin
+separately (below).
+
+**End to end.** A fresh headless Claude Code session, with the plugin copied outside the
+repository, went from the demo study's brief, questionnaire and data to a validated spec. It
+stopped for approval. After approval it ran 8 tables and passed QA. Release-mode install took
+53 s on first use. Its results were byte-identical to dev mode.
+
+**Visual check.** Workbooks were converted with LibreOffice to HTML and screenshotted with
+Playwright at 1440 px. Layout, letters, markers and footnotes render as intended. A 390 px view
+does not apply to an Excel workbook. Excel itself was not used for the check.
+
+## Open issues
+
+1. **R oracle not run.** `benchmarks/oracle/survey_oracle.R` is written, but R is not installed.
+   Statistics are checked against hand-computed values, not yet against R `survey`.
+2. **No public-dataset benchmark.** Each candidate dataset (Pew, GSS, ESS) needs a licence check.
+3. **Rule review.** Every rule is `needs_review`. Some cite metadata-only sources. The thresholds
+   (minimum base 30, low-base flag 50, column markers 100/30, extreme weight 5x median) are
+   conventions without one authoritative source.
+4. **QST-MAP-001** is classed recommended practice, but its missing-variable case acts as a
+   BLOCKER. The classification needs a decision.
+5. **Statistical limits, disclosed.** The Kish effective base is not design-based variance. The
+   BH correction family depends on banner layout. Overlap is measured from the data only for
+   banners declared overlapping, plus the paired-column check.
+6. **CTX-SCOPE-001.** The rule describes listing refused elements on the Method sheet. v0.1
+   refuses the whole spec at validation instead.
+7. **Demo data artefact.** In `examples/demo_brand`, Q2 (brands used) has 652 Alpha users but B3
+   (would consider) has fewer. The synthetic generator draws them independently. The end-to-end
+   session flagged it. Leave it as a known artefact or regenerate the data.
+8. **Skill permissions after `--resume`.** The skill's pre-approved commands apply only after the
+   skill has been invoked in the current session. A resumed session asks again until it is
+   re-invoked.
+9. **Cowork untested.** The plugin layout follows the documented format, but nothing was run in
+   Cowork.
+10. **Licence.** The plugin manifest has no licence. One is needed before directory submission.

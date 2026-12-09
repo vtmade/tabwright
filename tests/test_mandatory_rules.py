@@ -270,6 +270,18 @@ def test_conversion_low_base_uses_previous_stage(demo_run: dict[str, Any]) -> No
             assert c.low_base == (c.base_unweighted < thr)
 
 
+@pytest.mark.rules("MOD-FUN-003")
+def test_conversion_low_base_shown_in_workbook(demo_ds: Dataset, tmp_path: Path) -> None:
+    spec = demo_spec()
+    spec["significance"] = {**spec.get("significance", {}), "low_base_flag": 400}
+    out = run(bind_approval(spec), demo_ds, run_timestamp=TS)
+    path = render_workbook(out, tmp_path / "w.xlsx", load_profile("default"))
+    ws = openpyxl.load_workbook(path).worksheets[2]  # Contents, Method, then T1 = funnel
+    t = texts(ws)
+    assert "Low base for this row" in t
+    assert any(s.startswith("* n=") for s in t)
+
+
 # ------------------------------------------------------------------------------ reporting
 
 
