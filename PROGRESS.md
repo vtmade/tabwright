@@ -4,7 +4,7 @@
 A professional market research tabulation engine and Claude plugin. Researchers supply a questionnaire, respondent data, objectives, codebook and weighting spec; they get quality-assured Excel data tables with correct bases, nets, weighting and significance testing. The LLM interprets and plans; Python computes every number. Full plan: `~/.claude/plans/pasted-content-id-7e5e-master-abundant-goose-of-8775b7b9-e345-49dc-8701-39de9ec688d2.md`.
 
 ## Decisions (2026-12-09)
-- Repo: `~/GitHub/tabwright`, local git only, no push unless asked.
+- Repo: `~/GitHub/tabwright`; public home is github.com/vtmade/tabwright (push only when the owner asks). Licence MIT.
 - Research: focused first pass (~30-40 sources) on what v0.1 needs; later topics researched per module.
 - Benchmarks: public datasets + synthetic datasets with hand-computed answers. No R (user decision 2026-12-09): R oracle dropped; the engine and plugin must not depend on R.
 - Mandate text stopped in section 9; QA programme, release gates, packaging and docs designed by Claude (plan Stages 5-7).
@@ -66,3 +66,10 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - QST-MAP-001 classed recommended_practice but its missing-variable case acts as a BLOCKER; rule class needs a reviewer decision.
 - No rule is signed off (78 draft, 50 needs_review); several rules cite metadata-only sources; thresholds (min base 30, low base 50, extreme weight 5x median) are conventions without a single authoritative source.
 - Auditor notes: BH family depends on banner layout; Kish effective base is not design-based variance; overlap measured from data only for MR banners declared overlapping.
+
+## Public release prep (2026-12-11)
+- Cowork support: `workspace` tool, sandbox-path mapping, launcher finds `uv` on a short PATH; skill has a Cowork section. Simulated end to end; not yet run inside the Cowork app.
+- MIT licence; marketplace renamed `tabwright` (install: `claude plugin marketplace add vtmade/tabwright`).
+- `scripts/build_plugin_zip.py` makes `dist/tabwright-plugin.zip` for Cowork upload.
+- Decision: no Mac desktop app for now (owner dropped it).
+- Next: push to GitHub once the empty repo exists; Tools card on the Research Edge site (branch + preview, owner merges); LinkedIn post + PDF carousel.

@@ -78,6 +78,8 @@ does not apply to an Excel workbook. Excel itself was not used for the check.
 8. **Skill permissions after `--resume`.** The skill's pre-approved commands apply only after the
    skill has been invoked in the current session. A resumed session asks again until it is
    re-invoked.
-9. **Cowork untested.** The plugin layout follows the documented format, but nothing was run in
-   Cowork.
-10. **Licence.** The plugin manifest has no licence. One is needed before directory submission.
+9. **Cowork not run in the app.** The plugin now supports Cowork through its local tool server:
+   a `workspace` tool, mapping of sandbox paths onto the project folder, and a launcher that
+   finds `uv` without a login shell. A simulation of Cowork's conditions ran the demo study from
+   inspect to QA. Nothing has been installed and run inside the Cowork app itself.
+10. **Licence.** MIT (`LICENSE`), the same as the author's other published tools.

@@ -23,7 +23,7 @@ benchmarks/
 ## Rebuild everything
 
 ```bash
-cd ~/GitHub/tabwright
+cd tabwright
 for s in study_a_weighted_brand study_b_unweighted_overlap; do
   .venv/bin/python benchmarks/synthetic/$s/gen.py
   .venv/bin/python benchmarks/synthetic/build_expected.py benchmarks/synthetic/$s

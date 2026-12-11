@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path("/Users/vinaythakur/GitHub/tabwright")
+ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "research"
 OUT = ROOT / "rulebook" / "rules"
 BUILD = ROOT / "rulebook" / "build"

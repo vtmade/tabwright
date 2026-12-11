@@ -1,7 +1,7 @@
 ---
 name: tabwright
 description: Produce quality-assured market research data tables (cross-tabs with bases, nets, means, NPS, funnels, weighting and significance letters) in Excel from a questionnaire plus respondent data (.sav, .csv or .xlsx with a codebook). Use when a researcher asks for data tables, crosstabs, banner tables, a tab plan or DP from survey data. Claude plans the tables as a validated spec; a local deterministic engine computes every number, and if the engine cannot run, no tables are made any other way (no ad-hoc Python or estimates). Not for conjoint, MaxDiff, segmentation, pricing models or tracking trend tests (not yet supported).
-allowed-tools: Read, Glob, Grep, Write(./tabwright/**), Edit(./tabwright/**), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" inspect *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" validate-spec *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" run *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" qa *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" schema *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" schema), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" --version), mcp__plugin_tabwright_engine__inspect_data, mcp__plugin_tabwright_engine__validate_spec, mcp__plugin_tabwright_engine__run_tables, mcp__plugin_tabwright_engine__qa_outputs, mcp__plugin_tabwright_engine__spec_schema
+allowed-tools: Read, Glob, Grep, Write(./tabwright/**), Edit(./tabwright/**), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" inspect *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" validate-spec *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" run *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" qa *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" schema *), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" schema), Bash("${CLAUDE_SKILL_DIR}/scripts/tw" --version), mcp__plugin_tabwright_engine__workspace, mcp__plugin_tabwright_engine__inspect_data, mcp__plugin_tabwright_engine__validate_spec, mcp__plugin_tabwright_engine__run_tables, mcp__plugin_tabwright_engine__qa_outputs, mcp__plugin_tabwright_engine__spec_schema
 ---
 
 # Tabwright: market research data tables
@@ -49,9 +49,25 @@ pre-approved and will prompt). The engine creates output folders itself; write o
 `tabwright/` with the Write tool.
 
 `approve` is deliberately not pre-approved: the user sees and confirms that command.
-If the `mcp__plugin_tabwright_engine__*` tools are available and Bash is not (Cowork), use them:
-same operations, same JSON. The first run installs the engine's locked dependencies (needs `uv`
-and internet once); if the launcher reports `uv is not installed`, give the user that message.
+The first run installs the engine's locked dependencies (needs `uv` and internet once); if the
+launcher reports `uv is not installed`, give the user that message.
+
+Cowork (and any client where the launcher cannot run): use the engine's tools instead. They are
+the same operations with the same JSON: `workspace`, `inspect_data`, `validate_spec`,
+`approve_spec`, `run_tables`, `qa_outputs`, `spec_schema` (names may carry a prefix such as
+`mcp__plugin_tabwright_engine__`). The engine runs on the user's computer, not in your sandbox:
+
+1. Call `workspace` first. It returns the folder the engine works in and the survey files it
+   sees there. If `confirmed` is false, or the files are not the user's, ask the user for the
+   full path of their project folder on their computer and call `workspace` with it.
+2. Give the engine paths relative to that folder (`demo.sav`, `tabwright/spec.json`,
+   `tabwright/out`). Write the spec and other files into the same folder with your file tools.
+3. Do not run the launcher or install the engine in your sandbox shell, and never compute
+   tables there. If the engine's tools are missing, say that the plugin's engine did not start
+   (it needs `uv` on the user's computer and a Cowork session that runs on their computer) and
+   stop.
+4. `approve_spec` is called only after the researcher has approved the plan in the
+   conversation, with the name they gave.
 
 Every command prints JSON: `status`, findings (rule ID, severity, message, target, details) and
 file paths. Exit code 0 ok, 1 blocked by findings, 2 input error.

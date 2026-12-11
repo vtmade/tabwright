@@ -85,7 +85,7 @@ Repo root also gets a dev marketplace file so the plugin can be installed in pla
 ```
 tabwright/                                  (repo root)
 ├── .claude-plugin/
-│   └── marketplace.json                    dev marketplace "tabwright-local", source "./plugin"
+│   └── marketplace.json                    marketplace "tabwright", source "./plugin"
 ├── src/tabwright/ ...                      engine (incl. tabwright/mcp_server.py, extra "mcp")
 ├── scripts/build_plugin_runtime.py         builds wheel + runtime lock into plugin/runtime/
 └── plugin/
@@ -169,7 +169,7 @@ Notes: `.mcp.json` is picked up by default, so no `mcpServers` key is needed. `n
 
 ```json
 {
-  "name": "tabwright-local",
+  "name": "tabwright",
   "owner": { "name": "Vinay Thakur" },
   "plugins": [
     { "name": "tabwright", "source": "./plugin", "description": "Tabwright market research tabulation" }
@@ -226,8 +226,8 @@ The master skill should check which is available (MCP tool present → use it; e
 
 ## 4. Installing locally for testing
 
-1. **One session, in place:** `claude --plugin-dir ~/GitHub/tabwright/plugin` (add `TABWRIGHT_DEV=1` to use the repo engine). Loads as `tabwright@inline`. [PLUG-03, PLUG-09]
-2. **Persistent, in place:** `claude plugin marketplace add ~/GitHub/tabwright` then `claude plugin install tabwright@tabwright-local`; edits apply on next session or `/reload-plugins`, no version bump needed. [PLUG-02, PLUG-03]
+1. **One session, in place:** `claude --plugin-dir <repo>/plugin` (add `TABWRIGHT_DEV=1` to use the repo engine). Loads as `tabwright@inline`. [PLUG-03, PLUG-09]
+2. **Persistent, in place:** `claude plugin marketplace add <repo>` then `claude plugin install tabwright@tabwright-local`; edits apply on next session or `/reload-plugins`, no version bump needed. [PLUG-02, PLUG-03]
 3. **Validate:** `claude plugin validate ./plugin --strict` and `claude plugin validate .` (marketplace) — both in CI. [PLUG-01, PLUG-02]
 4. **Copied-install test (catches `../` leaks):** build the runtime, then load a *zip* of `plugin/` or install from a git marketplace, and run the demo with `TABWRIGHT_DEV` unset. This is the only test that proves the release path works. [PLUG-03]
 5. **Cowork:** zip `plugin/` (folder or contents at zip root), Upload plugin on claude.ai, start a Cowork task on the computer, check the `engine` MCP server connects. [PLUG-09]

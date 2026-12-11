@@ -19,6 +19,12 @@ if [ "${1:-}" = "--data-dir" ]; then
   DATA="$2"; shift 2
 fi
 
+# Desktop apps (Cowork) start helpers with a short PATH: look where uv is usually installed.
+if ! command -v uv >/dev/null 2>&1; then
+  for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /opt/homebrew/bin /usr/local/bin; do
+    if [ -x "$d/uv" ]; then PATH="$d:$PATH"; export PATH; break; fi
+  done
+fi
 if ! command -v uv >/dev/null 2>&1; then
   echo '{"status":"error","error":"uv is not installed. Install it from https://docs.astral.sh/uv/getting-started/installation/ and try again. tabwright will not compute tables any other way."}'
   exit 2

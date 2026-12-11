@@ -21,7 +21,7 @@ import pytest
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-from tabwright import cli, netguard, service
+from tabwright import cli, mcp_server, netguard, service
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "examples" / "demo_brand"
@@ -57,7 +57,7 @@ def mcp_calls(calls: list[tuple[str, dict[str, Any]]], workdir: Path) -> list[di
         async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
             await s.initialize()
             names = {t.name for t in (await s.list_tools()).tools}
-            assert {"inspect_data", "validate_spec", "approve_spec", "run_tables",
+            assert {"workspace", "inspect_data", "validate_spec", "approve_spec", "run_tables",
                     "qa_outputs", "spec_schema"} <= names  # fmt: skip
             for name, args in calls:
                 res = await s.call_tool(name, args)
@@ -187,3 +187,38 @@ def test_profile_withholds_personal_data(tmp_path: Path) -> None:
     assert set(p["pii_suspect_columns"]) == {"email", "comment"}
     text = (tmp_path / "profile.json").read_text() + json.dumps(p)
     assert "@example.com" not in text and "free text answer" not in text
+
+
+def test_map_path_translates_sandbox_paths(tmp_path: Path) -> None:
+    """A path from a sandbox that mounts the workspace elsewhere resolves inside the workspace."""
+    root = tmp_path / "brand study"
+    (root / "tabwright").mkdir(parents=True)
+    (root / "demo.sav").write_bytes(b"x")
+    assert mcp_server.map_path("demo.sav", root) == root / "demo.sav"
+    assert mcp_server.map_path("/sessions/abc/mnt/brand study/demo.sav", root) == root / "demo.sav"
+    assert (
+        mcp_server.map_path("/sessions/abc/mnt/brand study/tabwright/out", root)
+        == root / "tabwright/out"
+    )
+    assert mcp_server.map_path("/mnt/user-data/demo.sav", root) == root / "demo.sav"
+    assert mcp_server.map_path(str(root / "demo.sav"), root) == root / "demo.sav"
+    # an unknown sandbox path lands inside the workspace by file name, never outside it
+    assert mcp_server.map_path("/nowhere/else/x.sav", root) == root / "x.sav"
+
+
+def test_workspace_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    proj = tmp_path / "study"
+    proj.mkdir()
+    (proj / "data.sav").write_bytes(b"x")
+    (proj / "notes.bin").write_bytes(b"x")
+    monkeypatch.delenv("TABWRIGHT_WORKDIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert mcp_server.workspace()["confirmed"] is False  # nobody said which folder
+    out = mcp_server.workspace(str(proj))
+    assert out["confirmed"] is True and out["files"] == ["data.sav"]
+    assert Path(out["workspace"]) == proj.resolve()
+    assert mcp_server._p("tabwright/spec.json") == str(proj.resolve() / "tabwright/spec.json")
+    assert mcp_server.workspace(str(Path.home()))["status"] == "error"
+    assert mcp_server.workspace("/")["status"] == "error"
+    monkeypatch.setenv("TABWRIGHT_WORKDIR", "${CLAUDE_PROJECT_DIR}")  # host did not substitute
+    assert mcp_server.workspace()["confirmed"] is False

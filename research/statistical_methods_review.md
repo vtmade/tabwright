@@ -334,4 +334,4 @@ A Pearson chi-square on weighted counts is invalid: it depends on the weight sca
 
 ## Appendix: reproduction
 
-All "computed" numbers come from one script run in the project venv: `cd /Users/vinaythakur/GitHub/tabwright && uv run python /private/tmp/claude-501/s/276187630539/scratchpad/stat_examples.py`. The script is in the session scratchpad (temporary, not in the repo). Its inputs are fully specified in examples E1–E10 above, so each example can be re-coded directly as a pytest case with tolerance 1e-6.
+All "computed" numbers come from one script run in the project venv: `uv run python stat_examples.py` (a one-off script). The script is in the session scratchpad (temporary, not in the repo). Its inputs are fully specified in examples E1–E10 above, so each example can be re-coded directly as a pytest case with tolerance 1e-6.

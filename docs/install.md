@@ -33,13 +33,22 @@ Commands (all print JSON; exit 0 ok, 1 blocked by findings, 2 input error):
 
 ## Plugin
 
+**Claude Code**, from GitHub:
+```sh
+claude plugin marketplace add vtmade/tabwright
+claude plugin install tabwright@tabwright
+```
 From a checkout, one session: `claude --plugin-dir ./plugin`
 
-Persistent:
-```sh
-claude plugin marketplace add /path/to/tabwright
-claude plugin install tabwright@tabwright-local
-```
+**Claude Cowork** (desktop app, session on your computer): add the marketplace
+`vtmade/tabwright`, or upload the zip made by `uv run python scripts/build_plugin_zip.py`
+(`dist/tabwright-plugin.zip`) with **Add > Upload plugin**. In Cowork the engine is reached only
+through the plugin's local tool server, which runs on your computer outside the sandbox. It is
+started by the launcher, which looks for `uv` on the PATH and then in `~/.local/bin`,
+`~/.cargo/bin`, `/opt/homebrew/bin` and `/usr/local/bin`. The `workspace` tool tells Claude
+which folder the engine works in; when the app does not pass one, Claude asks you for the
+folder's full path. Paths Claude gives from inside the sandbox are mapped onto that folder, and
+outputs cannot be written outside it.
 
 First use installs the engine's locked dependencies into
 `~/.cache/tabwright/venv-<version>-<hash>` (about a minute, needs PyPI once). Set
@@ -54,6 +63,7 @@ After changing the engine or the rulebook:
 uv run python rulebook/tools/validate_rules.py --build   # rulebook schema + generated files
 uv run python scripts/build_skill_references.py           # plugin rulebook extracts
 uv run python scripts/build_plugin_runtime.py             # plugin wheel + uv.lock
+uv run python scripts/build_plugin_zip.py                 # dist/tabwright-plugin.zip for upload
 uv run pytest                                             # includes plugin and gate tests
 uv run python benchmarks/compare.py                       # writes benchmarks/report.md
 claude plugin validate ./plugin --strict

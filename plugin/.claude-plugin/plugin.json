@@ -2,8 +2,25 @@
   "name": "tabwright",
   "displayName": "Tabwright",
   "version": "0.1.0",
-  "description": "Plan and produce quality-assured market research data tables (bases, nets, weighting, significance tests) in Excel from a questionnaire and respondent data. Claude plans; a local deterministic Python engine computes every number.",
-  "author": { "name": "Vinay Thakur" },
-  "keywords": ["market-research", "survey", "crosstabs", "tabulation", "weighting", "significance-testing"],
-  "network": { "hosts": ["pypi.org", "files.pythonhosted.org"] }
+  "description": "Plan and produce quality-assured market research data tables (bases, nets, weighting, significance tests) in Excel from a questionnaire and respondent data. Works in Claude Code and Cowork. Claude plans; a local deterministic Python engine computes every number.",
+  "author": {
+    "name": "Vinay Thakur"
+  },
+  "keywords": [
+    "market-research",
+    "survey",
+    "crosstabs",
+    "tabulation",
+    "weighting",
+    "significance-testing"
+  ],
+  "network": {
+    "hosts": [
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/vtmade/tabwright",
+  "repository": "https://github.com/vtmade/tabwright"
 }

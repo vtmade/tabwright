@@ -1,11 +1,13 @@
 """MCP server (stdio only) exposing the same operations as the CLI. No logic lives here: each tool
 calls the matching function in tabwright.service and returns its payload unchanged.
 
-Relative paths resolve against TABWRIGHT_WORKDIR (set to the project folder by the plugin), else
-the current directory. Run with `tabwright-mcp`."""
+Relative paths resolve against the workspace folder: TABWRIGHT_WORKDIR (set to the project folder
+by the plugin), else the current directory; the `workspace` tool shows or changes it. Run with
+`tabwright-mcp`."""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Literal
 
@@ -26,13 +28,73 @@ READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 WRITES = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
 
 
+def _root() -> Path:
+    return service.workdir() or Path.cwd()
+
+
+def map_path(path: str, root: Path) -> Path:
+    """Resolve a path the model gave against the workspace folder on this machine.
+
+    Relative paths join the workspace. An absolute path that does not exist here may come from a
+    sandbox that mounts the same folder elsewhere (Cowork runs shell commands in a VM, this server
+    on the host): the part after the workspace folder's name, or the longest tail that exists
+    under the workspace, is used instead, so such a path always lands inside the workspace."""
+    p = Path(path).expanduser()
+    if not p.is_absolute():
+        return root / p
+    if p.exists() or p.parent.exists():
+        return p
+    parts = p.parts[1:]
+    if root.name in parts:
+        i = len(parts) - 1 - parts[::-1].index(root.name)
+        return root.joinpath(*parts[i + 1 :])
+    for i in range(1, len(parts)):
+        cand = root.joinpath(*parts[i:])
+        if cand.exists() or cand.parent.exists():
+            return cand
+    return p
+
+
 def _p(path: str | None) -> str | None:
     if path is None or path == "":
         return None
-    p = Path(path).expanduser()
-    if not p.is_absolute():
-        p = (service.workdir() or Path.cwd()) / p
-    return str(p)
+    return str(map_path(path, _root()))
+
+
+SHOWN = {".sav", ".zsav", ".csv", ".xlsx", ".xls", ".md", ".txt", ".docx", ".pdf", ".json"}
+
+
+@mcp.tool(annotations=WRITES)
+def workspace(path: str | None = None) -> dict[str, Any]:
+    """Show the folder on the user's computer that the engine reads and writes in, with the
+    survey files in it. Call this first. If it is not the folder the user is working in, ask the
+    user for that folder's full path on their computer and pass it as `path`."""
+    if path:
+        p = Path(path).expanduser()
+        if not p.is_dir() or p.resolve() in (Path(p.anchor), Path.home().resolve()):
+            return {
+                "status": "error",
+                "error": f"not a project folder on this computer: {path}. Ask the user for the "
+                "full path of the folder that holds the survey files.",
+            }
+        os.environ["TABWRIGHT_WORKDIR"] = str(p.resolve())
+    root = _root().resolve()
+    files = sorted(f.name for f in root.iterdir() if f.is_file() and f.suffix.lower() in SHOWN)[:50]
+    confirmed = service.workdir() is not None and root not in (
+        Path(root.anchor),
+        Path.home().resolve(),
+    )
+    return {
+        "status": "ok",
+        "workspace": str(root),
+        "confirmed": confirmed,
+        "files": files,
+        "note": "Paths in engine results are on the user's computer. Pass the engine paths "
+        "relative to this folder, e.g. tabwright/spec.json."
+        if confirmed
+        else "The engine was not told which folder the user is working in. Ask the user for "
+        "that folder's full path on their computer and call workspace again with it.",
+    }
 
 
 def _payload(result: service.Result) -> dict[str, Any]:

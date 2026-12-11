@@ -75,5 +75,5 @@ describes listing refused elements on the Method sheet; v0.1 refuses the whole s
 | Open-end coding | not offered |
 | Conjoint, MaxDiff, TURF, segmentation, pricing (Van Westendorp, Gabor-Granger) | no such table kind; spec refused |
 | Row percentages | not offered (column % only) |
-| Cowork | untested |
+| Cowork (session on your computer) | engine path tested by simulation (short PATH, no project folder passed, sandbox paths); not yet run inside the Cowork app |
 | Public-dataset benchmark | not built |

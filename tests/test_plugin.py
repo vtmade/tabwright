@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -150,3 +152,20 @@ def test_no_r_dependency() -> None:
                 if pattern.search(f.read_text(errors="ignore")):
                     hits.append(str(f))
     assert not hits, f"R references found: {hits}"
+
+
+def test_plugin_zip_for_cowork(tmp_path: Path) -> None:
+    """The upload archive: manifest at the top, launcher still executable, no bin/, no junk."""
+    spec = importlib.util.spec_from_file_location(
+        "build_plugin_zip", ROOT / "scripts" / "build_plugin_zip.py"
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = mod.build(tmp_path / "p.zip")
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        assert ".claude-plugin/plugin.json" in names and ".mcp.json" in names
+        assert not any(n.startswith("bin/") or ".DS_Store" in n for n in names)
+        assert z.getinfo("skills/tabwright/scripts/tw").external_attr >> 16 & 0o111
+    assert mod.build(tmp_path / "q.zip").read_bytes() == out.read_bytes()
