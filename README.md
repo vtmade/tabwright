@@ -98,7 +98,7 @@ Mac, right-click the folder, hold the Option key and choose "Copy as Pathname".
 - **Data:** SPSS (`.sav`) files, or CSV and Excel files with a codebook.
 - **Questions:** single choice, multiple choice, rating scales, grids, numeric answers, NPS and
   brand funnels.
-- **Bases:** everyone, those asked, those who answered, or valid answers only. Each table
+- **Bases:** the whole sample, those asked, those who answered, or valid answers only. Each table
   states its base, and routing is checked against the data.
 - **Banners:** any group you can describe, such as "women aged 18 to 34" or "buyers of Brand A",
   including groups that overlap.
