@@ -10,7 +10,7 @@ dropped.
 | part | size |
 |---|---|
 | Desk research | 94 sources logged: 54 read in full, 25 in part, 15 metadata only (17 tier-1, 1 tier-2, 64 tier-3, 12 tier-4); 160 engineering requirements; 24 conflicting practices, each settled into a setting with a default |
-| Rulebook | 128 rules in YAML across 9 domains: 77 mandatory (40 methodological, 23 data integrity), 18 recommended, 14 configurable, 2 client convention, 31 expert judgment; generated catalogue and traceability matrix |
+| Rulebook | 128 rules in YAML across 9 domains: 77 mandatory in effect (40 methodological, 23 data integrity, 14 expert-judgment rules locked as non-overridable), 18 recommended, 14 configurable, 2 client convention, 31 expert judgment; generated catalogue and traceability matrix |
 | Engine | Python 3.12, about 6,400 lines; 21 registered pre-run checks; CLI and MCP server with the same six operations |
 | Tests | 233 passing, 5 skipped with stated reasons; ruff and mypy (strict) clean |
 | Plugin | skill, 10 step modules, rulebook extracts, 3 read-only agents, launcher with locked runtime; `claude plugin validate --strict` passes |
@@ -62,7 +62,7 @@ does not apply to an Excel workbook. Excel itself was not used for the check.
    comparison was dropped. Statistics are checked against two independent hand implementations
    and ten worked examples. They are not checked against an established survey package.
 2. **No public-dataset benchmark.** Each candidate dataset (Pew, GSS, ESS) needs a licence check.
-3. **Rule review.** Every rule is `needs_review`. Some cite metadata-only sources. The thresholds
+3. **Rule review.** No rule is signed off: 78 are `draft`, 50 `needs_review`. Some cite metadata-only sources. The thresholds
    (minimum base 30, low-base flag 50, column markers 100/30, extreme weight 5x median) are
    conventions without one authoritative source.
 4. **QST-MAP-001** is classed recommended practice, but its missing-variable case acts as a

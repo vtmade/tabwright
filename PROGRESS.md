@@ -53,7 +53,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 ## Next (needs the user)
 - Choose a licence for the plugin and package.
 - Pick public datasets for the external benchmark (licence check each).
-- Reviewer sign-off on the rulebook (all rules are needs_review).
+- Reviewer sign-off on the rulebook (none signed off: 78 draft, 50 needs_review).
 
 ## Next (engineering)
 - Renderer: "Sum of %" row on multi-response tables (profile option); check stub indentation in real Excel.
@@ -64,5 +64,5 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 - No independent survey-package cross-check (R dropped 2026-12-09). Statistics are checked against hand-computed values from two independent implementations and the statistician's worked examples E1-E10.
 - Public-dataset benchmark not built yet (benchmarks/public empty): needs a licence check per dataset.
 - QST-MAP-001 classed recommended_practice but its missing-variable case acts as a BLOCKER; rule class needs a reviewer decision.
-- Rulebook review_status is needs_review throughout; several rules cite metadata-only sources; thresholds (min base 30, low base 50, extreme weight 5x median) are conventions without a single authoritative source.
+- No rule is signed off (78 draft, 50 needs_review); several rules cite metadata-only sources; thresholds (min base 30, low base 50, extreme weight 5x median) are conventions without a single authoritative source.
 - Auditor notes: BH family depends on banner layout; Kish effective base is not design-based variance; overlap measured from data only for MR banners declared overlapping.
