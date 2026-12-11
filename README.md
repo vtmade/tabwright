@@ -7,7 +7,8 @@ data. It gives you back a finished Excel workbook of data tables: bases, percent
 means, NPS, weighting and significance letters, the way a data processing (DP) team would
 deliver them.
 
-You do not need to write code to use it.
+It covers one step in a researcher's work: moving from survey data to exploring analysis with
+an LLM, without leaving the arithmetic to the AI. You do not need to write code to use it.
 
 ## The idea in one minute
 
@@ -18,11 +19,11 @@ So Tabwright splits the job:
 
 | Who | Does what |
 |---|---|
-| **Claude (the AI)** | Reads your brief, questionnaire and data. Proposes the tables, banners and bases. Asks you when something is unclear. **It never calculates a number.** |
-| **The rulebook** | 128 written rules of good research practice. They check Claude's plan against your real data. Serious problems stop everything. |
+| **Claude (the AI)** | Reads your brief, questionnaire and data. Proposes the tables, banners and bases. Asks you when something is unclear. **It does not calculate the numbers.** |
+| **The rulebook** | 128 written rules, based on the author's own practice, published sources and open-source data and references. They check Claude's plan against your real data. Serious problems stop everything. |
 | **You** | Read the plan and approve it by name. Nothing runs before that. If the plan or the data changes afterwards, it asks you again. |
-| **The engine (a Python program on your computer)** | Calculates every count, percentage, mean and significance test, then builds the Excel file. |
-| **The self-check** | Confirms every number in the workbook matches the engine's results and that your data file was not changed. |
+| **The engine (a Python program on your computer)** | Calculates the counts, percentages, means and significance tests, then builds the Excel file. |
+| **The self-check** | Confirms the numbers in the workbook match the engine's results and that your data file was not changed. |
 
 ## What you need
 
@@ -88,7 +89,7 @@ Mac, right-click the folder, hold the Option key and choose "Copy as Pathname".
 | File | What it is |
 |---|---|
 | The Excel workbook | A contents page, a method and disclosure page, and one sheet per table with bases, percentages, nets, means, significance letters, low-base markers and footnotes |
-| `results.json` | Every number and every test, unrounded |
+| `results.json` | The numbers and tests behind the workbook, unrounded |
 | `manifest.json` | The audit record: which data, which plan, who approved it, which rules ran and what they found |
 | `flat.csv` | The same tables in one long list, handy for charts or other tools |
 
@@ -97,7 +98,7 @@ Mac, right-click the folder, hold the Option key and choose "Copy as Pathname".
 - **Data:** SPSS (`.sav`) files, or CSV and Excel files with a codebook.
 - **Questions:** single choice, multiple choice, rating scales, grids, numeric answers, NPS and
   brand funnels.
-- **Bases:** everyone, those asked, those who answered, or valid answers only. Every table
+- **Bases:** everyone, those asked, those who answered, or valid answers only. Each table
   states its base, and routing is checked against the data.
 - **Banners:** any group you can describe, such as "women aged 18 to 34" or "buyers of Brand A",
   including groups that overlap.
@@ -108,7 +109,7 @@ Mac, right-click the folder, hold the Option key and choose "Copy as Pathname".
 ### Mistakes it is built to catch
 
 - "Don't know" left inside a rating scale, pulling the mean.
-- People who answered a question they should never have been asked.
+- People who answered a question they were not meant to be asked.
 - A net that counts one person twice.
 - Duplicate respondents, impossible codes and odd weights.
 - A significance test run on the weighted count.
@@ -116,7 +117,7 @@ Mac, right-click the folder, hold the Option key and choose "Copy as Pathname".
 
 ## What it does not do yet
 
-Tabwright refuses these and tells you so. It never gives a rough answer in their place.
+Tabwright declines these and tells you so. It does not give a rough answer in their place.
 
 - Complex sample designs (strata, clusters), chi-square tests, paired tests
 - Creating or raking weights
@@ -131,8 +132,8 @@ This is **version 0.1**, an early release.
 
 - Its numbers match hand-calculated answers on **made-up test studies**. It has **not** yet been
   compared with a DP team's finished tables on a real study.
-- The 128 rules come from published research methods, but **no outside expert has reviewed
-  them** yet.
+- The 128 rules are based on the author's own practice, published sources and open-source
+  references. They have **not yet been reviewed by an outside expert**.
 - It has been tested end to end in Claude Code. In Cowork the engine was tested under simulated
   conditions, so treat that route as new.
 
@@ -150,12 +151,12 @@ The sensible first test: run it on a study where you already have correct tables
 
 ## Tell me what you find
 
-Tabwright is growing towards a complete open-source alternative to the popular
-cross-tabulation tools. It will get there faster with input from people who do this work.
+Tabwright is working towards a complete open-source alternative to the popular
+cross-tabulation tools. Input from people who do this work would help a great deal.
 
 - **A number disagrees with yours, or something broke:**
   [open an issue](https://github.com/vtmade/tabwright/issues). Say what you expected and what
-  you got. Never attach real respondent data.
+  you got. Please do not attach real respondent data.
 - **You would write a rule differently, or want a method added:**
   [start a discussion](https://github.com/vtmade/tabwright/discussions).
 - **You have a table that tools usually get wrong:** share an anonymised or made-up version.
