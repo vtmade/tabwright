@@ -1,93 +1,187 @@
-# tabwright
+# Tabwright
 
-Market research data tables, done the way a DP team would, with an AI planner that never touches
-the numbers. A plugin for **Claude Code** and **Claude Cowork**, plus a Python engine that runs
-without any AI.
+**Survey data tables, planned by AI and calculated by a program that does not guess.**
 
-A researcher gives Claude a questionnaire, respondent data (SPSS `.sav`, or CSV/Excel with a
-codebook) and the brief. Claude reads them, maps questions to variables, proposes banners, bases,
-nets and tests, and writes a **tabulation spec**: declarative JSON, validated against a schema
-and a rulebook of 128 rules. The researcher approves it. A deterministic Python engine then
-computes every count, percentage, mean, NPS, effective base and significance letter, writes an
-Excel workbook and checks its own output.
+Tabwright is a free add-on (a "plugin") for Claude. You give it a questionnaire and your survey
+data. It gives you back a finished Excel workbook of data tables: bases, percentages, nets,
+means, NPS, weighting and significance letters, the way a data processing (DP) team would
+deliver them.
+
+You do not need to write code to use it.
+
+## The idea in one minute
+
+AI is good at reading a questionnaire and working out which tables a study needs. It is not
+reliable at arithmetic, and a wrong number in a table looks exactly like a right one.
+
+So Tabwright splits the job:
+
+| Who | Does what |
+|---|---|
+| **Claude (the AI)** | Reads your brief, questionnaire and data. Proposes the tables, banners and bases. Asks you when something is unclear. **It never calculates a number.** |
+| **The rulebook** | 128 written rules of good research practice. They check Claude's plan against your real data. Serious problems stop everything. |
+| **You** | Read the plan and approve it by name. Nothing runs before that. If the plan or the data changes afterwards, it asks you again. |
+| **The engine (a Python program on your computer)** | Calculates every count, percentage, mean and significance test, then builds the Excel file. |
+| **The self-check** | Confirms every number in the workbook matches the engine's results and that your data file was not changed. |
+
+## What you need
+
+1. **Claude Code or Claude Cowork.** Cowork is part of the Claude desktop app and is the easier
+   choice if you do not use a terminal.
+2. **A small free helper called `uv`.** The engine uses it to set itself up. You install it once
+   (steps below).
+3. **An internet connection the first time.** The engine downloads what it needs once, which
+   takes about a minute. After that it works offline.
+
+## Set it up
+
+### Step 1: install `uv` (once)
+
+**Mac:** open the Terminal app, paste this line and press Enter:
 
 ```
-questionnaire + data + brief
-        │  Claude (plugin skill): interpret, plan, ask, never compute
-        ▼
-  tabwright/spec.json ──► validate-spec (schema + 128 rules) ──► researcher approves
-        │                                                         (hash-bound)
-        ▼  Python engine: no LLM, no network
-  run ──► workbook.xlsx, results.json, manifest.json, findings.json, flat.csv
-        ▼
-  qa  ──► every workbook number traced to results.json; raw data unchanged
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## Install the plugin
+**Windows:** open PowerShell, paste this line and press Enter:
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your computer. The
-first run downloads the engine's pinned Python packages once; after that it works offline.
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-**Claude Code**
+Then close and reopen Claude. (These are the official install commands from
+[the uv website](https://docs.astral.sh/uv/getting-started/installation/). Tabwright has been
+tested on Mac only so far.)
 
-```sh
+### Step 2: add Tabwright to Claude
+
+**In Claude Cowork**
+
+1. Download `tabwright-plugin.zip` from the
+   [Releases page](https://github.com/vtmade/tabwright/releases) or from
+   [theresearchedge.co/tools](https://theresearchedge.co/tools/).
+2. In Cowork, choose **Add**, then **Upload plugin**, and pick the zip file.
+
+**In Claude Code**, type these two lines, one at a time:
+
+```
 claude plugin marketplace add vtmade/tabwright
 claude plugin install tabwright@tabwright
 ```
 
-**Claude Cowork** (desktop app, session running on your computer): add the marketplace
-`vtmade/tabwright` under plugins, or download `tabwright-plugin.zip` from the
-[latest release](https://github.com/vtmade/tabwright/releases) and use **Add > Upload plugin**.
+## Use it
 
-Then open a folder that holds your questionnaire and data and ask: *"Make the data tables for
-this study."* Claude plans, asks you to approve, and only then runs. Details and limits:
-[`plugin/README.md`](plugin/README.md) and [`docs/install.md`](docs/install.md).
+1. **Put your study in one folder.** The questionnaire (Word, PDF or text), the data file, and
+   the brief if you have one.
+2. **Open that folder** in Cowork or Claude Code.
+3. **Ask in plain words**, for example:
 
-## What it covers
+   > Here is a brand study: questionnaire, brief and SPSS data. Please make the data tables.
 
-- **Questions:** single, multi-response (0/1 columns or coded slots), scales, grids, numeric,
-  NPS, brand funnels with conversion ratios; derived variables and bands.
-- **Bases:** total, asked, answering, valid. Every table declares its base; routing is checked
-  against the data.
-- **Banners:** any column defined by a filter, including interlocked and overlapping cuts.
-- **Weighting:** existing weights, effective base (Kish) for every test.
-- **Tests:** column proportions (pooled z), means (Welch t), NPS, subgroup vs the rest;
-  overlap-adjusted tests for columns that share respondents; Benjamini-Hochberg, Holm or
-  Bonferroni; minimum-base rules.
-- **Output:** Excel workbook with contents, method and disclosure sheet, letters, low-base
-  markers and footnotes; plus `results.json`, an audit manifest and a flat CSV.
+4. **Answer Claude's questions.** It will ask about anything the documents do not settle: who
+   the base should be, whether to weight, how to treat "Don't know".
+5. **Read the plan and approve it.** Claude shows the tables it intends to run and every
+   assumption it made. When you are happy, say so and give your name.
+6. **Open your tables.** They are in a new folder called `tabwright/out` inside your study
+   folder.
 
-Not in v0.1 (refused, never approximated): complex sample designs, chi-square, creating weights,
-tracking tests, paired tests, ranking and constant-sum tables, row percentages, two-tier banner
-headers, open-end coding, conjoint, MaxDiff, segmentation, pricing models.
-Full list: [`docs/validated_vs_planned.md`](docs/validated_vs_planned.md).
+If Claude asks for "the full path of your project folder" in Cowork, it means the location of
+your study folder on your computer, for example `/Users/yourname/Documents/BrandStudy`. On a
+Mac, right-click the folder, hold the Option key and choose "Copy as Pathname".
 
-## Status: read this before using it on client work
+### What you get
 
-v0.1.0 is an early release.
-
-- Every number matches independently hand-computed answers on **synthetic** studies
-  (4,591 values). It has **not** yet been compared with a DP team's tables on a real study.
-- The 128 rules are written from published sources but **none has been signed off** by an
-  outside reviewer. Thresholds such as minimum base 30 are conventions you can change.
-- In Cowork, the engine path is tested by simulation; treat it as new.
-
-Evidence and open issues: [`docs/release_report.md`](docs/release_report.md). Method:
-[`docs/method_statement.md`](docs/method_statement.md). Issues and corrections are welcome.
-
-## Parts
-
-| Path | What |
+| File | What it is |
 |---|---|
-| `src/tabwright/` | the engine (Python 3.12): readers, profiling, expression language, rule engine, tabulation, statistics, Excel renderer, audit, CLI, MCP server |
-| `rulebook/` | the rulebook: one YAML file per rule, schema, profiles, generated catalog and traceability |
-| `plugin/` | the plugin: skill, step modules, rulebook extracts, read-only agents, launcher, bundled runtime |
-| `research/` | the desk research: 94 sources, literature and methods reviews, conflicts and how each was settled |
-| `benchmarks/` | hand-computed synthetic studies, hostile-ingest study, 49 adversarial specs |
-| `examples/demo_brand/` | a synthetic brand study with brief, questionnaire, data and an approved spec |
-| `docs/` | install, architecture, method statement, validated vs planned, release report |
+| The Excel workbook | A contents page, a method and disclosure page, and one sheet per table with bases, percentages, nets, means, significance letters, low-base markers and footnotes |
+| `results.json` | Every number and every test, unrounded |
+| `manifest.json` | The audit record: which data, which plan, who approved it, which rules ran and what they found |
+| `flat.csv` | The same tables in one long list, handy for charts or other tools |
 
-## Engine only (no AI)
+## What it can handle
+
+- **Data:** SPSS (`.sav`) files, or CSV and Excel files with a codebook.
+- **Questions:** single choice, multiple choice, rating scales, grids, numeric answers, NPS and
+  brand funnels.
+- **Bases:** everyone, those asked, those who answered, or valid answers only. Every table
+  states its base, and routing is checked against the data.
+- **Banners:** any group you can describe, such as "women aged 18 to 34" or "buyers of Brand A",
+  including groups that overlap.
+- **Weighting:** uses the weights already in your file, and tests on the effective base.
+- **Significance tests:** percentages and means between columns, with letters. Columns that
+  share respondents get a test built for that. Small bases are flagged and not tested.
+
+### Mistakes it is built to catch
+
+- "Don't know" left inside a rating scale, pulling the mean.
+- People who answered a question they should never have been asked.
+- A net that counts one person twice.
+- Duplicate respondents, impossible codes and odd weights.
+- A significance test run on the weighted count.
+- A margin of error claimed for an opt-in panel.
+
+## What it does not do yet
+
+Tabwright refuses these and tells you so. It never gives a rough answer in their place.
+
+- Complex sample designs (strata, clusters), chi-square tests, paired tests
+- Creating or raking weights
+- Wave-on-wave tracking tests
+- Ranking and constant-sum tables, row percentages, two-level banner headings
+- Coding open-ended answers
+- Conjoint, MaxDiff, segmentation and pricing models
+
+## Please read before using it on client work
+
+This is **version 0.1**, an early release.
+
+- Its numbers match hand-calculated answers on **made-up test studies**. It has **not** yet been
+  compared with a DP team's finished tables on a real study.
+- The 128 rules come from published research methods, but **no outside expert has reviewed
+  them** yet.
+- It has been tested end to end in Claude Code. In Cowork the engine was tested under simulated
+  conditions, so treat that route as new.
+
+The sensible first test: run it on a study where you already have correct tables, and compare.
+
+## Your data
+
+- Your respondent file stays on your computer. The engine opens it read-only and sends nothing
+  anywhere.
+- Claude does see what it reads: the questionnaire, the brief, and summaries of the data such
+  as question labels, answer codes and counts. That goes to Anthropic as in any Claude
+  conversation. Claude is not given respondent-by-respondent rows, and columns that look like
+  names, e-mails or free text are withheld.
+- For confidential client studies, check your company's rules on AI tools first.
+
+## Tell me what you find
+
+Tabwright is growing towards a complete open-source alternative to the popular
+cross-tabulation tools. It will get there faster with input from people who do this work.
+
+- **A number disagrees with yours, or something broke:**
+  [open an issue](https://github.com/vtmade/tabwright/issues). Say what you expected and what
+  you got. Never attach real respondent data.
+- **You would write a rule differently, or want a method added:**
+  [start a discussion](https://github.com/vtmade/tabwright/discussions).
+- **You have a table that tools usually get wrong:** share an anonymised or made-up version.
+  Hard cases are the most useful gift.
+
+## Licence, credit and name
+
+Tabwright is open source under the [Apache License 2.0](LICENSE). You may use it, change it and
+share it, including at work, as long as you keep the credit in the [`NOTICE`](NOTICE) file.
+
+The names "Tabwright" and "Research Edge" are not part of that licence. If you build your own
+version, please give it its own name. Details: [`TRADEMARKS.md`](TRADEMARKS.md).
+
+Made by Vinay Thakur as part of the [Research Edge Series](https://theresearchedge.co).
+
+---
+
+## For developers
+
+The engine is an ordinary Python 3.12 package and runs without any AI.
 
 ```sh
 git clone https://github.com/vtmade/tabwright && cd tabwright
@@ -98,16 +192,12 @@ uv run tabwright qa out/demo
 uv run pytest
 ```
 
-## Licence, credit and name
-
-Open source under the [Apache License 2.0](LICENSE). You may use, change and redistribute the
-code, including commercially, provided you keep the copyright and [`NOTICE`](NOTICE) (credit to
-the author) with it. The names "Tabwright" and "Research Edge" are not licensed: a fork or
-product needs its own name. See [`TRADEMARKS.md`](TRADEMARKS.md).
-
-## Feedback
-
-- Something broke, or a number disagrees with yours:
-  [open an issue](https://github.com/vtmade/tabwright/issues).
-- A rule you would write differently, or a method to cover next:
-  [start a discussion](https://github.com/vtmade/tabwright/discussions).
+| Path | What |
+|---|---|
+| `src/tabwright/` | the engine: readers, profiling, expression language, rule engine, tabulation, statistics, Excel renderer, audit, CLI, MCP server |
+| `rulebook/` | one YAML file per rule, with schema, profiles and generated traceability |
+| `plugin/` | the Claude plugin: skill, references, agents, launcher, bundled runtime |
+| `research/` | the desk research behind the rules: 94 sources and how conflicts were settled |
+| `benchmarks/` | hand-computed synthetic studies, a hostile-data study, 49 adversarial cases |
+| `examples/demo_brand/` | a synthetic brand study with an approved table plan |
+| `docs/` | [install](docs/install.md), [architecture](docs/architecture.md), [method statement](docs/method_statement.md), [validated vs planned](docs/validated_vs_planned.md), [release report](docs/release_report.md) |
