@@ -26,7 +26,7 @@ So Tabwright splits the job:
 
 ## What you need
 
-1. **Claude Code or Claude Cowork.** Cowork is part of the Claude desktop app and is the easier
+1. **A Mac (or Linux) computer with Claude Code or Claude Cowork.** Cowork is part of the Claude desktop app and is the easier
    choice if you do not use a terminal.
 2. **A small free helper called `uv`.** The engine uses it to set itself up. You install it once
    (steps below).
@@ -43,15 +43,9 @@ So Tabwright splits the job:
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-**Windows:** open PowerShell, paste this line and press Enter:
-
-```
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
 Then close and reopen Claude. (These are the official install commands from
-[the uv website](https://docs.astral.sh/uv/getting-started/installation/). Tabwright has been
-tested on Mac only so far.)
+[the uv website](https://docs.astral.sh/uv/getting-started/installation/). Tabwright works on Mac and Linux for now.
+Windows is not supported yet.)
 
 ### Step 2: add Tabwright to Claude
 
