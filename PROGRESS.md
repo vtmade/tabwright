@@ -4,7 +4,7 @@
 A professional market research tabulation engine and Claude plugin. Researchers supply a questionnaire, respondent data, objectives, codebook and weighting spec; they get quality-assured Excel data tables with correct bases, nets, weighting and significance testing. The LLM interprets and plans; Python computes every number. Full plan: `~/.claude/plans/pasted-content-id-7e5e-master-abundant-goose-of-8775b7b9-e345-49dc-8701-39de9ec688d2.md`.
 
 ## Decisions (2026-12-09)
-- Repo: `~/GitHub/tabwright`; public home is github.com/vtmade/tabwright (push only when the owner asks). Licence MIT.
+- Repo: `~/GitHub/tabwright`; public home is github.com/vtmade/tabwright (push only when the owner asks). Licence Apache-2.0 + NOTICE + TRADEMARKS.md (owner wants credit and brand protection; MIT was replaced 2026-12-11).
 - Research: focused first pass (~30-40 sources) on what v0.1 needs; later topics researched per module.
 - Benchmarks: public datasets + synthetic datasets with hand-computed answers. No R (user decision 2026-12-09): R oracle dropped; the engine and plugin must not depend on R.
 - Mandate text stopped in section 9; QA programme, release gates, packaging and docs designed by Claude (plan Stages 5-7).
@@ -69,7 +69,7 @@ A professional market research tabulation engine and Claude plugin. Researchers 
 
 ## Public release prep (2026-12-11)
 - Cowork support: `workspace` tool, sandbox-path mapping, launcher finds `uv` on a short PATH; skill has a Cowork section. Simulated end to end; not yet run inside the Cowork app.
-- MIT licence; marketplace renamed `tabwright` (install: `claude plugin marketplace add vtmade/tabwright`).
+- Apache-2.0 licence (was MIT for an hour); marketplace renamed `tabwright` (install: `claude plugin marketplace add vtmade/tabwright`).
 - `scripts/build_plugin_zip.py` makes `dist/tabwright-plugin.zip` for Cowork upload.
 - Decision: no Mac desktop app for now (owner dropped it).
 - Next: push to GitHub once the empty repo exists; Tools card on the Research Edge site (branch + preview, owner merges); LinkedIn post + PDF carousel.

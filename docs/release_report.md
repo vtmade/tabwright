@@ -82,4 +82,4 @@ does not apply to an Excel workbook. Excel itself was not used for the check.
    a `workspace` tool, mapping of sandbox paths onto the project folder, and a launcher that
    finds `uv` without a login shell. A simulation of Cowork's conditions ran the demo study from
    inspect to QA. Nothing has been installed and run inside the Cowork app itself.
-10. **Licence.** MIT (`LICENSE`), the same as the author's other published tools.
+10. **Licence.** Apache 2.0 with a `NOTICE` (credit must be kept) and `TRADEMARKS.md` (the names are not licensed).

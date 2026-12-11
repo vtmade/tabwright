@@ -98,6 +98,16 @@ uv run tabwright qa out/demo
 uv run pytest
 ```
 
-## Licence
+## Licence, credit and name
 
-MIT. See [`LICENSE`](LICENSE).
+Open source under the [Apache License 2.0](LICENSE). You may use, change and redistribute the
+code, including commercially, provided you keep the copyright and [`NOTICE`](NOTICE) (credit to
+the author) with it. The names "Tabwright" and "Research Edge" are not licensed: a fork or
+product needs its own name. See [`TRADEMARKS.md`](TRADEMARKS.md).
+
+## Feedback
+
+- Something broke, or a number disagrees with yours:
+  [open an issue](https://github.com/vtmade/tabwright/issues).
+- A rule you would write differently, or a method to cover next:
+  [start a discussion](https://github.com/vtmade/tabwright/discussions).
