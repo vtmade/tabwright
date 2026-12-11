@@ -22,6 +22,7 @@ from tabwright.io import load
 from tabwright.io.readers import Dataset
 from tabwright.pipeline import RunBlocked, load_spec, run
 from tabwright.profile.core import profile_dataset
+from tabwright.rules.checks import claims_moe
 from tabwright.rules.engine import RuleEngine, load_rules
 from tabwright.rules.findings import Severity
 from tabwright.spec.models import TabSpec
@@ -430,3 +431,21 @@ def test_weight_findings_quote_respondent_ids_not_row_numbers(tmp_path: Path) ->
         x.details["ids"] for x in profile_dataset(ds, id_variable="rid", weight_variables=["w"]).findings
         if x.rule_id == "DATA-WGT-001"
     )  # fmt: skip
+
+
+@pytest.mark.rules("CTX-SAMP-002")
+@pytest.mark.parametrize(
+    ("text", "claim"),
+    [
+        ("Non-probability sample: no margin of error is reported", False),
+        ("We do not quote a margin of sampling error", False),
+        ("Tests are indicative; a MoE can't be given for an opt-in panel", False),
+        ("Margin of error is +/-3 points", True),
+        ("Results accurate to ±2.8%", True),
+        ("The margin of error is 3%", True),
+        ("No weighting was applied. The margin of error is 3%", True),
+        ("The margin of error is not more than 3 points", True),
+    ],
+)
+def test_moe_claims_vs_denials(text: str, claim: bool) -> None:
+    assert claims_moe(text) is claim

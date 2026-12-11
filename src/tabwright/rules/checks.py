@@ -444,6 +444,20 @@ MOE = re.compile(
     r"margin\s+of\s+(sampling\s+)?error|\bMoE\b|(±|\+/-)\s*\d+(\.\d+)?\s*(%|points|pts)",
     re.IGNORECASE,
 )
+NEGATION = re.compile(r"\b(no|not|never|without|cannot)\b|n't\b", re.I)
+
+
+def claims_moe(text: str) -> bool:
+    """True when the text states a margin of error. A denial in the same clause ('no margin of
+    error is reported', 'a MoE can't be given') is allowed; any clause giving a figure counts."""
+    for m in MOE.finditer(text):
+        if m.group(0).lstrip().startswith(("±", "+/-")):
+            return True
+        before = re.split(r"[.;:]", text[: m.start()])[-1]
+        after = re.split(r"[.;:]", text[m.end() :])[0]
+        if re.search(r"\d", after) or not (NEGATION.search(before) or NEGATION.search(after)):
+            return True
+    return False
 
 
 @check("representative_label_requires_parameters", "CTX-SAMP-006")
@@ -478,7 +492,7 @@ def no_moe_wording_nonprob(c: CheckContext) -> list[Finding]:
             where,
         )
         for where, text in _spec_texts(c.spec)
-        if MOE.search(text)
+        if claims_moe(text)
     ]
 
 

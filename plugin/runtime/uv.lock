@@ -652,7 +652,7 @@ dependencies = [
     { name = "xlsxwriter" },
 ]
 wheels = [
-    { filename = "tabwright-0.1.0-py3-none-any.whl", hash = "sha256:a3e5752ad408f900b76bd3ea5c9d6c3a25b18f5e7898f3ea1f14a88c17e25b94" },
+    { filename = "tabwright-0.1.0-py3-none-any.whl", hash = "sha256:755a12d3589f5cc4c7cdf8950b15ef6604ac27ee99f62b6f6d20d171109be423" },
 ]
 
 [package.optional-dependencies]
